@@ -833,6 +833,66 @@
       "name": "crystal_combat",
       "kind": "cpu_scope",
       "unit": "ms"
+    },
+    {
+      "name": "npc_schedule_update",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "settlement_art_load",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "character_sheet_load",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "painted_material_load",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "npc_schedule_decisions",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "npc_schedule_blocked_goals",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "npc_distance_walked_m",
+      "kind": "counter",
+      "unit": "m"
+    },
+    {
+      "name": "regional_buildings_drawn",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "regional_props_drawn",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "character_sprites_drawn",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "character_sheet_upload_bytes",
+      "kind": "counter",
+      "unit": "bytes"
+    },
+    {
+      "name": "painted_material_upload_bytes",
+      "kind": "counter",
+      "unit": "bytes"
     }
   ],
   "frame_fields": {

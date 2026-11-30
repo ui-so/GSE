@@ -2,6 +2,9 @@
 #include <vector>
 namespace TerrainBatch
 {
+constexpr int SnowMaterial = 8, CanyonMaterial = 9, ShoreMaterial = 12;
+static_assert(ShoreMaterial != SnowMaterial && ShoreMaterial != CanyonMaterial,
+              "shore and biome material IDs must be distinct");
 struct Tile
 {
     int x, y, material;

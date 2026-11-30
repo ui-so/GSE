@@ -13,7 +13,6 @@ namespace TerrainBatch
 namespace
 {
 constexpr int WaterMaterial = 3;
-constexpr int ShoreMaterial = 8;
 constexpr int LakeSegments = 64;
 constexpr float Turn = 6.2831853f;
 constexpr float WaterUvScale = .26f;

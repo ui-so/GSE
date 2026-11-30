@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "SceneGraph.h"
 #include "WorldLayout.h"
 #include <functional>
@@ -44,6 +44,8 @@ struct Citizen
     float timer = 0, animation = 0;
     bool walking = false, frozen = false, recorded = false, gifted = false;
     int homeVillage = 0, destination = -1, circuit = 0;
+    int dailyVisit = 0, facing = 0, dialogueVisits = 0;
+    float walkingSpeed = 1;
     bool courier = false;
     bool escorting = false, rescued = false;
     unsigned rumors = 0;

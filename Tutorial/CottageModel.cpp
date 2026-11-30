@@ -1,4 +1,4 @@
-#include "CottageModel.h"
+﻿#include "CottageModel.h"
 #include "AssetCache.h"
 #include "Isometric.h"
 #include "Profiler.h"
@@ -24,6 +24,7 @@ using Mesh = std::vector<RenderBatch::ModelVertex>;
 constexpr Color Ink{.075f, .13f, .20f}, Timber{.13f, .21f, .29f}, TimberLight{.24f, .33f, .38f};
 constexpr Color Slate{.27f, .38f, .42f}, Moss{.32f, .45f, .42f}, Amber{.88f, .61f, .29f};
 constexpr float HalfWidth = 1.30f, HalfDepth = 1.20f, Foundation = 11, Eaves = 64, Ridge = 101;
+constexpr float VerticalScale = 1.25f;
 constexpr size_t MaximumVertices = 8192;
 struct CachedMesh
 {
@@ -34,7 +35,7 @@ void Triangle(Mesh &mesh, Point a, Point b, Point c, Color color)
 {
     for (auto point : {a, b, c})
     {
-        const auto projected = Isometric::Project(point.x, point.y, point.z);
+        const auto projected = Isometric::Project(point.x, point.y, point.z * VerticalScale);
         mesh.push_back({projected.x, projected.y, color.r, color.g, color.b, 1, 0});
     }
 }
@@ -72,9 +73,14 @@ Point Roof(float side, float across, float along, float lift = 0)
 {
     return {side * 1.52f * across, -1.43f + 2.86f * along, Ridge - 38 * across + lift};
 }
-Mesh Generate()
+Mesh Generate(int region = 0, int role = 6)
 {
     Mesh mesh;
+    constexpr Color walls[] = {
+        {.62f, .59f, .48f}, {.45f, .55f, .59f}, {.41f, .48f, .34f}, {.66f, .45f, .31f}, {.48f, .53f, .59f}};
+    constexpr Color roofs[] = {
+        {.27f, .34f, .40f}, {.19f, .34f, .46f}, {.26f, .39f, .31f}, {.47f, .25f, .21f}, {.77f, .84f, .88f}};
+    const auto wall = walls[std::clamp(region, 0, 4)], roof = roofs[std::clamp(region, 0, 4)];
     // The first two faces are the foundation. Their edges are checked against the terrain axes.
     Quad(mesh, {-1.50f, 1.40f, 0}, {1.50f, 1.40f, 0}, {1.50f, 1.40f, Foundation}, {-1.50f, 1.40f, Foundation},
          Ink);
@@ -93,7 +99,7 @@ Mesh Generate()
                 if (right <= left)
                     continue;
                 float shade = .79f + ((column + row * 3 + 8) % 5) * .055f + (front ? .08f : 0);
-                const Color stone{Slate.r * shade, Slate.g * shade, Slate.b * shade};
+                const Color stone{wall.r * shade, wall.g * shade, wall.b * shade};
                 Panel(mesh, front, left + .010f, right - .010f, Foundation + row * 12 + .8f,
                       Foundation + row * 12 + 11.6f, stone);
                 Panel(mesh, front, left + .012f, right - .012f, Foundation + row * 12 + 10.7f,
@@ -139,9 +145,10 @@ Mesh Generate()
                 float shade = .80f + ((column * 3 + row + 16) % 5) * .047f;
                 Quad(mesh, Roof(side, a, along + .004f), Roof(side, b, along + .004f),
                      Roof(side, b, end - .004f), Roof(side, a, end - .004f),
-                     {.20f * shade, .34f * shade, .37f * shade});
+                     {roof.r * shade, roof.g * shade, roof.b * shade});
                 Quad(mesh, Roof(side, b - .024f, along + .004f, .25f), Roof(side, b, along + .004f, .25f),
-                     Roof(side, b, end - .004f, .25f), Roof(side, b - .024f, end - .004f, .25f), Moss);
+                     Roof(side, b, end - .004f, .25f), Roof(side, b - .024f, end - .004f, .25f),
+                     region == 4 ? Color{.88f, .93f, .95f} : Moss);
             }
     }
     // Stone chimney on the rear roof, using the same three world axes.
@@ -158,6 +165,47 @@ Mesh Generate()
          {x0 - .06f, y1 + .06f, high}, Moss);
     Quad(mesh, {x0 + .05f, y0 + .05f, high + .2f}, {x1 - .05f, y0 + .05f, high + .2f},
          {x1 - .05f, y1 - .05f, high + .2f}, {x0 + .05f, y1 - .05f, high + .2f}, Ink);
+    // Facility silhouettes are built in the same three world axes as the walls.
+    if (role == 0 || role == 2 || role == 3)
+    {
+        const Color cloth = role == 0   ? Color{.30f, .36f, .48f}
+                            : role == 2 ? Color{.30f, .47f, .36f}
+                                        : Color{.65f, .38f, .28f};
+        for (int stripe = 0; stripe < 6; ++stripe)
+        {
+            float left = -1.3f + stripe * .43f, right = left + .43f;
+            Quad(mesh, {left, 1.42f, 49}, {right, 1.42f, 49}, {right, 2.15f, 39}, {left, 2.15f, 39},
+                 stripe % 2 ? Color{.76f, .70f, .53f} : cloth);
+            Quad(mesh, {left, 2.15f, 39}, {right, 2.15f, 39}, {right, 2.15f, 34}, {left, 2.15f, 34}, cloth);
+        }
+        for (float x : {-1.25f, 1.25f})
+            Quad(mesh, {x, 2.14f, 0}, {x + .045f, 2.14f, 0}, {x + .045f, 2.14f, 40}, {x, 2.14f, 40}, Timber);
+    }
+    if (role == 1)
+    {
+        Panel(mesh, true, .10f, .43f, 16, 44, Ink);
+        Panel(mesh, true, .14f, .39f, 17, 33, {.84f, .32f, .10f});
+        Panel(mesh, true, .19f, .34f, 17, 27, {.98f, .70f, .28f});
+        Quad(mesh, {-.8f, .1f, 84}, {-.35f, .1f, 84}, {-.35f, .1f, 148}, {-.8f, .1f, 148}, Slate);
+        Quad(mesh, {-.35f, .1f, 84}, {-.35f, -.35f, 84}, {-.35f, -.35f, 148}, {-.35f, .1f, 148}, TimberLight);
+    }
+    if (role == 4)
+    {
+        Quad(mesh, {-.36f, .1f, 94}, {.36f, .1f, 94}, {.36f, .1f, 143}, {-.36f, .1f, 143}, wall);
+        Quad(mesh, {.36f, .1f, 94}, {.36f, -.5f, 94}, {.36f, -.5f, 143}, {.36f, .1f, 143}, Slate);
+        Triangle(mesh, {-.50f, .25f, 140}, {.5f, .25f, 140}, {0, -.15f, 187}, roof);
+        Triangle(mesh, {.5f, .25f, 140}, {.5f, -.6f, 140}, {0, -.15f, 187}, TimberLight);
+        Panel(mesh, true, .40f, .54f, 39, 58, {.38f, .67f, .68f});
+    }
+    if (role == 7)
+    {
+        for (int rail = 0; rail < 8; ++rail)
+        {
+            float u = float(rail) / 8;
+            Quad(mesh, {-1.6f + u * 3.2f, 1.9f, 11}, {-1.56f + u * 3.2f, 1.9f, 11},
+                 {-1.56f + u * 3.2f, 1.9f, 29}, {-1.6f + u * 3.2f, 1.9f, 29}, TimberLight);
+        }
+    }
     return mesh;
 }
 bool Valid(const CachedMesh &cache)
@@ -172,8 +220,8 @@ bool Valid(const CachedMesh &cache)
 }
 bool HasEdge(const Mesh &mesh, Point from, Point to)
 {
-    const auto a = Isometric::Project(from.x, from.y, from.z);
-    const auto b = Isometric::Project(to.x, to.y, to.z);
+    const auto a = Isometric::Project(from.x, from.y, from.z * VerticalScale);
+    const auto b = Isometric::Project(to.x, to.y, to.z * VerticalScale);
     auto same = [](const auto &vertex, Isometric::Point point) {
         return std::abs(vertex.x - point.x) < .0001f && std::abs(vertex.y - point.y) < .0001f;
     };
@@ -185,13 +233,13 @@ bool HasEdge(const Mesh &mesh, Point from, Point to)
 }
 } // namespace
 
-std::vector<RenderBatch::ModelVertex> Load()
+std::vector<RenderBatch::ModelVertex> Load(int region, int role)
 {
     Profiler::Scope scope("cottage_model_load");
-    const auto key = "cottage-projected-v2-" + std::to_string(Isometric::Horizontal) + "-" +
-                     std::to_string(Isometric::Depth);
-    auto data = AssetCache::LoadOrCreate(key, sizeof(CachedMesh), []() {
-        const auto mesh = Generate();
+    const auto key = "regional-cottage-v4b-" + std::to_string(region) + "-" + std::to_string(role) + "-" +
+                     std::to_string(Isometric::Horizontal) + "-" + std::to_string(Isometric::Depth);
+    auto data = AssetCache::LoadOrCreate(key, sizeof(CachedMesh), [region, role]() {
+        const auto mesh = Generate(region, role);
         CachedMesh cache;
         cache.count = static_cast<std::uint32_t>(mesh.size());
         if (mesh.size() > MaximumVertices)
@@ -209,7 +257,7 @@ std::vector<RenderBatch::ModelVertex> Load()
             return {cache.vertices.begin(), cache.vertices.begin() + cache.count};
     }
     Profiler::Event("cottage_model_cache_invalid", "regenerating");
-    return Generate();
+    return Generate(region, role);
 }
 bool RunTests(std::string &report)
 {
@@ -225,7 +273,8 @@ bool RunTests(std::string &report)
     const auto &a = mesh[0], &b = mesh[1], &c = mesh[2], &side = mesh[7];
     const bool aligned = std::abs((b.y - a.y) / (b.x - a.x) - .5f) < .0001f &&
                          std::abs((side.y - b.y) / (side.x - b.x) + .5f) < .0001f &&
-                         std::abs(b.x - c.x) < .0001f && std::abs(c.y - b.y + Foundation) < .0001f;
+                         std::abs(b.x - c.x) < .0001f &&
+                         std::abs(c.y - b.y + Foundation * VerticalScale) < .0001f;
     const bool roofAligned =
         HasEdge(mesh, Roof(1, 1, 0), Roof(1, 1, 1)) && HasEdge(mesh, Roof(1, 0, 1), Roof(1, 0, 0));
     const bool windowAligned = HasEdge(mesh, Facade(true, .13f - .018f, 29), Facade(true, .13f + .16f, 29));

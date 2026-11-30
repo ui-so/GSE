@@ -1,4 +1,5 @@
 ﻿#include "Village.h"
+#include "RegionalLife.h"
 #include "Profiler.h"
 #include <algorithm>
 #include <cmath>
@@ -100,10 +101,15 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
         int local = int(i) % WorldLayout::ResidentsPerVillage;
         c.homeVillage = int(i) / WorldLayout::ResidentsPerVillage;
         c.reaction = reactions[local];
-        c.timer = 2 + float(i) * .11f;
+        const auto &profile = RegionalLife::Get(c.homeVillage, local);
+        c.timer = 1 + float((i * 17) % 29) * .31f;
+        c.walkingSpeed = profile.speed;
         c.courier = local == 14 || local == 15;
         if (c.courier)
+        {
             c.timer = 1 + float(i % 7) * .2f;
+            c.walkingSpeed = WorldLayout::WalkingSpeed;
+        }
         if (local == 1)
             c.service = Service::Baker;
         if (local == 5 || local == 15)
@@ -320,7 +326,7 @@ const wchar_t *World::Behavior(int id) const
         return c.destination >= 0 ? L"마을 사이 이동 · 소문 운반" : L"광장에서 소식 교환";
     Phase local = c.homeVillage == WorldLayout::StoryVillage ? phase_ : Phase::Daily;
     if (local == Phase::Daily)
-        return c.walking ? L"생업 이동" : (c.rumors > 1 ? L"소문을 들으며 경계" : L"일상 · 휴식");
+        return RegionalLife::Activity(RegionalLife::Get(c.homeVillage, id % 20).routine, c.walking);
     if (c.reaction == Reaction::Stay)
         return L"떠나지 않음";
     if (local == Phase::Warning)
@@ -399,7 +405,7 @@ void World::Update(float dt, int talking)
                  dt * (c.escorting                  ? 3.4f
                        : c.courier                  ? WorldLayout::WalkingSpeed
                        : local >= Phase::Evacuation ? 2.f
-                                                    : 1.05f));
+                                                    : c.walkingSpeed));
             if (Distance(GetPosition(c.actor), c.route[c.step]) < .08f)
                 ++c.step;
         }
@@ -432,11 +438,32 @@ void World::Update(float dt, int talking)
             c.timer -= dt;
             if (c.timer <= 0)
             {
-                c.timer = 8 + float(i % 9);
-                Plan(c, Distance(before, c.home) > .7f ? c.home : Position{c.home.x + 1.5f, c.home.y + .5f});
+                Profiler::Scope schedule("npc_schedule_update");
+                const int localId = int(i) % 20;
+                const auto &profile = RegionalLife::Get(c.homeVillage, localId);
+                const int visit = c.dailyVisit++;
+                c.timer = profile.patience + float((visit * 7 + int(i) * 3) % 9) * .37f;
+                auto goal = RegionalLife::Destination(c.homeVillage, localId, c.home, visit);
+                Profiler::Add("npc_schedule_decisions");
+                if (blocked_(goal))
+                {
+                    goal = c.home;
+                    Profiler::Add("npc_schedule_blocked_goals");
+                }
+                if (Distance(before, goal) > .15f)
+                    Plan(c, goal);
             }
         }
-        c.walking = Distance(before, GetPosition(c.actor)) > .001f;
+        auto after = GetPosition(c.actor);
+        const float distance = Distance(before, after);
+        c.walking = distance > .001f;
+        if (c.walking)
+        {
+            const float dx = (after.x - before.x) - (after.y - before.y),
+                        dy = (after.x - before.x) + (after.y - before.y);
+            c.facing = std::abs(dx) > std::abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+            Profiler::Add("npc_distance_walked_m", distance);
+        }
         c.animation += dt;
         ExchangeRumors(c);
     }
@@ -519,6 +546,7 @@ void World::Talk(int id)
     if (c.frozen)
         return;
     c.recorded = true;
+    ++c.dialogueVisits;
     if (c.service == Service::Baker && c.homeVillage == WorldLayout::StoryVillage &&
         phase_ == Phase::Warning && !c.gifted)
     {
@@ -538,12 +566,8 @@ std::wstring World::Dialogue(int id) const
     std::wstring text;
     if (local == Phase::Daily)
     {
-        const wchar_t *lines[] = {L"오늘 장작부터 옮겨야지. 여행자, 우리 동네도 한 장 그려 주겠어?",
-                                  L"내 가족이 저 길로 오기로 했어. 기다리는 동안 이야기를 들려줄까?",
-                                  L"익숙한 이 자리가 좋아. 사라질까 두려워도 오늘 할 일은 해야지.",
-                                  L"위로할 말이 없어도 곁에 앉아 있을 수는 있어.",
-                                  L"여행 물품은 여기 있소. 외상 장부만큼은 영원히 남길 생각이오."};
-        text = lines[int(c.reaction) % 5];
+        const auto &profile = RegionalLife::Get(c.homeVillage, id % 20);
+        text = profile.lines[size_t(std::max(0, c.dialogueVisits - 1) % 3)];
     }
     else
     {
@@ -797,7 +821,7 @@ void World::UpdateCompanion(float dt, int talking)
     companion_.pulse = std::max(0.f, companion_.pulse - dt);
     companion_.wary =
         phase_ >= Phase::Evacuation && Distance(GetPosition(player_), WorldLayout::DisasterCenter()) < 42;
-    float radius = companion_.wary ? .42f : .85f;
+    float radius = companion_.wary ? .55f : 1.35f;
     auto &actor = *scene_->Find(companion_.actor);
     actor.SetLocalPosition({-radius + std::cos(companion_.time * .9f) * radius * .3f,
                             .15f + std::sin(companion_.time * .9f) * radius * .3f});
@@ -968,6 +992,28 @@ bool World::RunTests(std::string &report)
     for (int village = 1; village < 5; ++village)
         if (!check((statistics_[village].rumors & 1) != 0, "connected rumor routes"))
             return false;
+    std::array<float, 20> traveled{};
+    for (int tick = 0; tick < 300; ++tick)
+    {
+        std::array<Position, 20> before{};
+        for (int i = 0; i < 20; ++i)
+            before[size_t(i)] = GetPosition(citizens_[size_t(20 + i)].actor);
+        Update(.1f);
+        for (int i = 0; i < 20; ++i)
+            traveled[size_t(i)] += Distance(before[size_t(i)], GetPosition(citizens_[size_t(20 + i)].actor));
+    }
+    int movingResidents = 0, restingResidents = 0;
+    for (float distance : traveled)
+    {
+        if (distance > 1)
+            ++movingResidents;
+        if (distance < .2f)
+            ++restingResidents;
+    }
+    if (!check(movingResidents >= 5 && restingResidents >= 1,
+               "actual independent work/patrol/rest trajectories"))
+        return false;
+    report += "PASS: thirty seconds of real NPC updates contains mobile workers and stationary residents.\n";
     scene_->Find(player_)->SetWorldPosition(GetPosition(citizens_[WorldLayout::Cleric].actor));
     health_ = 60;
     if (!check(Heal(WorldLayout::Cleric) && health_ == 100, "cleric healing"))

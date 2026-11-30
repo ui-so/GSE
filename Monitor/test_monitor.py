@@ -40,6 +40,16 @@ class Tests(unittest.TestCase):
             value=sample();change(value)
             with self.assertRaises(ValueError):validate(value)
 
+    def test_resident_routines(self):
+        value=sample();npc=value['worlds'][0]['npcs'][0]
+        npc.update(occupation='등대지기',biography='신중한 주민',routine=4,schedule_visit=6,facing=2,
+                   walking_speed_mps=1.35,goal=dict(x=3,y=5))
+        validate(value)
+        for key,bad in [('routine',9),('facing',4),('walking_speed_mps',float('nan')),
+                        ('schedule_visit',-1),('goal',dict(x=0,y=float('inf')))]:
+            invalid=copy.deepcopy(value);invalid['worlds'][0]['npcs'][0][key]=bad
+            with self.assertRaises(ValueError):validate(invalid)
+
     def test_atmosphere(self):
         value=sample();world=value['worlds'][0]
         world['atmosphere']=dict(mood='calm',calm=90,fear=10,trust=70,hope=75,

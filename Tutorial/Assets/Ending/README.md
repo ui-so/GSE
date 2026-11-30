@@ -1,3 +1,5 @@
+> 현재 실행 파일의4301 리소스는 새 화 디자인을 반영한 last-companion-v4.png입니다. v3 PNG는 이전 디자인 보관본이며 새 제작 프롬프트는 ../ART_V4_PROVENANCE.md를 참고합니다.
+
 # 마지막 동행 · 스토리 v3
 
 2026-11-30에 imagegen으로 생성한 사전 제작 정지 이미지입니다. 실행 중 API 호출 없이 JournalAssets.rc의 4301 리소스로 포함합니다.

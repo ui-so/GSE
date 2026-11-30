@@ -7,7 +7,9 @@ namespace Monitor
 struct Npc
 {
     std::uint64_t actor = 0;
-    std::wstring name, behavior;
+    std::wstring name, behavior, occupation, biography;
+    int routine = 0, scheduleVisit = 0, facing = 0;
+    float walkSpeed = 0, goalX = 0, goalY = 0;
     std::string reaction, service, state, homeVillage, currentVillage, destination;
     bool courier = false;
     unsigned rumors = 0;

@@ -144,3 +144,7 @@ HTTP 전송은 전용 스레드에서 수행한다. 미전송 슬롯은 1개이�
 ## 스토리 v3
 
 journey_update, journey_stage_changed, crystal_physical_hit, crystal_magic_resisted로 진행과 결정 전투를 관측한다. journal_capture(ms), journal_capture_bytes(bytes)는 P를 누를 때만 발생하는 GPU 읽기/텍스처 업로드다. 캡처는 여섯 장을 메모리에 유지하며 현장 재기록 때 같은 텍스처를 갱신한다. --capture-story는 렌더 검증 전용이고 반복 draw가 한 frame_id에 누적되므로 성능 표본으로 쓰지 않는다. v3 실베르 재해 벤치마크는 위치가 바뀌었으므로 v2 재해 수치와 직접 비교하지 않는다.
+
+## 아트·생활 v4
+
+초기 character_sheet_loaded/painted_materials_loaded/settlement_art_loaded 이벤트는 CPU 소요 시간과 업로드량·변형 수를 제공합니다. 프레임의 npc_schedule_update, npc_schedule_decisions, npc_schedule_blocked_goals, npc_distance_walked_m으로 일정 비용과 실제 이동량을 비교합니다. regional_buildings_drawn, regional_props_drawn, character_sprites_drawn을 실제 DrawStats/GPU 시간과 함께 읽습니다. --capture-region의 여러 draw 누적은 성능 비교 표본으로 사용하지 않습니다. 동일 카메라·시드·해상도에서 --benchmark --tutorial --quiet-profile --validate-render를 비교합니다. 시작 구역의 인접물과 NPC 일정이 바뀌어 워크로드가 늘었음을 함께 기록합니다.

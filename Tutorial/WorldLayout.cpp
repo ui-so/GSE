@@ -1,13 +1,13 @@
-#include "WorldLayout.h"
+﻿#include "WorldLayout.h"
 #include <algorithm>
 #include <cmath>
 namespace WorldLayout
 {
 const std::array<Settlement, VillageCount> &Settlements()
 {
-    static const std::array<Settlement, VillageCount> villages = {{{"ashen_shore", L"루벨", {0, 0}},
-                                                                   {"pine_wharf", L"세이렌", {62, 0}},
-                                                                   {"stone_spring", L"실베르", {-62, 0}},
+    static const std::array<Settlement, VillageCount> villages = {{{"ashen_shore", L"리운드", {0, 0}},
+                                                                   {"pine_wharf", L"청파도", {62, 0}},
+                                                                   {"stone_spring", L"녹엽", {-62, 0}},
                                                                    {"dawn_hill", L"아르덴", {0, 62}},
                                                                    {"reed_garden", L"베르겐", {0, -62}}}};
     return villages;
@@ -55,6 +55,49 @@ Scene::Position Assembly()
 bool IsRoad(Scene::Position p)
 {
     return RoadDistance(p) < 2.2f || (std::abs(p.x + 10) < 2.2f && p.y < -44 && p.y > -80);
+}
+const std::array<Scene::Position, 8> &HouseSites(int village)
+{
+    static const std::array<Scene::Position, 8> sites[] = {
+        {{{-6, -4}, {-5, -16}, {5, 5}, {-6, 4}, {7, -3}, {11, -9}, {-15, 7}, {8, 15}}},
+        {{{-4, -7}, {10, -14}, {7, 5}, {-13, -5}, {10, -1}, {16, 1}, {-14, 7}, {-1, 12}}},
+        {{{-9, -1}, {1, -14}, {7, 8}, {-12, 6}, {4, -5}, {17, -2}, {-15, -7}, {15, 13}}},
+        {{{-6, -5}, {10, -10}, {3, 9}, {-13, 1}, {8, 0}, {-14, -13}, {12, 14}, {-8, 12}}},
+        {{{-7, 7}, {9, 11}, {5, 0}, {-8, -6}, {1, 10}, {10, -10}, {-16, 2}, {16, 5}}}};
+    return sites[std::clamp(village, 0, 4)];
+}
+float LocalRoadDistance(Scene::Position p)
+{
+    const int village = VillageAt(p);
+    if (village < 0)
+        return 1e9f;
+    auto center = Settlements()[village].center;
+    center.x -= 2;
+    center.y += 2;
+    float best = 1e9f;
+    auto segment = [&](Scene::Position end) {
+        const float dx = end.x - center.x, dy = end.y - center.y;
+        float t = std::clamp(
+            ((p.x - center.x) * dx + (p.y - center.y) * dy) / std::max(.01f, dx * dx + dy * dy), 0.f, 1.f);
+        best = std::min(best, std::hypot(p.x - center.x - dx * t, p.y - center.y - dy * t));
+    };
+    segment(Plaza(village));
+    for (auto local : HouseSites(village))
+        segment({Settlements()[village].center.x + local.x, Settlements()[village].center.y + local.y + 2});
+    return best;
+}
+float HarborCoast(float y)
+{
+    return 82 + std::sin(y * .16f) * 1.2f;
+}
+bool IsStream(Scene::Position p)
+{
+    return p.y > -23 && p.y < 23 && std::abs(p.x + 50 - std::sin(p.y * .2f) * .7f) < 1.05f;
+}
+bool IsBridge(Scene::Position p)
+{
+    return ((std::abs(p.y) < .85f || std::abs(p.y - 18) < .85f) && p.x > -53 && p.x < -47) ||
+           (p.x > 80 && p.x < 88 && std::abs(p.y + 7) < .6f);
 }
 bool RunTests(std::string &report)
 {

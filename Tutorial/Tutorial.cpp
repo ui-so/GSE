@@ -14,6 +14,8 @@
 #include "Profiler.h"
 #include "Monitor.h"
 #include "Journey.h"
+#include "RegionalLife.h"
+#include "SettlementArt.h"
 #include "JournalArt.h"
 #include "TerrainBatch.h"
 #include <map>
@@ -140,11 +142,12 @@ std::map<std::pair<int, int>, Scene::ActorId> tutorialChunks;
 Object::Object(V position, int objectType, float objectScale, int dataIndex)
     : type(objectType), scale(objectScale), id(dataIndex)
 {
-    const Scene::Kind kinds[] = {Scene::Kind::Tree,   Scene::Kind::House,   Scene::Kind::Npc,
-                                 Scene::Kind::Well,   Scene::Kind::Shrine,  Scene::Kind::Seed,
-                                 Scene::Kind::Player, Scene::Kind::Brazier, Scene::Kind::Wildlife};
+    const Scene::Kind kinds[] = {Scene::Kind::Tree,      Scene::Kind::House,   Scene::Kind::Npc,
+                                 Scene::Kind::Well,      Scene::Kind::Shrine,  Scene::Kind::Seed,
+                                 Scene::Kind::Player,    Scene::Kind::Brazier, Scene::Kind::Wildlife,
+                                 Scene::Kind::Decoration};
     auto parent = type == 2 || type == 6 || type == 8 ? characterGroup : sceneryGroup;
-    if (type == 0 || type == 1)
+    if (type == 0 || type == 1 || type == 9)
     {
         auto key = std::make_pair(int(std::floor(position.x / 16)), int(std::floor(position.y / 16)));
         auto &chunk = tutorialChunks[key];
@@ -272,52 +275,20 @@ void BuildRegionalRoster()
 {
     npcs.clear();
     constexpr int selection[20] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 24};
-    const wchar_t *names[] = {L"가온", L"누리", L"다온", L"라온", L"마루", L"보라", L"소담",
-                              L"아람", L"여울", L"우림", L"유나", L"이솔", L"지안", L"초아",
-                              L"태오", L"하람", L"해온", L"나린", L"도윤", L"루아"};
-    const wchar_t *roles[] = {L"의뢰 중개인", L"제빵사", L"우물지기", L"약초사",       L"파수꾼",
-                              L"상인",        L"아이",   L"종지기",   L"대장장이",     L"묘지기",
-                              L"목수",        L"재봉사", L"양봉가",   L"수습 사제",    L"길잡이",
-                              L"순회 상인",   L"성직자", L"직조공",   L"꽃 심는 아이", L"숲지기"};
-    const wchar_t *lines[] = {L"이웃의 이름부터 적어 두고 있어요. 한 사람의 하루도 긴 이야기지요.",
-                              L"빵을 너무 오래 구웠나 봐. 방패로 팔면 더 비쌀까?",
-                              L"오늘 물을 길었나요? 우물 곁에서는 잠시 쉬어 가세요.",
-                              L"작은 새싹도 뿌리를 내리려고 애쓰네요. 다친 잎도 함부로 버리진 않아요.",
-                              L"숲길엔 짐승이 있으니 나갈 때 물약부터 챙기시오.",
-                              L"회복약을 팔아요. 여행자가 돌아와 이야기를 들려주면 그게 가장 반갑지요.",
-                              L"저 구름은 토끼 같아. 해가 지면 토끼도 집으로 갈까?",
-                              L"종은 시간을 알려 주지. 기다리는 사람에겐 조금 다르게 들리겠지만.",
-                              L"오늘은 칼보다 냄비를 많이 고쳤어. 저녁이 평안하겠군.",
-                              L"무덤 곁의 꽃도 물을 줘야지. 기억하는 일에도 손이 필요하거든.",
-                              L"나무결을 따라 다듬고 있어. 서두르면 오래 못 써.",
-                              L"찢어진 망토는 꿰매 드려요. 유령의 망토라면 바늘부터 빌려 주세요.",
-                              L"벌집을 지켜보면 작은 생명도 서로 기대어 산다는 걸 알게 돼.",
-                              L"오늘은 기도보다 따뜻한 물을 먼저 건넸어요. 그 편이 필요한 사람도 있더군요.",
-                              L"두 마을 광장을 오가며 직접 본 소식을 전해요.",
-                              L"걷고 물건을 팔고 소식을 나릅니다. 신발 밑창이 제 장부만큼 얇아졌네요.",
-                              L"상처는 돌볼 수 있어요. 살아 있는 이의 손을 잡는 것이 제 일이에요.",
-                              L"아이가 돌아오면 함께 천을 걷어야겠어요. 오늘 저녁은 같이 먹고 싶네요.",
-                              L"꺾은 꽃보다 심은 꽃을 보러 오는 게 좋아. 내일도 여기 있을까?",
-                              L"이 나무가 다시 잎을 내는 걸 여러 번 봤어요. 기다리는 일은 익숙해요."};
     for (int village = 0; village < WorldLayout::VillageCount; ++village)
         for (int local = 0; local < WorldLayout::ResidentsPerVillage; ++local)
         {
             NPC npc = npcTemplates[selection[local]];
             auto base = WorldLayout::Settlements()[village].center;
             npc.p = npc.p + V{base.x, base.y};
-            if (village > 0)
-            {
-                npc.name = std::wstring(roles[local]) + L" · " + names[local];
-                npc.line = lines[local];
-            }
             if (local == 14 || local == 15)
             {
                 auto plaza = WorldLayout::Plaza(village);
                 npc.p = {plaza.x + (local == 14 ? -1.f : 1.f), plaza.y};
-                npc.name = std::wstring(WorldLayout::Settlements()[village].name) +
-                           (local == 14 ? L" 길잡이" : L" 순회 상인");
-                npc.line = lines[local];
             }
+            const auto &profile = RegionalLife::Get(village, local);
+            npc.name = profile.role + L" · " + profile.name;
+            npc.line = profile.biography;
             npcs.push_back(std::move(npc));
         }
     const std::pair<int, const wchar_t *> cast[] = {
@@ -328,7 +299,7 @@ void BuildRegionalRoster()
     for (const auto &role : cast)
     {
         npcs[role.first].name = role.second;
-        npcs[role.first].line = L"여행길이 길었죠? 잠깐 쉬어 가세요. 저녁까지는 아직 시간이 있네요.";
+        npcs[role.first].line = RegionalLife::Get(role.first / 20, role.first % 20).biography;
     }
     npcs[44].p = {-60, -7};
     npcs[57].p = {-62, -16};
@@ -420,12 +391,15 @@ constexpr TerrainBatch::Lake VillageLake{16, -7, 5.5f, 8};
 bool lake(V p)
 {
     float x = (p.x - VillageLake.x) / VillageLake.radiusX, y = (p.y - VillageLake.y) / VillageLake.radiusY;
-    return x * x + y * y < 1 || (p.x > 82 && std::abs(p.y) < 23);
+    return (x * x + y * y < 1 || (p.x > WorldLayout::HarborCoast(p.y) && std::abs(p.y) < 23) ||
+            WorldLayout::IsStream({p.x, p.y})) &&
+           !WorldLayout::IsBridge({p.x, p.y});
 }
 struct CollisionShape
 {
     V position;
     int type;
+    float scale = 1;
 };
 std::map<std::pair<int, int>, std::vector<CollisionShape>> collisionGrid;
 bool collisionGridReady = false;
@@ -435,10 +409,24 @@ void RebuildCollisionGrid()
     collisionGrid.clear();
     for (const auto &object : objects)
     {
-        if ((object.type != 0 && object.type != 1) || !ActorActive(object.actor))
+        if (!ActorActive(object.actor))
+            continue;
+        int shapeType = object.type;
+        if (object.type == 9)
+        {
+            const auto kind = SettlementArt::Prop(object.id % int(SettlementArt::Prop::Count));
+            if (kind != SettlementArt::Prop::Market && kind != SettlementArt::Prop::Crates &&
+                kind != SettlementArt::Prop::OreCart && kind != SettlementArt::Prop::Lighthouse &&
+                kind != SettlementArt::Prop::Windmill && kind != SettlementArt::Prop::ShrineTree &&
+                kind != SettlementArt::Prop::Fountain)
+                continue;
+            shapeType = 100 + int(kind);
+        }
+        else if (object.type != 0 && object.type != 1)
             continue;
         V p = ActorPosition(object.actor);
-        collisionGrid[{int(std::floor(p.x / 4)), int(std::floor(p.y / 4))}].push_back({p, object.type});
+        collisionGrid[{int(std::floor(p.x / 4)), int(std::floor(p.y / 4))}].push_back(
+            {p, shapeType, object.scale});
     }
     collisionGridReady = true;
 }
@@ -459,6 +447,26 @@ bool blocked(V p)
             for (const auto &shape : found->second)
             {
                 Profiler::Add("collision_candidates_tested");
+                if (shape.type >= 100)
+                {
+                    const auto kind = SettlementArt::Prop(shape.type - 100);
+                    const float offsetX = (p.x - shape.position.x) / shape.scale,
+                                offsetY = (p.y - shape.position.y) / shape.scale;
+                    if (kind == SettlementArt::Prop::Fountain && offsetX * offsetX + offsetY * offsetY < 1.7f)
+                        return true;
+                    if (kind == SettlementArt::Prop::ShrineTree &&
+                        offsetX * offsetX + offsetY * offsetY < .15f)
+                        return true;
+                    if (kind == SettlementArt::Prop::Market && std::abs(offsetX) < 1.1f && offsetY > -.7f &&
+                        offsetY < .9f)
+                        return true;
+                    if ((kind == SettlementArt::Prop::Crates || kind == SettlementArt::Prop::OreCart) &&
+                        offsetX > -.3f && offsetX < 1.7f && offsetY > -.3f && offsetY < 1.4f)
+                        return true;
+                    if ((kind == SettlementArt::Prop::Lighthouse || kind == SettlementArt::Prop::Windmill) &&
+                        std::abs(offsetX) < .7f && std::abs(offsetY) < .65f)
+                        return true;
+                }
                 if (shape.type == 1 && fabsf(p.x - shape.position.x) < 1.55f &&
                     fabsf(p.y - shape.position.y) < 1.45f)
                     return true;
@@ -608,12 +616,12 @@ void initWorld()
     exit.SetWorldPosition(WorldLayout::Plaza(1));
     exit.SetLayer(Scene::Layer::Effects);
     exitActor = exit.GetId();
-    V houses[] = {{-6, -4}, {11, -9}, {5, 5}, {-6, 7}, {7, 1}, {-15, -7}, {-15, 7}, {8, 15}};
-    for (int village = 0; village < WorldLayout::VillageCount; ++village)
+    for (int village = 0; village < 5; ++village)
     {
-        auto base = WorldLayout::Settlements()[village].center;
-        for (int i = 0; i < int(std::size(houses)); ++i)
-            objects.push_back({houses[i] + V{base.x, base.y}, 1, 1, i});
+        const auto base = WorldLayout::Settlements()[village].center;
+        const auto &houses = WorldLayout::HouseSites(village);
+        for (int i = 0; i < 8; ++i)
+            objects.push_back({{base.x + houses[size_t(i)].x, base.y + houses[size_t(i)].y}, 1, 1, i});
     }
     for (int x = -93; x <= 93; x += 4)
         for (int y = -93; y <= 93; y += 4)
@@ -627,14 +635,91 @@ void initWorld()
     objects.push_back({{3, -17}, 0, 1, 0});
     objects.push_back({{-3, -15}, 0, 1, 0});
     for (int i = 0; i < NPC_COUNT; i++)
+    {
+        if (blocked(npcs[i].p))
+        {
+            V original = npcs[i].p;
+            bool found = false;
+            for (int radius = 1; radius <= 12 && !found; ++radius)
+                for (int direction = 0; direction < 8 && !found; ++direction)
+                {
+                    float angle = direction * .7853982f;
+                    V candidate =
+                        original + V{std::cos(angle) * radius * .35f, std::sin(angle) * radius * .35f};
+                    if (!blocked(candidate))
+                    {
+                        npcs[i].p = candidate;
+                        found = true;
+                    }
+                }
+        }
         objects.push_back({npcs[i].p, 2, 1, i});
-    objects.push_back({{-2, 2}, 3, 1, 0});
+    }
+
     objects.push_back({shrine, 4, 1, 0});
     objects.push_back({seed, 5, 1, 0});
     objects.push_back({{2, 0}, 7, 1, 0});
     objects.push_back({{-5, 5}, 7, .75f, 1});
     objects.push_back({{-20, 18}, 7, 1, 2});
     objects.push_back({{0, 2}, 6, 1, 0});
+    auto prop = [&](int village, SettlementArt::Prop kind, float x, float y, float scale = 1.f) {
+        auto base = WorldLayout::Settlements()[village].center;
+        objects.push_back(
+            {{base.x + x, base.y + y}, 9, scale, village * int(SettlementArt::Prop::Count) + int(kind)});
+    };
+    for (int v = 0; v < 5; ++v)
+    {
+        prop(v, SettlementArt::Prop::Gate, -10, 23);
+        for (int i = 0; v != 4 && i < 5; ++i)
+            prop(v, SettlementArt::Prop::Wall, -16 + i * 7.f, -21);
+        prop(v, SettlementArt::Prop::Banner, -13, 19);
+        prop(v, SettlementArt::Prop::Banner, -7, 19);
+        prop(v, SettlementArt::Prop::Market, 3, 11);
+        prop(v, SettlementArt::Prop::Crates, 10, 7);
+        prop(v, SettlementArt::Prop::Flowers, -3, -2);
+        prop(v, SettlementArt::Prop::Flowers, 2, 7);
+        prop(v,
+             v == 2   ? SettlementArt::Prop::ShrineTree
+             : v == 4 ? SettlementArt::Prop::CrystalRing
+                      : SettlementArt::Prop::Fountain,
+             -2, 2);
+        for (int i = 0; i < 4; ++i)
+            prop(v, SettlementArt::Prop::Cliff, 19, -18.f + i * 10, 1.15f);
+        for (int i = 0; i < 3; ++i)
+        {
+            prop(v, v == 4 ? SettlementArt::Prop::Pine : SettlementArt::Prop::Flowers, -18, -16.f + i * 12);
+            objects.push_back({{WorldLayout::Settlements()[v].center.x - 11,
+                                WorldLayout::Settlements()[v].center.y + 15 + i * 3.f},
+                               7,
+                               .65f,
+                               i});
+        }
+    }
+    prop(0, SettlementArt::Prop::Windmill, 13, 19);
+    prop(0, SettlementArt::Prop::Crops, 13, 14);
+    prop(0, SettlementArt::Prop::Crops, 16, 14);
+    prop(0, SettlementArt::Prop::Dock, 12, -4, .65f);
+    prop(1, SettlementArt::Prop::Boat, 25, -5, .95f);
+    prop(1, SettlementArt::Prop::Boat, 24, 3, .7f);
+    prop(1, SettlementArt::Prop::Lighthouse, 18, 10);
+    prop(1, SettlementArt::Prop::Dock, 20, -7);
+    prop(1, SettlementArt::Prop::Crates, 17, -9);
+    prop(1, SettlementArt::Prop::Crates, 15, -7);
+    prop(2, SettlementArt::Prop::Bridge, 11, 0);
+    prop(2, SettlementArt::Prop::Bridge, 11, 18);
+    prop(2, SettlementArt::Prop::Windmill, 15, -6, .72f);
+    prop(2, SettlementArt::Prop::ShrineTree, 7, -14, .8f);
+    prop(3, SettlementArt::Prop::Market, 8, 10);
+    prop(3, SettlementArt::Prop::Market, 9, -14);
+    prop(3, SettlementArt::Prop::Bridge, -4, 18);
+    for (int i = 0; i < 4; ++i)
+        prop(3, SettlementArt::Prop::Cliff, -18 + i * 3.f, -19, 1.4f);
+    prop(4, SettlementArt::Prop::OreCart, 9, -4);
+    prop(4, SettlementArt::Prop::OreCart, 13, -4);
+    prop(4, SettlementArt::Prop::Pine, -18, -17);
+    prop(4, SettlementArt::Prop::Pine, 14, 19);
+    for (int i = 0; i < 5; ++i)
+        prop(4, SettlementArt::Prop::Cliff, -13 + i * 6.f, -27, 1.4f);
     RebuildCollisionGrid();
     objects.push_back({{0, -18}, 7, 1, 3});
     objects.push_back({{-71, -13}, 0, 1.6f, 0});
@@ -652,6 +737,23 @@ void initWorld()
         crystal.SetEnabled(false);
     }
     RebuildCollisionGrid();
+    for (int i = 0; i < NPC_COUNT; ++i)
+        if (blocked(ActorPosition(npcActors[i])))
+        {
+            const V origin = ActorPosition(npcActors[i]);
+            bool found = false;
+            for (int radius = 1; radius < 16 && !found; ++radius)
+                for (int direction = 0; direction < 8 && !found; ++direction)
+                {
+                    float angle = direction * .7853982f;
+                    V candidate = origin + V{std::cos(angle) * radius * .3f, std::sin(angle) * radius * .3f};
+                    if (!blocked(candidate))
+                    {
+                        tutorialScene.Find(npcActors[i])->SetWorldPosition({candidate.x, candidate.y});
+                        found = true;
+                    }
+                }
+        }
     initWildlife();
     villageWorld.Initialize(tutorialScene, std::vector<Scene::ActorId>(npcActors, npcActors + NPC_COUNT),
                             tutorialPlayer, [](Scene::Position p) { return blocked({p.x, p.y}); });
@@ -698,14 +800,14 @@ void person(V p, C, bool hero = false, int id = 0)
         action = 3;
     float phase = !hero && villageWorld.Citizens().size() > size_t(id) ? villageWorld.Citizens()[id].animation
                                                                        : worldTime;
-    if (hero && journey.Fade() <= 0)
-        SceneModels::Draw(SceneModels::Kind::MercenaryKit, p.x, p.y);
-    Visuals::Sprite(p.x, p.y, hero ? 0 : 1 + id % 3, hero ? facing : id % 4, action,
+
+    Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
+                    hero ? facing : villageWorld.Citizens()[id].facing, action,
                     phase * (action == 1 ? 1.6f : .65f) + id * .17f, frozen, hero ? journey.Fade() : 0);
-    if (!hero && length(ActorPosition(npcActors[id]) - PlayerPosition()) < 4)
+    if (!hero && !captureSketch && length(ActorPosition(npcActors[id]) - PlayerPosition()) < 1.5f)
         text(p.x - 45, p.y - 76, villageWorld.Behavior(id), frozen ? C{.65f, .65f, .65f} : gold);
     if (hero)
-        glow(p + V{14, -16}, 28, gold);
+        glow(p + V{12, -22}, 13, {.32f, .64f, .72f, .12f});
 }
 Scene::ActorId JourneyTargetActor()
 {
@@ -956,13 +1058,22 @@ void drawWorld()
                         village = dx < 8 && dy < 8 && dx + dy < 12.5f + hash(x, y);
                         localRoad = std::abs(p.x - base.x) < 1.8f || std::abs(p.y - base.y - 18) < 1.8f;
                     }
-                    bool road =
-                        WorldLayout::IsRoad(p) || localRoad || (x >= 0 && x < 14 && std::abs(y + 5) < 2);
-                    const bool sea = p.x > 82 && std::abs(p.y) < 23;
+                    if (region >= 0)
+                    {
+                        auto base = WorldLayout::Settlements()[region].center;
+                        const float dx = p.x - base.x + 2, dy = p.y - base.y - 2;
+                        village = village || dx * dx + dy * dy < 18;
+                    }
+                    bool road = WorldLayout::IsRoad(p) || WorldLayout::LocalRoadDistance(p) < .9f ||
+                                localRoad || (x >= 0 && x < 14 && std::abs(y + 5) < 2);
+                    const bool sea = (p.x > WorldLayout::HarborCoast(p.y) && std::abs(p.y) < 23) ||
+                                     WorldLayout::IsStream(p);
                     const bool snow = region == 4 && !village && !road;
+                    const bool canyon = region == 3 && !village && !road;
                     int material = sea                        ? 3
                                    : WorldLayout::InCavern(p) ? 5
-                                   : snow                     ? 4
+                                   : snow                     ? TerrainBatch::SnowMaterial
+                                   : canyon                   ? TerrainBatch::CanyonMaterial
                                    : village                  ? 1
                                    : road                     ? 2
                                                               : 0;
@@ -975,9 +1086,9 @@ void drawWorld()
                     }
                     if (snow)
                     {
-                        tile.red = 1.85f;
-                        tile.green = 2.1f;
-                        tile.blue = 2.25f;
+                        tile.red = 1;
+                        tile.green = 1;
+                        tile.blue = 1;
                     }
                     if (region == 2)
                     {
@@ -1089,9 +1200,8 @@ void drawWorld()
               p = project({position.x, position.y}, actor->GetWorldElevation());
             SceneRender::Push(*actor, p.x, p.y);
             Visuals::SoftShadow(ground.x, ground.y, 15, .5f, .18f);
-            glow(p + V{0, -6}, 32, {.18f, .63f, .9f, .55f});
-            SceneModels::Draw(SceneModels::Kind::FoxCompanion, p.x, p.y, .72f,
-                              familiar.time * (familiar.wary ? .15f : 1.7f));
+            glow(p + V{0, -6}, 22, {.18f, .63f, .9f, .20f});
+            Visuals::Companion(p.x, p.y, facing, familiar.time, familiar.wary);
             if (familiar.pulse > 0 && ActorActive(familiar.target))
             {
                 V goal = project(ActorPosition(familiar.target), 25);
@@ -1154,9 +1264,23 @@ void drawWorld()
                 treeGeometry(p, o.scale);
             break;
         }
-        case 1:
-            house(p);
+        case 1: {
+            int region = std::max(0, WorldLayout::VillageAt(actor->GetWorldPosition()));
+            constexpr int roles[] = {0, 4, 3, 1, 2, 5, 6, 7};
+            SettlementArt::Building(region, roles[o.id % 8], p.x, p.y, desaturatedGeometry);
             break;
+        }
+        case 9: {
+            int region = o.id / int(SettlementArt::Prop::Count);
+            int propKind = o.id % int(SettlementArt::Prop::Count);
+            SettlementArt::Decoration(SettlementArt::Prop(propKind), region, p.x, p.y, o.scale, worldTime,
+                                      desaturatedGeometry);
+            if (propKind == int(SettlementArt::Prop::Lighthouse))
+                Visuals::LightPool(p.x, p.y - 148, 72, .6f, .9f, .65f, .32f, .55f);
+            if (propKind == int(SettlementArt::Prop::ShrineTree))
+                Visuals::LightPool(p.x, p.y - 70, 70, .6f, .4f, .65f, .46f, .2f);
+            break;
+        }
         case 2:
             person(p, npcs[o.id].color, false, o.id);
             break;
@@ -1385,7 +1509,11 @@ void draw()
              gold);
     }
     else
-        text(42, 220, L"마을 사이 숲길 · 몬스터를 경계하세요", gold);
+        text(42, 220,
+             WorldLayout::InCavern({PlayerPosition().x, PlayerPosition().y})
+                 ? L"수정 공동 · 본체에는 검 공격만 유효"
+                 : L"마을 사이 숲길 · 몬스터를 경계하세요",
+             gold);
     text(42, 246,
          L"체력 " + std::to_wstring(villageWorld.Health()) + L"  동전 " +
              std::to_wstring(villageWorld.Coins()) + L"  회복약 " + std::to_wstring(villageWorld.Potions()) +
@@ -2096,6 +2224,15 @@ void PublishMonitoring()
                         : citizen.walking                                            ? "walking"
                                                                                      : "idle";
             npc.behavior = villageWorld.Behavior(int(i));
+            const auto &profile = RegionalLife::Get(citizen.homeVillage, int(i) % 20);
+            npc.occupation = profile.role;
+            npc.biography = profile.biography;
+            npc.routine = int(profile.routine);
+            npc.scheduleVisit = citizen.dailyVisit;
+            npc.walkSpeed = citizen.walkingSpeed;
+            npc.facing = citizen.facing;
+            npc.goalX = citizen.goal.x;
+            npc.goalY = citizen.goal.y;
             npc.courier = citizen.courier;
             npc.rumors = citizen.rumors;
             npc.homeVillage = village.id;
@@ -2179,6 +2316,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         okay = Monitor::RunTests(report) && okay;
         okay = Journey::Quest::RunTests(report) && okay;
         okay = WorldLayout::RunTests(report) && okay;
+        okay = RegionalLife::RunTests(report) && okay;
+        okay = SettlementArt::RunTests(report) && okay;
         okay = JournalArt::RunTests(report) && okay;
         okay = Visuals::RunTests(report) && okay;
         std::ofstream file("first-level-test-report.txt");
@@ -2316,6 +2455,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
     AssetCache::Initialize();
     Visuals::Initialize();
     SceneModels::Initialize();
+    SettlementArt::Initialize();
     JournalArt::Initialize();
     initWorld();
     bool regionalShot = wcsstr(command, L"--capture-region") != nullptr;
@@ -2393,6 +2533,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         }
         if (regionalShot)
         {
+            for (int step = 0; step < 120; ++step)
+                villageWorld.Update(.1f);
             for (int village = 0; village < WorldLayout::VillageCount; ++village)
             {
                 auto base = WorldLayout::Settlements()[village].center;
@@ -2400,6 +2542,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
                 camera = PlayerPosition();
                 draw();
                 capture(("region-village-" + std::to_string(village + 1) + ".bmp").c_str());
+                if (village == 1)
+                    camera = {base.x + 8, base.y + 3};
+                if (village == 2)
+                    camera = {base.x + 5, base.y - 1};
+                captureSketch = true;
+                draw();
+                capture(("art-village-" + std::to_string(village + 1) + ".bmp").c_str());
+                captureSketch = false;
             }
             SetPlayerPosition({-10, 31});
             camera = PlayerPosition();

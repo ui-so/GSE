@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -43,7 +43,8 @@ enum class Kind
     Hud,
     Companion,
     Crystal,
-    Cave
+    Cave,
+    Decoration
 };
 enum class Layer
 {

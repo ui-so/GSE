@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -19,11 +19,12 @@
 #include "AssetCache.h"
 #include "EmbeddedImage.h"
 #include "CottageModel.h"
+#include "TerrainBatch.h"
 namespace Visuals
 {
 namespace
 {
-GLuint materials[8]{}, sprites[4]{}, shadow = 0, scene = 0, program = 0, effectsProgram = 0;
+GLuint materials[12]{}, sprites[4]{}, shadow = 0, scene = 0, program = 0, effectsProgram = 0;
 constexpr unsigned ScenerySide = 384;
 constexpr unsigned SceneryCell = ScenerySide + 2;
 constexpr unsigned SceneryAtlasWidth = SceneryCell;
@@ -31,7 +32,17 @@ constexpr unsigned SceneryAtlasHeight = 2 * SceneryCell;
 constexpr int SceneryResourceIds[] = {4210};
 std::vector<RenderBatch::ModelVertex> cottageVertices;
 unsigned cottageGeometryIds[2]{};
-GLuint sceneryAtlas = 0;
+GLuint sceneryAtlas = 0, buildingDetail = 0;
+struct SpriteCell
+{
+    float u = 0, v = 0, w = 0, h = 0, aspect = 1;
+};
+struct CharacterSheet
+{
+    unsigned textures[2]{};
+    std::array<SpriteCell, 32> cells{};
+};
+CharacterSheet hwiSheet, hwaSheet, residentSheet;
 struct SceneryCellSize
 {
     unsigned width = 0, height = 0;
@@ -117,13 +128,10 @@ std::array<float, 3> MaterialColor(int type, int x, int y)
     const float fleck = TextureField(x / 8.f, y / 8.f, 16);
     if (type == 0)
     {
-        if (field < .31f)
-            return {.135f, .225f, .25f};
-        if (field > .64f)
-            return {.18f, .285f, .285f};
-        if (field > .54f && x % 32 < 3 && y % 27 < 7)
-            return {.21f, .32f, .30f};
-        return {.155f, .25f, .265f};
+        const float tone = .85f + field * .3f;
+        if (fleck > .72f && x % 19 < 3 && y % 23 < 5)
+            return {.26f, .38f, .29f};
+        return {.15f * tone, .285f * tone, .25f * tone};
     }
     if (type == 3)
         return {.045f, .24f, .30f};
@@ -154,9 +162,9 @@ std::array<float, 3> MaterialColor(int type, int x, int y)
             return {.25f, .34f, .35f};
         return field > .40f ? std::array<float, 3>{.23f, .31f, .34f} : std::array<float, 3>{.20f, .28f, .32f};
     }
-    if (edge < .042f)
-        return {.085f, .14f, .205f};
-    if (edge < .115f)
+    if (edge < .026f)
+        return {.115f, .18f, .22f};
+    if (edge < .080f)
         return facing < 0 ? std::array<float, 3>{.40f, .51f, .50f} : std::array<float, 3>{.15f, .235f, .30f};
     if (fleck > .64f && stone < .45f)
         return {.285f, .415f, .38f};
@@ -219,6 +227,171 @@ void LoadScenery()
     sceneryAtlas = upload(SceneryAtlasWidth, SceneryAtlasHeight, atlas);
     Profiler::Event("scenery_atlas_upload_bytes", std::to_string(atlas.size()));
 }
+void LoadCharacterSheet(CharacterSheet &sheet, int resource, int columns = 4)
+{
+    Profiler::Scope scope("character_sheet_load");
+    const auto loadStarted = Profiler::Clock::now();
+    std::vector<unsigned char> pixels;
+    unsigned width = 0, height = 0;
+    if (!EmbeddedImage::Decode(resource, pixels, width, height))
+    {
+        Profiler::Event("character_sheet_load_failed", std::to_string(resource));
+        return;
+    }
+    for (int row = 0; row < 4; ++row)
+        for (int col = 0; col < columns; ++col)
+        {
+            const int cw = int(width) / columns, ch = int(height) / 4;
+            int minX = cw, minY = ch, maxX = 0, maxY = 0;
+            for (int y = 1; y < ch - 1; ++y)
+                for (int x = 1; x < cw - 1; ++x)
+                    if (pixels[(size_t(row * ch + y) * width + col * cw + x) * 4 + 3] > 160)
+                    {
+                        minX = std::min(minX, x);
+                        minY = std::min(minY, y);
+                        maxX = std::max(maxX, x);
+                        maxY = std::max(maxY, y);
+                    }
+            auto &cell = sheet.cells[size_t(row * columns + col)];
+            if (maxX <= minX || maxY <= minY)
+                continue;
+            cell = {float(col * cw + minX) / width, float(row * ch + minY) / height,
+                    float(maxX - minX + 1) / width, float(maxY - minY + 1) / height,
+                    float(maxX - minX + 1) / float(maxY - minY + 1)};
+        }
+    sheet.textures[0] = upload(int(width), int(height), pixels);
+    for (size_t i = 0; i < pixels.size(); i += 4)
+    {
+        auto gray =
+            static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
+        pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
+    }
+    sheet.textures[1] = upload(int(width), int(height), pixels);
+    Profiler::Add("character_sheet_upload_bytes", double(pixels.size() * 2));
+    Profiler::Event(
+        "character_sheet_loaded",
+        "resource=" + std::to_string(resource) + ";width=" + std::to_string(width) + ";height=" +
+            std::to_string(height) + ";upload_bytes=" + std::to_string(pixels.size() * 2) + ";cpu_ms=" +
+            std::to_string(
+                std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
+}
+void DrawCharacter(const CharacterSheet &sheet, float x, float y, float height, int face, int frame,
+                   float fade)
+{
+    constexpr int rows[] = {0, 1, 3, 2};
+    const auto &cell = sheet.cells[size_t(rows[std::clamp(face, 0, 3)] * 4 + (frame % 4))];
+    const float width = height * cell.aspect;
+    RenderBatch::Enable(GL_TEXTURE_2D);
+    RenderBatch::BindTexture(GL_TEXTURE_2D, sheet.textures[0]);
+    RenderBatch::Color4f(1, 1, 1, 1);
+    quad(x - width * .5f, y - height, width, height, cell.u, cell.v, cell.w, cell.h);
+    if (fade > 0)
+    {
+        RenderBatch::BindTexture(GL_TEXTURE_2D, sheet.textures[1]);
+        RenderBatch::Color4f(1, 1, 1, std::clamp(fade, 0.f, 1.f));
+        quad(x - width * .5f, y - height, width, height, cell.u, cell.v, cell.w, cell.h);
+    }
+    RenderBatch::Disable(GL_TEXTURE_2D);
+    Profiler::Add("character_sprites_drawn");
+}
+void LoadPaintedMaterials()
+{
+    Profiler::Scope scope("painted_material_load");
+    const auto loadStarted = Profiler::Clock::now();
+    std::vector<unsigned char> atlas;
+    unsigned w = 0, h = 0;
+    if (!EmbeddedImage::Decode(4410, atlas, w, h))
+    {
+        Profiler::Event("painted_material_load_failed", "4410");
+        return;
+    }
+    const int side = int(std::min(w, h)) / 2;
+    constexpr int targets[] = {0, 1, TerrainBatch::CanyonMaterial, TerrainBatch::SnowMaterial};
+    for (int slot = 0; slot < 4; ++slot)
+    {
+        std::vector<unsigned char> pixels(size_t(side) * side * 4);
+        for (int y = 0; y < side; ++y)
+            std::copy_n(atlas.data() + (size_t(y + (slot / 2) * side) * w + (slot % 2) * side) * 4, side * 4,
+                        pixels.data() + size_t(y) * side * 4);
+        if (slot == 1)
+        {
+            auto detail = pixels;
+            for (size_t i = 0; i < detail.size(); i += 4)
+            {
+                float light = (detail[i] * .299f + detail[i + 1] * .587f + detail[i + 2] * .114f) / 255.f;
+                auto tone = static_cast<unsigned char>(std::clamp(.78f + light * .42f, .78f, 1.f) * 255);
+                detail[i] = detail[i + 1] = detail[i + 2] = tone;
+                detail[i + 3] = 255;
+            }
+            buildingDetail = upload(side, side, detail, true);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x8370);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x8370);
+        }
+        const int target = targets[slot];
+        if (materials[target])
+            glDeleteTextures(1, &materials[target]);
+        materials[target] = upload(side, side, pixels, true);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x8370);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x8370);
+        if (slot == 1)
+        {
+            auto path = pixels;
+            for (size_t i = 0; i < path.size(); i += 4)
+            {
+                path[i] = static_cast<unsigned char>(path[i] * .85f);
+                path[i + 1] = static_cast<unsigned char>(path[i + 1] * .93f);
+                path[i + 2] = static_cast<unsigned char>(path[i + 2] * .90f);
+            }
+            glDeleteTextures(1, &materials[2]);
+            materials[2] = upload(side, side, path, true);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x8370);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x8370);
+            for (size_t i = 0; i < path.size(); i += 4)
+            {
+                auto gray =
+                    static_cast<unsigned char>(path[i] * .299f + path[i + 1] * .587f + path[i + 2] * .114f);
+                path[i] = path[i + 1] = path[i + 2] = gray;
+            }
+            glDeleteTextures(1, &materials[6]);
+            materials[6] = upload(side, side, path, true);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x8370);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x8370);
+        }
+        if (target < 2)
+        {
+            for (size_t i = 0; i < pixels.size(); i += 4)
+            {
+                auto gray = static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f +
+                                                       pixels[i + 2] * .114f);
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
+            }
+            glDeleteTextures(1, &materials[target + 4]);
+            materials[target + 4] = upload(side, side, pixels, true);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x8370);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x8370);
+        }
+    }
+    Profiler::Add("painted_material_upload_bytes", double(side) * side * 4 * 9);
+    Profiler::Event(
+        "painted_materials_loaded",
+        "side=" + std::to_string(side) + ";texture_count=9;cpu_ms=" +
+            std::to_string(
+                std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
+}
+void DrawResident(float x, float y, int palette, int facing, int action, float phase, bool frozen)
+{
+    const int col = std::clamp(palette - 1, 0, 7), frame = action == 1 ? int(phase * 5) % 4 : 0;
+    const auto &cell = residentSheet.cells[size_t(frame * 8 + col)];
+    const float h = col == 6 ? 50.f : 68.f, w = h * cell.aspect;
+    const bool flip = facing == 1 || facing == 3;
+    RenderBatch::Enable(GL_TEXTURE_2D);
+    RenderBatch::BindTexture(GL_TEXTURE_2D, residentSheet.textures[frozen ? 1 : 0]);
+    const float variation = 1.f - float(palette % 3) * .025f;
+    RenderBatch::Color4f(variation, variation, variation, 1);
+    quad(x - w * .5f, y - h, w, h, cell.u + (flip ? cell.w : 0), cell.v, flip ? -cell.w : cell.w, cell.h);
+    RenderBatch::Disable(GL_TEXTURE_2D);
+    Profiler::Add("character_sprites_drawn");
+}
 struct Pixel
 {
     unsigned char r, g, b, a;
@@ -229,8 +402,9 @@ std::vector<unsigned char> atlasPreview;
 std::vector<unsigned char> bakeSprite(int palette)
 {
     std::vector<unsigned char> pixels(AW * AH * 4, 0);
-    const Pixel outfits[] = {
-        {61, 126, 143, 255}, {141, 92, 64, 255}, {102, 126, 78, 255}, {120, 95, 143, 255}};
+    const Pixel outfits[] = {{55, 63, 82, 255},  {113, 87, 65, 255},  {79, 108, 112, 255},
+                             {75, 92, 113, 255}, {100, 86, 116, 255}, {161, 125, 81, 255},
+                             {74, 112, 90, 255}, {174, 169, 146, 255}};
     for (int action = 0; action < 4; action++)
         for (int face = 0; face < 4; face++)
             for (int frame = 0; frame < 8; frame++)
@@ -318,6 +492,41 @@ std::vector<unsigned char> bakeSprite(int palette)
                 {
                     box(46, 29 - bob - hand, 3, 25, {169, 178, 174, 255});
                     box(42, 48 - bob - hand, 11, 3, {139, 106, 52, 255});
+                }
+                if (palette == 1)
+                {
+                    box(24, 39 - bob, 16, 23, {91, 67, 46, 255});
+                    box(26, 42 - bob, 12, 2, {132, 109, 75, 255});
+                }
+                if (palette == 2)
+                {
+                    box(18, 43 - bob, 7, 15, {110, 77, 45, 255});
+                    box(16, 42 - bob, 12, 3, {177, 144, 91, 255});
+                }
+                if (palette == 3)
+                {
+                    oval(32, 17 - bob, 13, 7, {97, 111, 124, 255});
+                    box(20, 20 - bob, 24, 2, {156, 166, 164, 255});
+                }
+                if (palette == 4)
+                {
+                    box(19, 40 - bob, 10, 15, {98, 67, 60, 255});
+                    box(20, 42 - bob, 8, 1, {196, 173, 116, 255});
+                }
+                if (palette == 5)
+                {
+                    oval(32, 15 - bob, 12, 5, {177, 135, 79, 255});
+                    box(18, 17 - bob, 28, 2, {95, 68, 42, 255});
+                }
+                if (palette == 6)
+                {
+                    box(18, 42 - bob, 6, 14, {92, 110, 63, 255});
+                    box(38, 38 - bob, 6, 10, {95, 120, 67, 255});
+                }
+                if (palette == 7)
+                {
+                    box(30, 35 - bob, 5, 25, {189, 171, 122, 255});
+                    box(28, 39 - bob, 9, 2, {214, 194, 143, 255});
                 }
                 if (palette == 0)
                 {
@@ -481,7 +690,7 @@ bool Initialize()
     for (int type = 0; type < 4; type++)
     {
         auto data =
-            AssetCache::LoadOrCreate("moonlit-material-v2-" + std::to_string(type), 128 * 128 * 4, [type]() {
+            AssetCache::LoadOrCreate("moonlit-material-v4-" + std::to_string(type), 128 * 128 * 4, [type]() {
                 std::vector<unsigned char> data(128 * 128 * 4);
                 for (int y = 0; y < 128; y++)
                     for (int x = 0; x < 128; x++)
@@ -504,26 +713,32 @@ bool Initialize()
         }
         materials[type + 4] = upload(128, 128, data, true);
     }
-    std::vector<unsigned char> spriteAtlas(size_t(AW * 2) * AH * 2 * 4);
-    for (int i = 0; i < 4; ++i)
+    LoadPaintedMaterials();
+    LoadCharacterSheet(residentSheet, 4403, 8);
+    LoadCharacterSheet(hwiSheet, 4401);
+    LoadCharacterSheet(hwaSheet, 4402);
+    if (!residentSheet.textures[0])
     {
-        auto pixels = AssetCache::LoadOrCreate(
-            (i == 0 ? std::string("hwi-sprite-v3") : "storybook-sprite-" + std::to_string(i)), AW * AH * 4,
-            [i]() { return bakeSprite(i); });
-        for (int y = 0; y < AH; ++y)
-            std::copy_n(pixels.data() + size_t(y) * AW * 4, AW * 4,
-                        spriteAtlas.data() + (size_t(y + (i / 2) * AH) * AW * 2 + (i % 2) * AW) * 4);
-        if (i == 0)
-            atlasPreview = pixels;
+        std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
+        for (int i = 0; i < 8; ++i)
+        {
+            auto pixels = AssetCache::LoadOrCreate(("regional-resident-sprite-v4-" + std::to_string(i)),
+                                                   AW * AH * 4, [i]() { return bakeSprite(i); });
+            for (int y = 0; y < AH; ++y)
+                std::copy_n(pixels.data() + size_t(y) * AW * 4, AW * 4,
+                            spriteAtlas.data() + (size_t(y + (i / 4) * AH) * AW * 4 + (i % 4) * AW) * 4);
+            if (i == 0)
+                atlasPreview = pixels;
+        }
+        sprites[0] = upload(AW * 4, AH * 2, spriteAtlas);
+        for (size_t i = 0; i < spriteAtlas.size(); i += 4)
+        {
+            auto gray = static_cast<unsigned char>(spriteAtlas[i] * .299f + spriteAtlas[i + 1] * .587f +
+                                                   spriteAtlas[i + 2] * .114f);
+            spriteAtlas[i] = spriteAtlas[i + 1] = spriteAtlas[i + 2] = gray;
+        }
+        sprites[1] = upload(AW * 4, AH * 2, spriteAtlas);
     }
-    sprites[0] = upload(AW * 2, AH * 2, spriteAtlas);
-    for (size_t i = 0; i < spriteAtlas.size(); i += 4)
-    {
-        auto gray = static_cast<unsigned char>(spriteAtlas[i] * .299f + spriteAtlas[i + 1] * .587f +
-                                               spriteAtlas[i + 2] * .114f);
-        spriteAtlas[i] = spriteAtlas[i + 1] = spriteAtlas[i + 2] = gray;
-    }
-    sprites[1] = upload(AW * 2, AH * 2, spriteAtlas);
     auto pixels = AssetCache::LoadOrCreate("shadow", 128 * 128 * 4, []() {
         std::vector<unsigned char> pixels(128 * 128 * 4);
         for (int y = 0; y < 128; y++)
@@ -580,6 +795,10 @@ bool Initialize()
 unsigned MaterialTexture(int material)
 {
     return materials[material];
+}
+unsigned BuildingDetailTexture()
+{
+    return buildingDetail;
 }
 unsigned SolidTexture()
 {
@@ -655,6 +874,32 @@ bool RunTests(std::string &report)
         }
     }
     report += "PASS: embedded tree decodes with alpha into the scenery atlas.\n";
+    for (int resource : {4401, 4402, 4403})
+    {
+        std::vector<unsigned char> pixels;
+        unsigned w = 0, h = 0;
+        if (!EmbeddedImage::Decode(resource, pixels, w, h) || w < 700 || h < 700 || pixels[3] > 16)
+        {
+            report += "FAIL: character sheet decode or transparent corner.\n";
+            return false;
+        }
+        const int cols = resource == 4403 ? 8 : 4, cw = int(w) / cols, ch = int(h) / 4;
+        for (int row = 0; row < 4; ++row)
+            for (int col = 0; col < cols; ++col)
+            {
+                int opaque = 0;
+                for (int y = 1; y < ch - 1; y += 3)
+                    for (int x = 1; x < cw - 1; x += 3)
+                        if (pixels[(size_t(row * ch + y) * w + col * cw + x) * 4 + 3] > 160)
+                            ++opaque;
+                if (opaque < 30)
+                {
+                    report += "FAIL: empty animation cell.\n";
+                    return false;
+                }
+            }
+    }
+    report += "PASS: embedded Hwi, Hwa and resident animation cells decode with transparent corners.\n";
     return CottageModel::RunTests(report);
 }
 void MaterialQuad(int material, const float *xy, float variation, float time)
@@ -674,21 +919,48 @@ void MaterialQuad(int material, const float *xy, float variation, float time)
 }
 void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen, float fade)
 {
+    if (palette == 0 && hwiSheet.textures[0])
+    {
+        const int walkFrame = action == 1 ? int(phase * 5) % 4 : action == 3 ? 1 : 0;
+        DrawCharacter(hwiSheet, x + (action == 3 ? 2.f : 0.f), y, 78, facing, walkFrame, frozen ? 1 : fade);
+        if (action == 3)
+        {
+            const float side = facing == 1 ? -1.f : 1.f;
+            RenderBatch::Color4f(.78f, .87f, .87f, .88f);
+            RenderBatch::Begin(GL_TRIANGLES);
+            RenderBatch::Vertex2f(x + side * 10, y - 35);
+            RenderBatch::Vertex2f(x + side * 57, y - 46);
+            RenderBatch::Vertex2f(x + side * 20, y - 28);
+            RenderBatch::End();
+        }
+        return;
+    }
+    if (palette > 0 && residentSheet.textures[0])
+    {
+        DrawResident(x, y, palette, facing, action, phase, frozen);
+        return;
+    }
+    palette %= 8;
     int frame = int(phase * 8) % 8;
     int row = std::clamp(action, 0, 3) * 4 + std::clamp(facing, 0, 3);
     RenderBatch::Enable(GL_TEXTURE_2D);
     RenderBatch::BindTexture(GL_TEXTURE_2D, sprites[frozen ? 1 : 0]);
     RenderBatch::Color4f(1, 1, 1, 1);
-    quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 2)) * .5f,
-         (row / 16.f + ((palette % 4) / 2)) * .5f, 1 / 16.f, 1 / 32.f);
+    quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 4)) * .25f, (row / 16.f + (palette / 4)) * .5f,
+         1 / 32.f, 1 / 32.f);
     if (!frozen && fade > 0)
     {
         RenderBatch::BindTexture(GL_TEXTURE_2D, sprites[1]);
         RenderBatch::Color4f(1, 1, 1, std::clamp(fade, 0.f, 1.f));
-        quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 2)) * .5f,
-             (row / 16.f + ((palette % 4) / 2)) * .5f, 1 / 16.f, 1 / 32.f);
+        quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 4)) * .25f, (row / 16.f + (palette / 4)) * .5f,
+             1 / 32.f, 1 / 32.f);
     }
     RenderBatch::Disable(GL_TEXTURE_2D);
+}
+void Companion(float x, float y, int facing, float phase, bool wary)
+{
+    if (hwaSheet.textures[0])
+        DrawCharacter(hwaSheet, x, y + 14, 40, facing, wary ? 0 : int(phase * 3) % 4, 0);
 }
 void SoftShadow(float x, float y, float radius, float stretch, float opacity)
 {
@@ -803,23 +1075,26 @@ void PostProcess(int width, int height, bool enabled)
 }
 void SaveAtlas(const char *path)
 {
+    auto data = atlasPreview;
+    unsigned w = AW, h = AH;
+    if (data.empty() && !EmbeddedImage::Decode(4401, data, w, h))
+        return;
     BITMAPFILEHEADER f{};
     BITMAPINFOHEADER b{};
     f.bfType = 0x4D42;
     f.bfOffBits = sizeof(f) + sizeof(b);
-    f.bfSize = f.bfOffBits + AW * AH * 4;
+    f.bfSize = f.bfOffBits + w * h * 4;
     b.biSize = sizeof(b);
-    b.biWidth = AW;
-    b.biHeight = -AH;
+    b.biWidth = static_cast<LONG>(w);
+    b.biHeight = -static_cast<LONG>(h);
     b.biPlanes = 1;
     b.biBitCount = 32;
-    auto data = atlasPreview;
     for (size_t i = 0; i < data.size(); i += 4)
         std::swap(data[i], data[i + 2]);
-    std::ofstream o(path, std::ios::binary);
-    o.write((char *)&f, sizeof(f));
-    o.write((char *)&b, sizeof(b));
-    o.write((char *)data.data(), data.size());
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char *>(&f), sizeof(f));
+    out.write(reinterpret_cast<const char *>(&b), sizeof(b));
+    out.write(reinterpret_cast<const char *>(data.data()), data.size());
 }
 void BeginWater(float time, float x, float y, float radiusX, float radiusY)
 {
@@ -869,10 +1144,14 @@ void Shutdown()
         deleteFramebuffers(1, &bloomFbo);
     if (bloomTexture)
         glDeleteTextures(1, &bloomTexture);
-    glDeleteTextures(8, materials);
+    glDeleteTextures(2, hwiSheet.textures);
+    glDeleteTextures(2, hwaSheet.textures);
+    glDeleteTextures(2, residentSheet.textures);
+    glDeleteTextures(12, materials);
     glDeleteTextures(4, sprites);
     glDeleteTextures(1, &shadow);
     glDeleteTextures(1, &sceneryAtlas);
+    glDeleteTextures(1, &buildingDetail);
     glDeleteTextures(1, &scene);
     if (program)
         deleteProgram(program);

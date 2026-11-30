@@ -1,4 +1,4 @@
-# 로컬 월드 모니터링
+﻿# 로컬 월드 모니터링
 
 ## 실행
 
@@ -98,3 +98,7 @@ v1 기존 키를 유지하며 다음 선택 필드를 추가한다.
 ## 스토리 v3
 
 게임의 story.version=3 메시지는 35단계, journal_pages(0~6), clusters_remaining(0~3), core_health(0~96), hwi_fade(0~1), people_unlocked, ending을 제공합니다. 실베르(stone_spring)가 국소 사건 지역이며 기존 영문 마을 ID는 호환성을 위해 유지합니다. 가족 구조는 이번 서사에서 미엘1명이고 완전 탈색한 에르나는 구조 인원에 넣지 않습니다. v2 메시지 수신도 유지합니다. `python Monitor/test_monitor.py --story-integration Tutorial/build/AshenShore.exe outputs/StoryV3/monitor`로 실제 게임의 처음부터 엔딩까지 JSON 수신을 검증합니다.
+
+## 주민 생활 v4
+
+NPC의 occupation, biography, routine(0~8), schedule_visit, walking_speed_mps, facing(0~3), goal 좌표를 수신합니다. HTML에서 직업·속도·일정 번호를 확인하고 이름 위에 커서를 올리면 성향을 볼 수 있습니다. 새 마을 표기는 리운드·청파도·녹엽·아르덴·베르겐이며 기존 영문 ID는 유지합니다. 스토리 v3의 녹엽 사건은 stone_spring에만 물리적으로 적용됩니다.

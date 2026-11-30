@@ -94,7 +94,7 @@ function render()
         card.append(badge(s.stale?"마지막 관측값":"이야기 진행"),node("h3",p.objective),
             node("p",`단계 ${p.step} / ${p.steps} · 완료 의뢰 ${p.contracts_completed} · 누적 보수 ${p.reward_coins}닢`),
             node("p",`진행 의뢰 처치 ${p.contract_kills} / 2 · 미엘 구조 ${p.family_rescued} / ${p.version>=3?1:2}`),
-            node("p",`여우 동료: ${p.companion_state==="wary"?"바짝 붙어 경계":"장난스럽게 동행"} · 실베르: ${
+            node("p",`여우 동료: ${p.companion_state==="wary"?"바짝 붙어 경계":"장난스럽게 동행"} · 녹엽: ${
                 ({none:"평온",ordinary_signs:"익숙한 탈색 징후",rapid:"비정상적인 급속 탈색",crystal_network_rapid:"수정망에 의한 급속 탈색"})[p.disaster_kind]}`),
             node("div",`${p.stage} · ${s.snapshot.session_id}`,"meta"));
         if(p.version>=3) card.append(node("p",`수첩 ${p.journal_pages} / 6 · 수정 군집 ${p.clusters_remaining} · 본체 체력 ${p.core_health} · 휘 탈색 ${Math.round(p.hwi_fade*100)}%${p.ending?" · 마지막 동행":""}`));
@@ -155,6 +155,8 @@ function render()
         const residence=node("td",`${w.name} · ${s.snapshot.session_id}`);
         if(n.current_village) residence.append(node("small",`현재 ${place(n.current_village)} → ${place(n.destination)}`));
         const behavior=node("td",n.behavior);
+        if(n.occupation) behavior.append(node("small",`${n.occupation} · 속도 ${n.walking_speed_mps.toFixed(2)}m/s · 일정 ${n.schedule_visit}`));
+        if(n.biography) name.title=n.biography;
         if(n.rumor_mask) behavior.append(node("small",`소지한 소문 ${[0,1,2,3].filter(bit=>n.rumor_mask&(1<<bit)).length}개`));
         const status = node("td");
         status.append(badge(labels[n.state] || n.state, n.state === "frozen" ? "dim" : ""));

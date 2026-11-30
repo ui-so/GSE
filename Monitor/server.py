@@ -105,6 +105,18 @@ def validate(data):
             for key in ('active', 'recorded'):
                 require(type(npc.get(key)) is bool, f'invalid npc {key}')
             if 'courier' in npc: require(type(npc['courier']) is bool, 'invalid courier')
+            for key in ('occupation','biography'):
+                if key in npc:require(text(npc[key],256),f'invalid npc {key}')
+            for key,maximum in [('routine',8),('schedule_visit',100000000),('facing',3)]:
+                if key in npc:require(integer(npc[key]) and npc[key]<=maximum,f'invalid npc {key}')
+            if 'walking_speed_mps' in npc:
+                speed=npc['walking_speed_mps']
+                require(type(speed) in (int,float) and math.isfinite(speed) and 0<=speed<=6,'invalid walking speed')
+            if 'goal' in npc:
+                require(isinstance(npc['goal'],dict),'invalid npc goal')
+                for key in ('x','y'):
+                    value=npc['goal'].get(key)
+                    require(type(value) in (int,float) and math.isfinite(value) and abs(value)<=1e9,'invalid npc goal coordinate')
             for key in ('home_village','current_village','destination'):
                 if key in npc: require(text(npc[key]), f'invalid npc {key}')
             if 'rumor_mask' in npc: require(integer(npc['rumor_mask']) and npc['rumor_mask']<=15, 'invalid carried rumor')

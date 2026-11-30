@@ -167,6 +167,10 @@ std::string Serialize(const std::vector<Region> &regions, const std::string &act
             firstNpc = false;
             out << "{\"entity_id\":" << Quote(std::to_string(n.actor)) << ",\"name\":" << Quote(Utf8(n.name))
                 << ",\"state\":" << Quote(n.state) << ",\"behavior\":" << Quote(Utf8(n.behavior))
+                << ",\"occupation\":" << Quote(Utf8(n.occupation))
+                << ",\"biography\":" << Quote(Utf8(n.biography)) << ",\"routine\":" << n.routine
+                << ",\"schedule_visit\":" << n.scheduleVisit << ",\"walking_speed_mps\":" << n.walkSpeed
+                << ",\"facing\":" << n.facing << ",\"goal\":{\"x\":" << n.goalX << ",\"y\":" << n.goalY << "}"
                 << ",\"reaction\":" << Quote(n.reaction) << ",\"service\":" << Quote(n.service)
                 << ",\"active\":" << n.active << ",\"recorded\":" << n.recorded
                 << ",\"home_village\":" << Quote(n.homeVillage)

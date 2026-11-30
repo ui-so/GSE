@@ -58,22 +58,22 @@ const char *Quest::StageKey() const
 }
 std::wstring Quest::Objective() const
 {
-    static const wchar_t *steps[] = {L"루벨 · 마렌에게 오늘의 일거리 묻기",
+    static const wchar_t *steps[] = {L"리운드 · 마렌에게 오늘의 일거리 묻기",
                                      L"숲길 마물 두 마리 토벌",
                                      L"마렌에게 보수 받기",
                                      L"호수 옆에서 P로 휘와 화의 하루 기록",
-                                     L"세이렌 광장으로 이동",
+                                     L"청파도 광장으로 이동",
                                      L"장신구 제작자 리네와 대화",
                                      L"테오에게 아버지의 선물 이야기 듣기",
                                      L"항구로 이어지는 길의 마물 두 마리 토벌",
                                      L"테오에게 보고하고 선물 전달 돕기",
-                                     L"세이렌 기록 지점에서 P로 항구 그리기",
-                                     L"실베르 광장으로 이동",
+                                     L"청파도 기록 지점에서 P로 항구 그리기",
+                                     L"녹엽 광장으로 이동",
                                      L"미엘과 에르나 만나기",
                                      L"미엘 곁에서 P로 큰 나무 아래 그림 시작",
                                      L"파수꾼에게 탈색 징후 확인",
                                      L"미엘에게 E로 대피 안내",
-                                     L"미엘이 실베르 집결지에 도착할 때까지 동행",
+                                     L"미엘이 녹엽 집결지에 도착할 때까지 동행",
                                      L"집결지의 돌봄 담당자와 대화",
                                      L"멈춘 숲 경계에서 P로 에르나의 이야기 기록",
                                      L"미엘과 돌에 반응하는 화 살피기",
@@ -86,7 +86,7 @@ std::wstring Quest::Objective() const
                                      L"광부 로한에게 최초 발견 장소 묻기",
                                      L"노아에게 검 정비받기",
                                      L"베르겐 기록 지점에서 P로 돌아올 풍경 그리기",
-                                     L"베르겐 남쪽 광산 입구로 이동",
+                                     L"베르겐 외곽 광산 입구로 이동",
                                      L"화가 이끄는 수정 공동으로 진입",
                                      L"Space 검으로 수정 군집 세 개 파괴",
                                      L"거대한 수정 본체에 검 공격",
@@ -408,9 +408,9 @@ void Quest::Update(float dt, Scene::Position player, Village::Phase phase, int k
 }
 const wchar_t *Quest::PageTitle(int page)
 {
-    static const wchar_t *titles[] = {L"루벨 · 호숫가의 하루", L"세이렌 · 작은 선물",
-                                      L"실베르 · 미완성 그림", L"실베르 · 기억나는 대로",
-                                      L"아르덴 · 오래된 전설", L"베르겐 · 돌아올 풍경"};
+    static const wchar_t *titles[] = {L"리운드 · 호숫가의 하루", L"청파도 · 작은 선물",
+                                      L"녹엽 · 미완성 그림",     L"녹엽 · 기억나는 대로",
+                                      L"아르덴 · 오래된 전설",   L"베르겐 · 돌아올 풍경"};
     return titles[std::clamp(page, 0, PageTotal - 1)];
 }
 const wchar_t *Quest::PageNote(int page) const

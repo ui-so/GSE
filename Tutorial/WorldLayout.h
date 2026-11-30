@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "SceneGraph.h"
 #include <array>
 #include <string>
@@ -25,5 +25,10 @@ Scene::Position Plaza(int village);
 int VillageAt(Scene::Position position);
 float RoadDistance(Scene::Position position);
 bool IsRoad(Scene::Position position);
+bool IsStream(Scene::Position position);
+bool IsBridge(Scene::Position position);
+float HarborCoast(float y);
+const std::array<Scene::Position, 8> &HouseSites(int village);
+float LocalRoadDistance(Scene::Position position);
 bool RunTests(std::string &report);
 } // namespace WorldLayout

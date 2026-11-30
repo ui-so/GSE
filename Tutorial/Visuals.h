@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <string>
 // Procedural material textures, baked sprite sheets and a scene-only post process.
 namespace Visuals
@@ -11,6 +11,7 @@ enum class Scenery
 bool DrawScenery(Scenery kind, float x, float y, float scale, float opacity, bool frozen);
 bool RunTests(std::string &report);
 unsigned SolidTexture();
+unsigned BuildingDetailTexture();
 unsigned MaterialTexture(int material);
 bool Initialize();
 void Shutdown();
@@ -21,6 +22,7 @@ bool EffectsAvailable();
 void MaterialQuad(int material, const float *xy, float variation, float time);
 void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen = false,
             float fade = 0);
+void Companion(float x, float y, int facing, float phase, bool wary);
 void SoftShadow(float x, float y, float radius, float stretch, float opacity);
 void LightPool(float x, float y, float radius, float stretch, float r, float g, float b, float opacity);
 void BeginScene(int width, int height, bool enabled);
