@@ -1,4 +1,4 @@
-> 현재 스토리는 살아 있는 여우 동료와 용병 의뢰를 다루는 v2로 갱신되었습니다. [최신 진행 안내](Docs/STORY_V2_PLAYTHROUGH.md)를 우선합니다. 아래의 v1 서사·11단계·반려동물 애도 설명은 이전 구현 기록입니다.
+﻿> 최신 버전은 스토리 v3입니다. [플레이 안내](Docs/STORY_V3_PLAYTHROUGH.md)와 [기준 원문](Docs/openworld_rpg_story_v3.md)을 우선합니다. 아래 v1/v2 설명은 이전 구현 기록입니다.
 
 # GSE — 잿빛 여울
 

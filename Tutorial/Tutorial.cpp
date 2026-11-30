@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <algorithm>
 #include <chrono>
@@ -112,6 +112,20 @@ int talkingNpc = -1;
 int frozenTerrainStep = -1;
 int validationExit = 0;
 bool scenarioMonitoring = false;
+bool graphicsReady = false, captureSketch = false;
+std::array<Scene::ActorId, 4> crystalActors{};
+Scene::ActorId caveActor = 0;
+void draw();
+void SyncStoryObjects()
+{
+    for (int i = 0; i < 4; ++i)
+        if (auto actor = tutorialScene.Find(crystalActors[size_t(i)]))
+        {
+            const bool visible = journey.Cavern() && !journey.Terminal() && journey.CrystalHealth(i) > 0;
+            if (actor->IsEnabled() != visible)
+                actor->SetEnabled(visible);
+        }
+}
 void PublishMonitoring();
 struct Object
 {
@@ -306,6 +320,19 @@ void BuildRegionalRoster()
             }
             npcs.push_back(std::move(npc));
         }
+    const std::pair<int, const wchar_t *> cast[] = {
+        {0, L"여관 주인 · 마렌"},        {3, L"늙은 어부 · 오르벤"}, {25, L"장신구 제작자 · 리네"},
+        {38, L"견습 선원 · 테오"},       {57, L"약초사 · 에르나"},   {58, L"미엘"},
+        {60, L"고문헌 수집가 · 엘리안"}, {65, L"상인 · 바르크"},     {80, L"광부 · 로한"},
+        {88, L"대장장이 · 노아"}};
+    for (const auto &role : cast)
+    {
+        npcs[role.first].name = role.second;
+        npcs[role.first].line = L"여행길이 길었죠? 잠깐 쉬어 가세요. 저녁까지는 아직 시간이 있네요.";
+    }
+    npcs[44].p = {-60, -7};
+    npcs[57].p = {-62, -16};
+    npcs[58].p = {-69, -11};
 }
 
 V seed{0, -13}, shrine{10, -5};
@@ -393,7 +420,7 @@ constexpr TerrainBatch::Lake VillageLake{16, -7, 5.5f, 8};
 bool lake(V p)
 {
     float x = (p.x - VillageLake.x) / VillageLake.radiusX, y = (p.y - VillageLake.y) / VillageLake.radiusY;
-    return x * x + y * y < 1;
+    return x * x + y * y < 1 || (p.x > 82 && std::abs(p.y) < 23);
 }
 struct CollisionShape
 {
@@ -592,8 +619,8 @@ void initWorld()
         for (int y = -93; y <= 93; y += 4)
         {
             V p{float(x) + hash(x, y), float(y) + hash(y, x)};
-            bool reserved =
-                WorldLayout::VillageAt({p.x, p.y}) >= 0 || WorldLayout::IsRoad({p.x, p.y}) || lake(p);
+            bool reserved = WorldLayout::VillageAt({p.x, p.y}) >= 0 || WorldLayout::IsRoad({p.x, p.y}) ||
+                            WorldLayout::InCavern({p.x, p.y}) || lake(p);
             if (!reserved && hash(x, y) > .32f)
                 objects.push_back({p, 0, .75f + hash(y, x) * .65f, 0});
         }
@@ -610,6 +637,21 @@ void initWorld()
     objects.push_back({{0, 2}, 6, 1, 0});
     RebuildCollisionGrid();
     objects.push_back({{0, -18}, 7, 1, 3});
+    objects.push_back({{-71, -13}, 0, 1.6f, 0});
+    objects.push_back({{-62, -17}, 7, .8f, 6});
+    auto &cave = tutorialScene.Create("CrystalCavernEntrance", Scene::Kind::Cave, sceneryGroup);
+    caveActor = cave.GetId();
+    cave.SetWorldPosition({-10, -76});
+    for (int i = 0; i < 4; ++i)
+    {
+        auto &crystal = tutorialScene.Create(i == 3 ? "CrystalCore" : "CrystalCluster", Scene::Kind::Crystal,
+                                             sceneryGroup);
+        crystalActors[size_t(i)] = crystal.GetId();
+        crystal.SetWorldPosition(journey.CrystalPosition(i));
+        crystal.SetDataIndex(i);
+        crystal.SetEnabled(false);
+    }
+    RebuildCollisionGrid();
     initWildlife();
     villageWorld.Initialize(tutorialScene, std::vector<Scene::ActorId>(npcActors, npcActors + NPC_COUNT),
                             tutorialPlayer, [](Scene::Position p) { return blocked({p.x, p.y}); });
@@ -656,10 +698,10 @@ void person(V p, C, bool hero = false, int id = 0)
         action = 3;
     float phase = !hero && villageWorld.Citizens().size() > size_t(id) ? villageWorld.Citizens()[id].animation
                                                                        : worldTime;
-    if (hero)
+    if (hero && journey.Fade() <= 0)
         SceneModels::Draw(SceneModels::Kind::MercenaryKit, p.x, p.y);
     Visuals::Sprite(p.x, p.y, hero ? 0 : 1 + id % 3, hero ? facing : id % 4, action,
-                    phase * (action == 1 ? 1.6f : .65f) + id * .17f, frozen);
+                    phase * (action == 1 ? 1.6f : .65f) + id * .17f, frozen, hero ? journey.Fade() : 0);
     if (!hero && length(ActorPosition(npcActors[id]) - PlayerPosition()) < 4)
         text(p.x - 45, p.y - 76, villageWorld.Behavior(id), frozen ? C{.65f, .65f, .65f} : gold);
     if (hero)
@@ -672,20 +714,10 @@ Scene::ActorId JourneyTargetActor()
     int npc = journey.TargetNpc();
     if (npc >= 0)
         return npcActors[npc];
-    switch (journey.Current())
-    {
-    case Journey::Stage::RecordLake:
-        return shrineActor;
-    case Journey::Stage::RecordFlowers:
-    case Journey::Stage::RecordStillness:
-        return seedActor;
-    case Journey::Stage::EscortFamily:
-        return assemblyActor;
-    case Journey::Stage::NextVillage:
-        return exitActor;
-    default:
-        return tutorialPlayer;
-    }
+    auto point = journey.TargetPoint();
+    if (auto actor = tutorialScene.Find(assemblyActor))
+        actor->SetWorldPosition(point);
+    return assemblyActor;
 }
 V target()
 {
@@ -710,7 +742,7 @@ void CloseJournal()
 }
 void OpenJournal(int page)
 {
-    journalPage = std::clamp(page, 0, 2);
+    journalPage = std::clamp(page, 0, Journey::Quest::PageTotal - 1);
     journalOpen = true;
     if (auto actor = tutorialScene.Find(journalActor))
         actor->SetVisible(true);
@@ -728,19 +760,45 @@ void RecordLandscape()
         return;
     V p = PlayerPosition();
     int page = -1;
-    if (ActorActive(shrineActor) && length(p - ActorPosition(shrineActor)) < 2.6f)
-        page = journey.Record(Journey::Site::Lake, villageWorld.GetPhase());
-    else if (ActorActive(seedActor) && length(p - ActorPosition(seedActor)) < 2.6f)
-        page = journey.Record(journey.Current() == Journey::Stage::RecordStillness ? Journey::Site::Stillness
-                                                                                   : Journey::Site::Flowers,
-                              villageWorld.GetPhase());
+    if (length(p - V{journey.TargetPoint().x, journey.TargetPoint().y}) < 2.6f)
+    {
+        Journey::Site site = Journey::Site::Lake;
+        switch (journey.Current())
+        {
+        case Journey::Stage::RecordHarbor:
+            site = Journey::Site::Harbor;
+            break;
+        case Journey::Stage::RecordFlowers:
+            site = Journey::Site::Flowers;
+            break;
+        case Journey::Stage::RecordStillness:
+            site = Journey::Site::Stillness;
+            break;
+        case Journey::Stage::RecordArchive:
+            site = Journey::Site::Archive;
+            break;
+        case Journey::Stage::RecordMine:
+            site = Journey::Site::Mine;
+            break;
+        default:
+            break;
+        }
+        page = journey.Record(site, villageWorld.GetPhase());
+    }
     if (page >= 0)
     {
         villageWorld.Sketch({p.x, p.y});
+        if (graphicsReady)
+        {
+            captureSketch = true;
+            draw();
+            captureSketch = false;
+            JournalArt::Capture(page, width, height);
+        }
         OpenJournal(page);
     }
     else
-        openDialog(L"여행 수첩", journey.Hint());
+        openDialog(L"휘의 수첩", journey.Hint());
 }
 int nearest()
 {
@@ -828,6 +886,14 @@ void update(float dt)
     }
     if (!active || paused || journalOpen)
         return;
+    if (journey.Terminal())
+    {
+        journey.Update(dt, {}, villageWorld.GetPhase());
+        moving = false;
+        if (journey.Complete())
+            running = false;
+        return;
+    }
     worldTime += dt;
     actionTime = std::max(0.f, actionTime - dt);
     updateWildlife(dt);
@@ -841,13 +907,14 @@ void update(float dt)
         SyncJourneyPhase();
         finished = journey.Complete();
     }
+    SyncStoryObjects();
     moving = false;
     if (!finished)
         elapsed += dt;
     if (!dialog.empty() || villageWorld.IsDead())
         return;
-    if (keys[GLFW_KEY_SPACE])
-        villageWorld.Attack(villageFacing);
+    if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
+        journey.Strike({PlayerPosition().x, PlayerPosition().y}, villageFacing);
     V d{float(keys['D'] - keys['A']), float(keys['S'] - keys['W'])};
     if (ActorActive(tutorialPlayer) && length(d) > 0)
     {
@@ -891,7 +958,34 @@ void drawWorld()
                     }
                     bool road =
                         WorldLayout::IsRoad(p) || localRoad || (x >= 0 && x < 14 && std::abs(y + 5) < 2);
-                    tiles.push_back({x, y, village ? 1 : road ? 2 : 0, .97f + hash(x / 6, y / 6) * .025f});
+                    const bool sea = p.x > 82 && std::abs(p.y) < 23;
+                    const bool snow = region == 4 && !village && !road;
+                    int material = sea                        ? 3
+                                   : WorldLayout::InCavern(p) ? 5
+                                   : snow                     ? 4
+                                   : village                  ? 1
+                                   : road                     ? 2
+                                                              : 0;
+                    TerrainBatch::Tile tile{x, y, material, .97f + hash(x / 6, y / 6) * .025f};
+                    if (region == 3)
+                    {
+                        tile.red = 1.45f;
+                        tile.green = .80f;
+                        tile.blue = .62f;
+                    }
+                    if (snow)
+                    {
+                        tile.red = 1.85f;
+                        tile.green = 2.1f;
+                        tile.blue = 2.25f;
+                    }
+                    if (region == 2)
+                    {
+                        tile.red = .88f;
+                        tile.green = 1.08f;
+                        tile.blue = .94f;
+                    }
+                    tiles.push_back(tile);
                 }
             tutorialTerrain.Build(tiles, &VillageLake);
         }
@@ -913,7 +1007,7 @@ void drawWorld()
             {
                 Profiler::Scope overlayScope("desaturation_overlay_rebuild");
                 std::vector<TerrainBatch::Tile> tiles;
-                for (int x = -6; x <= 6; ++x)
+                for (int x = -68; x <= -56; ++x)
                     for (int y = -22; y <= -10; ++y)
                         if (villageWorld.IsFrozen({x + .5f, y + .5f}))
                             tiles.push_back({x, y, (abs(x) < 2 || abs(y + 18) < 2) ? 6 : 4,
@@ -962,6 +1056,30 @@ void drawWorld()
     const V playerScreen = project(PlayerPosition());
     for (auto actor : visibleActors)
     {
+        if (actor->GetKind() == Scene::Kind::Crystal)
+        {
+            const int index = actor->GetDataIndex();
+            V p = project(ActorPosition(actor->GetId()));
+            SceneRender::Push(*actor, p.x, p.y);
+            Visuals::LightPool(p.x, p.y, index == 3 ? 105.f : 44.f, .45f, .25f, .70f, .85f, .4f);
+            SceneModels::Draw(SceneModels::Kind::Crystal, p.x, p.y, index == 3 ? 1.8f : .8f);
+            rect(p.x - 30, p.y - (index == 3 ? 139.f : 68.f), 60, 4, {.10f, .12f, .17f});
+            rect(p.x - 30, p.y - (index == 3 ? 139.f : 68.f),
+                 60 * journey.CrystalHealth(index) / (index == 3 ? 96.f : 24.f), 4, teal);
+            SceneRender::Pop();
+            continue;
+        }
+        if (actor->GetKind() == Scene::Kind::Cave)
+        {
+            V p = project(ActorPosition(actor->GetId()));
+            poly({p + V{-55, 0}, p + V{-48, -47}, p + V{-16, -79}, p + V{23, -78}, p + V{52, -43},
+                  p + V{58, 0}},
+                 {.15f, .22f, .28f});
+            poly({p + V{-29, 0}, p + V{-26, -41}, p + V{0, -59}, p + V{28, -38}, p + V{30, 0}},
+                 {.025f, .04f, .065f});
+            text(p.x - 42, p.y - 88, L"지하 수정 공동", teal);
+            continue;
+        }
         if (actor->GetKind() == Scene::Kind::Companion)
         {
             Profiler::Scope companionDraw("companion_render_submit");
@@ -1173,9 +1291,9 @@ void DrawJournal()
     float x = 24, y = 24, w = width - 48.f, h = height - 48.f;
     rect(x, y, w, h, {.075f, .09f, .09f, 1});
     rect(x, y, w, 3, gold);
-    text(x + 28, y + 34, L"용병의 여행 수첩 · 꼬리 자국 주의", gold);
+    text(x + 28, y + 34, L"휘의 여행 수첩 · 화의 꼬리 자국 주의", gold);
     text(x + 28, y + 67,
-         std::to_wstring(journalPage + 1) + L" / 3  ·  " + Journey::Quest::PageTitle(journalPage), ink);
+         std::to_wstring(journalPage + 1) + L" / 6  ·  " + Journey::Quest::PageTitle(journalPage), ink);
     float imageX = x + 28, imageY = y + 103;
     float imageW = std::min(w * .64f, (h - 188) * 1.5f), imageH = imageW / 1.5f;
     rect(imageX - 2, imageY - 2, imageW + 4, imageH + 4, {.7f, .65f, .51f});
@@ -1192,12 +1310,12 @@ void DrawJournal()
     wrapped(notesX, imageY + 58,
             unlocked ? journey.PageNote(journalPage) : L"목적지의 풍경을 P로 기록하면 이 페이지가 열립니다.",
             columns);
-    text(notesX, y + h - 154, L"기록한 그림 " + std::to_wstring(journey.PageCount()) + L" / 3", teal);
+    text(notesX, y + h - 154, L"기록한 그림 " + std::to_wstring(journey.PageCount()) + L" / 6", teal);
     wrapped(notesX, y + h - 122, L"어릴 적부터 함께한 푸른 여우 동료.", columns);
     text(x + 28, y + h - 53,
          L"그림에는 마법이 없다. 지나온 풍경을 남기던 습관에, 이제 사람들의 이야기를 덧붙인다.", ink);
     text(x + 28, y + h - 22,
-         L"← → 그림 넘기기   1~3 페이지 선택   J / P / E / Esc 닫기 · 읽는 동안 시간 정지", gold);
+         L"← → 그림 넘기기   1~6 페이지 선택   J / P / E / Esc 닫기 · 읽는 동안 시간 정지", gold);
     SceneRender::Pop();
     RenderBatch::PopMatrix();
     RenderBatch::Flush();
@@ -1217,6 +1335,18 @@ void draw()
     RenderBatch::LoadIdentity();
     RenderBatch::Enable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    if (journey.Terminal() && !firstLevelMode)
+    {
+        rect(0, 0, float(width), float(height), {0, 0, 0, 1});
+        if (journey.Current() >= Journey::Stage::Ending)
+        {
+            float opacity = std::min(1.f, (journey.EndingTime() - 1.2f) / 1.1f);
+            opacity *= std::clamp((11.2f - journey.EndingTime()) / 1.5f, 0.f, 1.f);
+            JournalArt::DrawEnding(width, height, opacity);
+        }
+        RenderBatch::Flush();
+        return;
+    }
     Visuals::BeginScene(width, height, postEnabled);
     if (firstLevelMode)
     {
@@ -1227,7 +1357,7 @@ void draw()
     }
     drawWorld();
     Visuals::PostProcess(width, height, postEnabled);
-    if (!ActorVisible(hudActor))
+    if (captureSketch || !ActorVisible(hudActor))
         return;
     Profiler::Scope hudScope("ui_cpu");
     Profiler::GpuScope hudGpu("ui");
@@ -1242,15 +1372,16 @@ void draw()
     text(43, 84, objective());
     int sec = int(elapsed);
     wchar_t t[100];
-    swprintf_s(t, L"서장 · %d / 17     %02d:%02d  |  5개 마을 · 주민 100명", journey.Step(), sec / 60,
+    swprintf_s(t, L"휘와 화 · %d / 35     %02d:%02d  |  5개 지역 · 주민 100명", journey.Step(), sec / 60,
                sec % 60);
     text(43, 115, t, {.49f, .61f, .56f});
     if (region >= 0)
     {
         const auto &mood = villageWorld.Statistics()[region];
         text(42, 220,
-             std::wstring(region == 0 ? villageWorld.PhaseName() : L"현지 일상") + L" · 평온 " +
-                 std::to_wstring(int(mood.calm)) + L" · 불안 " + std::to_wstring(int(mood.fear)),
+             std::wstring(region == WorldLayout::StoryVillage ? villageWorld.PhaseName() : L"현지 일상") +
+                 L" · 평온 " + std::to_wstring(int(mood.calm)) + L" · 불안 " +
+                 std::to_wstring(int(mood.fear)),
              gold);
     }
     else
@@ -1261,8 +1392,8 @@ void draw()
              L"  경험치 " + std::to_wstring(villageWorld.Experience()));
     text(42, 272,
          L"의뢰 완료 " + std::to_wstring(journey.ContractsCompleted()) + L" · 풍경 " +
-             std::to_wstring(journey.PageCount()) + L" / 3 · " +
-             (journey.CarryingSupplies() ? L"보급품 소지" : L"보급품 없음"));
+             std::to_wstring(journey.PageCount()) + L" / 6 · " +
+             (journey.PeopleUnlocked() ? L"사람들의 이야기 기록" : L"휘의 그림 수첩"));
     text(42, 298,
          villageWorld.Familiar().wary ? L"여우: 곁에 바짝 붙음 · 평소와 다른 마력"
                                       : L"여우: 오래된 동료 · 자동 감속/약화 지원",
@@ -1336,6 +1467,8 @@ void reset()
         std::fill(keys, std::end(keys), false);
         return;
     }
+    journey = Journey::Quest{};
+    running = true;
     initWorld();
     moving = false;
     actionTime = 0;
@@ -1372,6 +1505,7 @@ void capture(const char *path)
     out.write((char *)&b, sizeof(b));
     out.write((char *)pixels.data(), pixels.size());
 }
+float routeDistance(V start, V goal);
 bool RunStoryScenario(bool captureFrames)
 {
     std::ofstream report("story-scenario-report.txt");
@@ -1436,7 +1570,7 @@ bool RunStoryScenario(bool captureFrames)
             {
                 update(.1f);
                 if (victim == 0 && frame == 0)
-                    shot(targetKills <= 2 ? "story-v2-companion-combat.bmp" : "story-v2-repeat-combat.bmp");
+                    shot(targetKills <= 2 ? "story-v3-companion-combat.bmp" : "story-v3-port-combat.bmp");
             }
             keys[GLFW_KEY_SPACE] = false;
             if (villageWorld.Kills() == before)
@@ -1447,146 +1581,113 @@ bool RunStoryScenario(bool captureFrames)
     };
     reset();
     if (!check(villageWorld.Coins() == 3 && ActorActive(villageWorld.Familiar().actor),
-               "mercenary and living companion"))
+               "mercenary and living Hwa"))
         return false;
-    shot("story-v2-arrival.bmp");
-    OpenJournal(0);
-    shot("journal-locked.bmp");
-    CloseJournal();
-    talk(0);
-    if (!check(journey.Current() == Journey::Stage::HuntRoad &&
-                   villageWorld.GetPhase() == Village::Phase::Daily,
-               "ordinary first contract"))
-        return false;
-    if (!check(hunt(), "actual sword combat and companion support"))
-        return false;
-    if (!check(journey.Current() == Journey::Stage::ClaimHunt &&
-                   villageWorld.GetPhase() == Village::Phase::Daily,
-               "no disaster before daily work"))
-        return false;
-    talk(0);
-    int firstPay = villageWorld.Coins();
-    talk(0);
-    if (!check(firstPay == 18 && villageWorld.Coins() == firstPay && journey.ContractsCompleted() == 1,
-               "one-time hunt pay"))
-        return false;
-    talk(WorldLayout::Baker);
-    if (!check(journey.CarryingSupplies(), "physical parcel pickup"))
-        return false;
-    shot("story-v2-delivery.bmp");
-    talk(WorldLayout::Cleric);
-    talk(0);
-    if (!check(!journey.CarryingSupplies() && journey.ContractsCompleted() == 2 &&
-                   villageWorld.Coins() == 28 && villageWorld.GetPhase() == Village::Phase::Daily,
-               "two normal jobs and 25 coins pay"))
-        return false;
-    SetPlayerPosition(ActorPosition(seedActor));
-    RecordLandscape();
-    if (!check(!journalOpen, "wrong sketch location cannot advance"))
-        return false;
-    dialog.clear();
-    talkingNpc = -1;
-    SetPlayerPosition(ActorPosition(shrineActor));
-    camera = {10, -5};
-    RecordLandscape();
-    auto beforeNote = std::wstring(journey.PageNote(0));
-    if (!check(journalOpen && journey.Unlocked(0) && !villageWorld.StoryRecorded(),
-               "ordinary evening notebook"))
-        return false;
-    float beforeTime = worldTime;
-    auto beforePlayer = PlayerPosition();
-    update(.1f);
-    if (!check(worldTime == beforeTime && length(PlayerPosition() - beforePlayer) < .001f,
-               "notebook pauses simulation"))
-        return false;
-    shot("journal-lake.bmp");
-    CloseJournal();
-    talk(WorldLayout::Child);
-    SetPlayerPosition(ActorPosition(seedActor));
-    camera = {0, -13};
-    RecordLandscape();
-    shot("journal-flowers.bmp");
-    CloseJournal();
-    SyncJourneyPhase();
-    update(.1f);
-    if (!check(villageWorld.GetPhase() == Village::Phase::Warning && !villageWorld.Familiar().wary &&
-                   !villageWorld.Citizens()[WorldLayout::Keeper].frozen,
-               "ordinary signs and familiar evacuation protocol"))
-        return false;
-    shot("story-v2-ordinary-warning.bmp");
-    talk(4);
-    for (int i = 0; i < 25; ++i)
-        update(.1f);
-    camera = {0, -13};
-    shot("story-v2-rapid.bmp");
-    camera = PlayerPosition();
-    shot("story-v2-wary-companion.bmp");
-    if (!check(villageWorld.GetPhase() == Village::Phase::Evacuation && villageWorld.Familiar().wary &&
-                   villageWorld.Citizens()[WorldLayout::Keeper].frozen,
-               "rapid acceleration and wary companion"))
-        return false;
-    talk(WorldLayout::Mother);
-    talk(WorldLayout::Child);
-    if (!check(journey.Current() == Journey::Stage::EscortFamily && !villageWorld.FamilyResolved(),
-               "dialog alone is not rescue"))
-        return false;
-    SetPlayerPosition(ActorPosition(assemblyActor));
-    camera = PlayerPosition();
-    for (int i = 0; i < 400 && journey.Current() == Journey::Stage::EscortFamily; ++i)
+    for (int budget = 0; budget < 100 && !journey.Complete(); ++budget)
     {
-        update(.1f);
-        if (i == 20)
-            shot("story-v2-escort.bmp");
+        const auto before = journey.Current();
+        if (!journey.Terminal() && !journey.Hunting())
+        {
+            const int npc = journey.TargetNpc();
+            const auto target = npc >= 0 ? ActorPosition(npcActors[npc])
+                                         : V{journey.TargetPoint().x, journey.TargetPoint().y};
+            if (!check(!blocked(target) && routeDistance(PlayerPosition(), target) >= 0,
+                       "objective reachable on collision grid"))
+                return false;
+        }
+        if (journey.Hunting())
+        {
+            if (!check(hunt(), "actual sword hunt"))
+                return false;
+        }
+        else if (journey.TargetNpc() >= 0)
+        {
+            talk(journey.TargetNpc());
+        }
+        else if (before == Journey::Stage::RecordLake || before == Journey::Stage::RecordHarbor ||
+                 before == Journey::Stage::RecordFlowers || before == Journey::Stage::RecordStillness ||
+                 before == Journey::Stage::RecordArchive || before == Journey::Stage::RecordMine)
+        {
+            auto target = journey.TargetPoint();
+            SetPlayerPosition({target.x, target.y});
+            camera = PlayerPosition();
+            dialog.clear();
+            talkingNpc = -1;
+            RecordLandscape();
+            if (!check(journalOpen, "on-site journal unlock"))
+                return false;
+            const float timeBefore = worldTime;
+            update(.1f);
+            if (!check(worldTime == timeBefore, "journal pauses world"))
+                return false;
+            const auto name = "story-v3-journal-" + std::to_string(journey.PageCount()) + ".bmp";
+            shot(name.c_str());
+            CloseJournal();
+        }
+        else if (before == Journey::Stage::EscortFamily)
+        {
+            if (!check(!villageWorld.FamilyResolved(), "dialog alone does not rescue"))
+                return false;
+            SetPlayerPosition({-72, 18});
+            camera = PlayerPosition();
+            for (int frame = 0; frame < 900 && journey.Current() == before; ++frame)
+                update(.1f);
+            if (!check(villageWorld.RescuedCount() == 1 &&
+                           villageWorld.Citizens()[WorldLayout::StoryMother].frozen,
+                       "Miel physically arrives, Erna cannot return"))
+                return false;
+        }
+        else if (before == Journey::Stage::DestroyClusters || before == Journey::Stage::AttackCore ||
+                 before == Journey::Stage::ContinueAttack)
+        {
+            const auto target = journey.TargetPoint();
+            SetPlayerPosition({target.x - 1, target.y});
+            camera = PlayerPosition();
+            villageFacing = {1, 0};
+            const int hp = journey.CoreHealth();
+            if (!check(!journey.Strike({target.x - 1, target.y}, {1, 0}, true) && hp == journey.CoreHealth(),
+                       "magic cannot damage core"))
+                return false;
+            keys[GLFW_KEY_SPACE] = true;
+            for (int frame = 0; frame < 6; ++frame)
+                update(.1f);
+            keys[GLFW_KEY_SPACE] = false;
+            if (!journey.Terminal())
+                shot(before == Journey::Stage::ContinueAttack ? "story-v3-hwi-fading.bmp"
+                                                              : "story-v3-crystals.bmp");
+        }
+        else if (journey.Terminal())
+        {
+            for (int frame = 0; frame < 35; ++frame)
+                update(.1f);
+            shot("story-v3-ending.bmp");
+            for (int frame = 0; frame < 100; ++frame)
+                update(.1f);
+        }
+        else
+        {
+            const auto target = journey.TargetPoint();
+            SetPlayerPosition({target.x, target.y});
+            camera = PlayerPosition();
+            update(.1f);
+        }
+        SyncJourneyPhase();
+        if (!check(journey.Current() != before || journey.Cavern(), "story action gate"))
+            return false;
     }
-    if (!check(villageWorld.RescuedCount() == 2 && journey.Current() == Journey::Stage::VisitCleric,
-               "two actual NPC arrivals"))
-        return false;
-    talk(WorldLayout::Cleric);
-    SetPlayerPosition(ActorPosition(seedActor));
-    camera = {0, -13};
-    RecordLandscape();
-    shot("journal-stillness.bmp");
-    CloseJournal();
-    talk(0);
-    if (!check(journey.PageCount() == 3 && beforeNote != journey.PageNote(0) &&
-                   villageWorld.StoryRecorded() && villageWorld.Citizens()[WorldLayout::Keeper].frozen,
-               "life stories added without resurrection"))
-        return false;
-    auto next = WorldLayout::Plaza(1);
-    SetPlayerPosition({next.x, next.y});
-    camera = PlayerPosition();
-    update(.1f);
-    talk(20);
-    if (!check(journey.Complete() && journey.RepeatableActive() && journey.ContractsCompleted() == 2,
-               "next village offers paid work"))
-        return false;
-    shot("story-v2-next-village.bmp");
-    if (!check(hunt(), "next-village repeatable combat"))
-        return false;
-    talk(20);
-    if (!check(journey.ContractsCompleted() == 3 && villageWorld.Coins() == 40 && !journey.RepeatableActive(),
-               "repeatable payout is one-time"))
-        return false;
-    shot("story-v2-chapter-complete.bmp");
+    const bool okay = journey.Complete() && journey.PageCount() == 6 && journey.CoreHealth() == 0 &&
+                      journey.Fade() == 1 && journey.ContractsCompleted() == 2 &&
+                      journey.RewardCoins() == 25 && villageWorld.RescuedCount() == 1 &&
+                      villageWorld.Citizens()[WorldLayout::StoryMother].frozen;
     if (captureFrames)
     {
-        OpenJournal(2);
-        width = 1000;
-        height = 720;
-        draw();
-        capture("journal-small.bmp");
-        CloseJournal();
-        std::ofstream renderReport("story-render-report.txt");
-        renderReport << "Chapter complete=" << journey.Complete() << " pages=" << journey.PageCount()
-                     << " contracts=" << journey.ContractsCompleted() << " rewards=" << journey.RewardCoins()
-                     << " rescued=" << villageWorld.RescuedCount()
-                     << " phase=" << int(villageWorld.GetPhase())
-                     << " living_companion=1 embedded_png_v2=3\n";
+        std::ofstream rendering("story-render-report.txt");
+        rendering << "story=v3 pages=" << journey.PageCount() << " core_health=" << journey.CoreHealth()
+                  << " hwi_fade=" << journey.Fade() << " ending_complete=" << journey.Complete() << "\n";
     }
-    report << "PASS: full v2 story, 2 ordinary contracts, rapid disaster, physical escort, 3 records, "
-              "next-village contract.\n";
-    return true;
+    return check(okay, "five regions, six records, irreversible loss, living Hwa, final close");
 }
+
 void CaptureStory()
 {
     if (!RunStoryScenario(true))
@@ -1595,6 +1696,8 @@ void CaptureStory()
 }
 void OnKey(GLFWwindow *, int w, int, int action, int)
 {
+    if (journey.Terminal() && !firstLevelMode)
+        return;
     if (w < 0 || w > GLFW_KEY_LAST)
         return;
     if (action == GLFW_RELEASE)
@@ -1610,10 +1713,10 @@ void OnKey(GLFWwindow *, int w, int, int action, int)
         if (w == 'J' || w == 'P' || w == 'E' || w == GLFW_KEY_ESCAPE)
             CloseJournal();
         else if (w == GLFW_KEY_LEFT)
-            journalPage = (journalPage + 2) % 3;
+            journalPage = (journalPage + Journey::Quest::PageTotal - 1) % Journey::Quest::PageTotal;
         else if (w == GLFW_KEY_RIGHT)
-            journalPage = (journalPage + 1) % 3;
-        else if (w >= '1' && w <= '3')
+            journalPage = (journalPage + 1) % Journey::Quest::PageTotal;
+        else if (w >= '1' && w <= '6')
             journalPage = int(w - '1');
         return;
     }
@@ -1677,16 +1780,13 @@ void OnKey(GLFWwindow *, int w, int, int action, int)
         villageWorld.Respawn();
         camera = PlayerPosition();
     }
-    else if (w == GLFW_KEY_F3 && !paused)
-    {
-        if (journey.RequiredPhase() >= Village::Phase::Warning)
-            villageWorld.AdvanceEvent();
-        else
-            openDialog(L"의뢰 수첩",
-                       L"먼저 일상 의뢰 두 건을 마치고 풍경을 기록하세요. 사건은 그 뒤에 시작됩니다.");
-    }
     else if (w == 'F' && !paused && dialog.empty())
-        villageWorld.CastSupport();
+    {
+        if (journey.Cavern())
+            journey.Strike({PlayerPosition().x, PlayerPosition().y}, villageFacing, true);
+        else
+            villageWorld.CastSupport();
+    }
     else if (w == 'J' && !paused && !villageWorld.IsDead())
         OpenJournal(journalPage);
     else if (w == 'P' && !paused && dialog.empty())
@@ -1867,25 +1967,8 @@ int tests()
     assert(beasts[0].fleeing);
     reset();
     float route = 0;
-    V stops[] = {PlayerPosition(),
-                 ActorPosition(npcActors[0]),
-                 {-10, 27},
-                 ActorPosition(npcActors[0]),
-                 ActorPosition(npcActors[1]),
-                 ActorPosition(npcActors[WorldLayout::Cleric]),
-                 ActorPosition(npcActors[0]),
-                 ActorPosition(shrineActor),
-                 ActorPosition(npcActors[WorldLayout::Child]),
-                 ActorPosition(seedActor),
-                 ActorPosition(npcActors[4]),
-                 ActorPosition(npcActors[WorldLayout::Mother]),
-                 ActorPosition(npcActors[WorldLayout::Child]),
-                 ActorPosition(assemblyActor),
-                 ActorPosition(npcActors[WorldLayout::Cleric]),
-                 ActorPosition(seedActor),
-                 ActorPosition(npcActors[0]),
-                 ActorPosition(exitActor),
-                 ActorPosition(npcActors[20])};
+    V stops[] = {
+        PlayerPosition(), ActorPosition(npcActors[0]), {-10, 27}, ActorPosition(npcActors[0]), {10, -5}};
     for (size_t i = 0; i + 1 < std::size(stops); i++)
     {
         float d = routeDistance(stops[i], stops[i + 1]);
@@ -1895,8 +1978,7 @@ int tests()
     assert(route / 3.1f + 180 < 300);
     std::ofstream report("self-test-report.txt");
     report << "Collision-aware route distance: " << route
-           << " m\nWalking plus 150s reading, 15s combat and 15s escort allowance: " << route / 3.1f + 180
-           << " seconds\n";
+           << " m\nIntro-only walking plus interaction allowance: " << route / 3.1f + 180 << " seconds\n";
     assert(!blocked(ActorPosition(shrineActor)));
     assert(!blocked(ActorPosition(seedActor)));
     assert(!blocked(PlayerPosition()));
@@ -1952,8 +2034,7 @@ int tests()
               "movement/collision/flee behavior.\n";
     report << "PASS: quest order, premature interaction, reachability, collision, pause, movement, diagonal "
               "speed, dialog lock, restart.\n";
-    report << "PASS: v2 prologue through real Actors, paid work, physical rescue, three records and "
-              "next-village contracts.\n";
+    report << "PASS: v3 five regions, actual sword combat, Miel escort, six records and terminal ending.\n";
     std::string villageReport;
     bool villageOkay = villageWorld.RunTests(villageReport);
     report << villageReport;
@@ -1975,7 +2056,7 @@ void PublishMonitoring()
         village.id = WorldLayout::Settlements()[index].id;
         village.name = WorldLayout::Settlements()[index].name;
         village.kind = "village";
-        village.phase = index == 0 ? phases[int(villageWorld.GetPhase())] : "daily";
+        village.phase = index == WorldLayout::StoryVillage ? phases[int(villageWorld.GetPhase())] : "daily";
         village.simulated = simulated;
         const auto &stats = villageWorld.Statistics()[index];
         village.hasAtmosphere = true;
@@ -2065,6 +2146,15 @@ void PublishMonitoring()
     progress.supplies = journey.CarryingSupplies();
     progress.rescued = villageWorld.RescuedCount();
     progress.repeatable = journey.RepeatableActive();
+    progress.coreHealth = journey.CoreHealth();
+    progress.hwiFade = journey.Fade();
+    progress.pages = journey.PageCount();
+    progress.people = journey.PeopleUnlocked();
+    progress.ending = journey.Terminal();
+    progress.clusters = 0;
+    for (int i = 0; i < 3; ++i)
+        if (journey.CrystalHealth(i) > 0)
+            ++progress.clusters;
     progress.wary = villageWorld.Familiar().wary;
     progress.disaster = villageWorld.DisasterKind();
     Monitor::Publish(regions,
@@ -2222,6 +2312,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         Profiler::Shutdown();
         return windowError(L"GPU 배칭 렌더러를 초기화하지 못했습니다. OpenGL 드라이버를 확인해 주세요.", 4);
     }
+    graphicsReady = true;
     AssetCache::Initialize();
     Visuals::Initialize();
     SceneModels::Initialize();
@@ -2249,11 +2340,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         firstLevelMode = false;
         villageWorld.AdvanceEvent();
         villageWorld.AdvanceEvent();
-        SetPlayerPosition({0, -13});
+        SetPlayerPosition({-62, -13});
         camera = PlayerPosition();
         for (int i = 0; i < 20; ++i)
             villageWorld.Update(.1f);
-        Profiler::Event("benchmark_scenario", "story_v2_rapid_expansion");
+        Profiler::Event("benchmark_scenario", "story_v3_silver_rapid_expansion");
     }
     if (firstLevelMode)
     {
@@ -2411,7 +2502,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
             villageWorld.AdvanceEvent();
             villageWorld.Update(.1f);
             SetPlayerPosition({0, -13});
-            camera = {0, -16};
+            camera = {-62, -16};
             draw();
             capture("village-stillness.bmp");
             reset();

@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include "Monitor.h"
 #include "Profiler.h"
@@ -111,12 +111,15 @@ std::string Serialize(const std::vector<Region> &regions, const std::string &act
         << ",\"paused\":" << paused;
     if (p.enabled)
     {
-        out << ",\"story\":{\"version\":2,\"stage\":" << Quote(p.stage) << ",\"step\":" << p.step
+        out << ",\"story\":{\"version\":3,\"stage\":" << Quote(p.stage) << ",\"step\":" << p.step
             << ",\"steps\":" << p.steps << ",\"objective\":" << Quote(Utf8(p.objective))
             << ",\"contracts_completed\":" << p.contracts << ",\"contract_kills\":" << p.kills
             << ",\"reward_coins\":" << p.rewardCoins << ",\"carrying_supplies\":" << p.supplies
             << ",\"family_rescued\":" << p.rescued << ",\"repeatable_contract\":" << p.repeatable
             << ",\"companion_state\":" << Quote(p.wary ? "wary" : "playful")
+            << ",\"core_health\":" << p.coreHealth << ",\"hwi_fade\":" << p.hwiFade
+            << ",\"journal_pages\":" << p.pages << ",\"clusters_remaining\":" << p.clusters
+            << ",\"people_unlocked\":" << p.people << ",\"ending\":" << p.ending
             << ",\"disaster_kind\":" << Quote(p.disaster) << "}";
     }
     out << ",\"worlds\":[";

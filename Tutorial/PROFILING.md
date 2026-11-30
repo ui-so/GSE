@@ -1,4 +1,4 @@
-# 성능 최적화와 프로파일링
+﻿# 성능 최적화와 프로파일링
 
 ## 실행
 
@@ -140,3 +140,7 @@ HTTP 전송은 전용 스레드에서 수행한다. 미전송 슬롯은 1개이�
 ## GLFW 창 백엔드 (2026-11-11)
 
 `window_backend=glfw` 이벤트가 현재 백엔드를 식별한다. `input_dispatch`는 `glfwPollEvents`와 콜백, `present_wait`는 `glfwSwapBuffers`를 포함한다. 일반 실행에서 최소화하면 이벤트를 기다리며 렌더링을 쉬고, 복원 시 대기 시간을 게임 시간에 합산하지 않는다. 벤치마크의 숨김 창은 기존처럼 고정 시간 간격으로 시뮬레이션과 렌더링을 진행한다. 스왑 간격을 강제로 변경하지 않는다.
+
+## 스토리 v3
+
+journey_update, journey_stage_changed, crystal_physical_hit, crystal_magic_resisted로 진행과 결정 전투를 관측한다. journal_capture(ms), journal_capture_bytes(bytes)는 P를 누를 때만 발생하는 GPU 읽기/텍스처 업로드다. 캡처는 여섯 장을 메모리에 유지하며 현장 재기록 때 같은 텍스처를 갱신한다. --capture-story는 렌더 검증 전용이고 반복 draw가 한 frame_id에 누적되므로 성능 표본으로 쓰지 않는다. v3 실베르 재해 벤치마크는 위치가 바뀌었으므로 v2 재해 수치와 직접 비교하지 않는다.

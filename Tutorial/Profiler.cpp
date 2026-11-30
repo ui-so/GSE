@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -271,6 +271,7 @@ void BeginFrame()
                              "npc_frozen",
                              "village_monsters_tested",
                              "journal_images_drawn",
+                             "journal_capture_bytes",
                              "journal_open",
                              "journal_pages_unlocked",
                              "journey_stage",

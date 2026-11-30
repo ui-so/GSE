@@ -12,6 +12,7 @@ enum class Kind
     Brazier,
     FoxCompanion,
     MercenaryKit,
+    Crystal,
     Count
 };
 void Initialize();

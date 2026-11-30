@@ -59,6 +59,17 @@ class Tests(unittest.TestCase):
             invalid=copy.deepcopy(value);invalid['story'][key]=bad
             with self.assertRaises(ValueError): validate(invalid)
 
+    def test_story_v3(self):
+        value=sample();value['story']=dict(version=3,stage='hwi_fading',step=32,steps=35,objective='검 공격',
+            contracts_completed=2,contract_kills=2,reward_coins=25,family_rescued=1,carrying_supplies=False,
+            repeatable_contract=False,companion_state='wary',disaster_kind='crystal_network_rapid',
+            core_health=24,hwi_fade=.7,journal_pages=6,clusters_remaining=0,people_unlocked=True,ending=False)
+        validate(value)
+        for key,bad in [('step',36),('hwi_fade',float('nan')),('hwi_fade',1.1),('core_health',97),
+                        ('journal_pages',7),('clusters_remaining',4),('ending',1),('family_rescued',2)]:
+            invalid=copy.deepcopy(value);invalid['story'][key]=bad
+            with self.assertRaises(ValueError):validate(invalid)
+
     def test_sessions_order_and_stale(self):
         store=Store();data=sample()
         self.assertEqual(store.receive(data),202)
@@ -113,13 +124,13 @@ def integration(exe, output):
             finally:
                 if process.poll() is None:process.kill();process.wait()
         assert len(messages)>=8, len(messages)
-        phases={m['worlds'][0]['phase'] for m in messages.values()}
+        phases={m['worlds'][2]['phase'] for m in messages.values()}
         assert phases=={'daily','warning','evacuation','stillness'},phases
         assert any(m['active_world_id']=='first_level' for m in messages.values())
         assert all(not m['worlds'][0]['simulated'] for m in messages.values() if m['active_world_id']=='first_level')
         for m in messages.values():
             validate(m);v=m['worlds'][0]
-            assert m['story']['version']==2 and m['story']['steps']==17
+            assert m['story']['version']==3 and m['story']['steps']==35
             villages=[w for w in m['worlds'] if w['kind']=='village']
             assert len(villages)==5
             assert all(w['counts']['npc_total']==20 and len(w['npcs'])==20 for w in villages)
@@ -145,7 +156,7 @@ def story_integration(exe,output):
     try:
         with tempfile.TemporaryDirectory() as cwd:
             process=subprocess.Popen([str(exe),'--story-monitor-test'],cwd=cwd)
-            deadline=time.monotonic()+60;messages={}
+            deadline=time.monotonic()+120;messages={}
             try:
                 while time.monotonic()<deadline:
                     for session in server.store.snapshot()['sessions']:
@@ -160,18 +171,17 @@ def story_integration(exe,output):
         assert len(ordered)>=16,len(ordered)
         for message in ordered:validate(message)
         stories=[m['story'] for m in ordered]
-        assert stories[0]['step']==0 and stories[-1]['step']==17
-        assert all(s['disaster_kind']=='none' for s in stories if s['contracts_completed']<2)
-        assert any(s['disaster_kind']=='ordinary_signs' and s['companion_state']=='playful' for s in stories)
-        assert any(s['disaster_kind']=='rapid' and s['companion_state']=='wary' for s in stories)
-        assert any(s['carrying_supplies'] for s in stories)
-        assert any(s['step']==11 and s['family_rescued']==0 for s in stories)
-        assert any(s['family_rescued']==2 for s in stories)
-        assert any(s['step']==17 and s['repeatable_contract'] and s['contracts_completed']==2 for s in stories)
-        assert stories[-1]['contracts_completed']==3 and stories[-1]['reward_coins']==37
-        assert ordered[-1]['active_world_id']=='pine_wharf'
+        assert stories[0]['step']==0 and stories[-1]['step']==35
+        assert all(s['version']==3 and s['steps']==35 for s in stories)
+        assert any(s['disaster_kind']=='ordinary_signs' for s in stories)
+        assert any(s['disaster_kind']=='crystal_network_rapid' for s in stories)
+        assert any(s['stage']=='escort_miel' and s['family_rescued']==0 for s in stories)
+        assert stories[-1]['family_rescued']==1 and stories[-1]['journal_pages']==6
+        assert stories[-1]['contracts_completed']==2 and stories[-1]['reward_coins']==25
+        assert stories[-1]['core_health']==0 and stories[-1]['hwi_fade']==1
+        assert stories[-1]['ending'] and not stories[-1]['repeatable_contract']
         (output/'story-snapshots.json').write_text(json.dumps(ordered,ensure_ascii=False,indent=2),encoding='utf-8')
-        print(f'PASS: {len(stories)} real v2 story snapshots: paid jobs first, parcel, ordinary/rapid distinction, living companion, physical rescue, next-village repeat work')
+        print(f'PASS: {len(stories)} real v3 story snapshots: five regions, physical rescue, six records, crystals, Hwi fade and final ending')
     finally:server.shutdown();server.server_close();thread.join()
 
 

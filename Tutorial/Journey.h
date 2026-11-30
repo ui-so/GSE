@@ -9,10 +9,14 @@ enum class Stage
     MeetBroker,
     HuntRoad,
     ClaimHunt,
-    CollectSupplies,
-    DeliverSupplies,
-    ClaimDelivery,
     RecordLake,
+    NextVillage,
+    MeetJeweler,
+    FindNextWork,
+    HuntPort,
+    ClaimGift,
+    RecordHarbor,
+    VisitForest,
     MeetChild,
     RecordFlowers,
     CheckWarning,
@@ -21,15 +25,32 @@ enum class Stage
     VisitCleric,
     RecordStillness,
     CompareRecords,
-    NextVillage,
-    FindNextWork,
+    VisitArchive,
+    MeetScholar,
+    TraceTrade,
+    LearnOrigin,
+    RecordArchive,
+    NextMine,
+    MeetMiner,
+    RepairSword,
+    RecordMine,
+    EnterCavern,
+    FindCore,
+    DestroyClusters,
+    AttackCore,
+    ContinueAttack,
+    CoreDestroyed,
+    Ending,
     Complete
 };
 enum class Site
 {
     Lake,
+    Harbor,
     Flowers,
-    Stillness
+    Stillness,
+    Archive,
+    Mine
 };
 struct Reward
 {
@@ -38,7 +59,7 @@ struct Reward
 class Quest
 {
   public:
-    static constexpr int ChapterSteps = int(Stage::Complete);
+    static constexpr int ChapterSteps = int(Stage::Complete), PageTotal = 6;
     Stage Current() const
     {
         return stage_;
@@ -53,11 +74,11 @@ class Quest
     }
     bool HasObjective() const
     {
-        return !Complete() || repeatableActive_;
+        return stage_ < Stage::CoreDestroyed;
     }
     bool Hunting() const
     {
-        return stage_ == Stage::HuntRoad || (Complete() && repeatableActive_ && huntKills_ < 2);
+        return stage_ == Stage::HuntRoad || stage_ == Stage::HuntPort;
     }
     bool Unlocked(int page) const;
     int PageCount() const;
@@ -75,12 +96,36 @@ class Quest
     }
     bool CarryingSupplies() const
     {
-        return supplies_;
+        return false;
     }
     bool RepeatableActive() const
     {
-        return repeatableActive_;
+        return false;
     }
+    bool PeopleUnlocked() const
+    {
+        return stage_ >= Stage::RecordStillness;
+    }
+    bool Cavern() const
+    {
+        return stage_ >= Stage::FindCore;
+    }
+    bool Terminal() const
+    {
+        return stage_ >= Stage::CoreDestroyed;
+    }
+    float EndingTime() const
+    {
+        return endingTime_;
+    }
+    float Fade() const;
+    int CoreHealth() const
+    {
+        return coreHealth_;
+    }
+    int CrystalHealth(int index) const;
+    Scene::Position CrystalPosition(int index) const;
+    bool Strike(Scene::Position player, Scene::Position facing, bool magic = false);
     const char *StageKey() const;
     std::wstring Objective() const;
     const wchar_t *Hint() const;
@@ -99,10 +144,10 @@ class Quest
 
   private:
     Stage stage_ = Stage::MeetBroker;
-    std::array<bool, 3> pages_{};
-    bool mother_ = false, child_ = false, supplies_ = false, repeatableActive_ = false;
-    int killBaseline_ = 0, huntKills_ = 0, contracts_ = 0, rewardCoins_ = 0, repeatableVillage_ = 1;
-    float evacuationWatch_ = 0;
+    std::array<bool, PageTotal> pages_{};
+    std::array<int, 3> clusters_{{24, 24, 24}};
+    int coreHealth_ = 96, killBaseline_ = 0, huntKills_ = 0, contracts_ = 0, rewardCoins_ = 0;
+    float strikeCooldown_ = 0, endingTime_ = 0;
     Reward pending_{};
     void Advance();
     void Award(int coins, int experience);

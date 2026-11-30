@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -37,7 +37,10 @@ struct Region
 struct Progression
 {
     bool enabled = false, supplies = false, wary = false, repeatable = false;
-    int step = 0, steps = 17, contracts = 0, kills = 0, rewardCoins = 0, rescued = 0;
+    int step = 0, steps = 35, contracts = 0, kills = 0, rewardCoins = 0, rescued = 0;
+    int coreHealth = 96, pages = 0, clusters = 3;
+    float hwiFade = 0;
+    bool people = false, ending = false;
     std::string stage, disaster;
     std::wstring objective;
 };

@@ -36,16 +36,24 @@ def validate(data):
     require(type(data.get('paused')) is bool, 'invalid paused')
     story=data.get('story')
     if story is not None:
-        require(isinstance(story,dict) and story.get('version')==2, 'invalid story version')
+        require(isinstance(story,dict) and story.get('version') in (2,3), 'invalid story version')
         for key in ('step','steps','contracts_completed','contract_kills','reward_coins','family_rescued'):
             require(integer(story.get(key)), f'invalid story {key}')
-        require(story['steps']==17 and story['step']<=story['steps'], 'invalid story step')
+        require(story['steps']==(35 if story['version']==3 else 17) and story['step']<=story['steps'], 'invalid story step')
         require(story['contract_kills']<=2 and story['family_rescued']<=2, 'invalid story counters')
         require(text(story.get('stage')) and text(story.get('objective'),512), 'invalid story text')
         for key in ('carrying_supplies','repeatable_contract'):
             require(type(story.get(key)) is bool, f'invalid story {key}')
         require(story.get('companion_state') in ('playful','wary'), 'invalid companion state')
-        require(story.get('disaster_kind') in ('none','ordinary_signs','rapid'), 'invalid disaster kind')
+        require(story.get('disaster_kind') in ('none','ordinary_signs','rapid','crystal_network_rapid'), 'invalid disaster kind')
+        if story['version']==3:
+            for key,maximum in [('core_health',96),('journal_pages',6),('clusters_remaining',3)]:
+                require(integer(story.get(key)) and story[key]<=maximum, f'invalid story {key}')
+            require(type(story.get('hwi_fade')) in (int,float) and math.isfinite(story['hwi_fade']) and 0<=story['hwi_fade']<=1,'invalid Hwi fade')
+            for key in ('people_unlocked','ending'):
+                require(type(story.get(key)) is bool,f'invalid story {key}')
+            require(story['family_rescued']<=1,'invalid v3 rescue count')
+
     worlds = data.get('worlds')
     require(isinstance(worlds, list) and 1 <= len(worlds) <= 64, 'invalid worlds')
     ids = set()

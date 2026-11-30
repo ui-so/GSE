@@ -818,6 +818,21 @@
       "name": "desaturation_radius_m",
       "kind": "counter",
       "unit": "m"
+    },
+    {
+      "name": "journal_capture",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "journal_capture_bytes",
+      "kind": "counter",
+      "unit": "bytes"
+    },
+    {
+      "name": "crystal_combat",
+      "kind": "cpu_scope",
+      "unit": "ms"
     }
   ],
   "frame_fields": {

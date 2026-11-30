@@ -321,6 +321,10 @@ std::vector<unsigned char> bakeSprite(int palette)
                 }
                 if (palette == 0)
                 {
+                    box(23, 14 - bob, 8, 4, {209, 215, 213, 255});
+                    box(33, 14 - bob, 8, 4, {232, 233, 222, 255});
+                    if (face == 3)
+                        oval(32, 23 - bob, 4, 6, {201, 212, 213, 255});
                     box(18, 32 - bob, 8, 3, {137, 155, 155, 255});
                     box(20, 35 - bob, 5, 2, {83, 109, 117, 255});
                     box(26, 42 - bob, 3, 12, {192, 161, 110, 255});
@@ -503,8 +507,9 @@ bool Initialize()
     std::vector<unsigned char> spriteAtlas(size_t(AW * 2) * AH * 2 * 4);
     for (int i = 0; i < 4; ++i)
     {
-        auto pixels = AssetCache::LoadOrCreate("storybook-sprite-" + std::to_string(i), AW * AH * 4,
-                                               [i]() { return bakeSprite(i); });
+        auto pixels = AssetCache::LoadOrCreate(
+            (i == 0 ? std::string("hwi-sprite-v3") : "storybook-sprite-" + std::to_string(i)), AW * AH * 4,
+            [i]() { return bakeSprite(i); });
         for (int y = 0; y < AH; ++y)
             std::copy_n(pixels.data() + size_t(y) * AW * 4, AW * 4,
                         spriteAtlas.data() + (size_t(y + (i / 2) * AH) * AW * 2 + (i % 2) * AW) * 4);
@@ -667,7 +672,7 @@ void MaterialQuad(int material, const float *xy, float variation, float time)
     RenderBatch::End();
     RenderBatch::Disable(GL_TEXTURE_2D);
 }
-void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen)
+void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen, float fade)
 {
     int frame = int(phase * 8) % 8;
     int row = std::clamp(action, 0, 3) * 4 + std::clamp(facing, 0, 3);
@@ -676,6 +681,13 @@ void Sprite(float x, float y, int palette, int facing, int action, float phase, 
     RenderBatch::Color4f(1, 1, 1, 1);
     quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 2)) * .5f,
          (row / 16.f + ((palette % 4) / 2)) * .5f, 1 / 16.f, 1 / 32.f);
+    if (!frozen && fade > 0)
+    {
+        RenderBatch::BindTexture(GL_TEXTURE_2D, sprites[1]);
+        RenderBatch::Color4f(1, 1, 1, std::clamp(fade, 0.f, 1.f));
+        quad(x - 25, y - 59, 50, 62, (frame / 8.f + (palette % 2)) * .5f,
+             (row / 16.f + ((palette % 4) / 2)) * .5f, 1 / 16.f, 1 / 32.f);
+    }
     RenderBatch::Disable(GL_TEXTURE_2D);
 }
 void SoftShadow(float x, float y, float radius, float stretch, float opacity)

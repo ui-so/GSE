@@ -1,4 +1,4 @@
-#include "Village.h"
+﻿#include "Village.h"
 #include "Profiler.h"
 #include <algorithm>
 #include <cmath>
@@ -143,7 +143,7 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
         }
     }
     RebuildStatistics(-1);
-    notice_ = L"주머니엔 동전 세 닢. 마라에게 일을 받고 여우 동료와 오늘 식비부터 벌어 보세요.";
+    notice_ = L"주머니엔 동전 세 닢. 마렌에게 일을 받고 여우 동료와 오늘 식비부터 벌어 보세요.";
 }
 
 void World::Plan(Citizen &c, Position target)
@@ -247,33 +247,37 @@ float World::DesaturationRadius() const
 }
 const char *World::DisasterKind() const
 {
-    return phase_ == Phase::Daily ? "none" : phase_ == Phase::Warning ? "ordinary_signs" : "rapid";
+    return phase_ == Phase::Daily     ? "none"
+           : phase_ == Phase::Warning ? "ordinary_signs"
+                                      : "crystal_network_rapid";
 }
 bool World::IsFrozen(Position p) const
 {
-    return DesaturationRadius() > 0 && Distance(p, {0, -16}) < DesaturationRadius();
+    return DesaturationRadius() > 0 && Distance(p, WorldLayout::DisasterCenter()) < DesaturationRadius();
 }
 void World::SetPhase(Phase phase)
 {
     phase_ = phase;
     phaseTime_ = 0;
     Profiler::Event("village_story_phase", std::to_string(int(phase)));
-    statistics_[0].rumors |= 1u << unsigned(phase);
+    statistics_[WorldLayout::StoryVillage].rumors |= 1u << unsigned(phase);
     for (size_t i = 0; i < citizens_.size(); ++i)
     {
         auto &c = citizens_[i];
-        if (c.homeVillage != 0 || c.courier || c.frozen)
+        if (c.homeVillage != WorldLayout::StoryVillage || c.courier || c.frozen)
             continue;
         c.timer = 0;
+        if (i == WorldLayout::StoryMother && phase >= Phase::Evacuation)
+        {
+            scene_->Find(c.actor)->SetWorldPosition(WorldLayout::DisasterCenter());
+            c.frozen = true;
+            c.route.clear();
+            continue;
+        }
         Position goal = c.home;
-        if (phase == Phase::Warning && c.reaction == Reaction::Family)
-            goal = citizens_[i == WorldLayout::Mother  ? WorldLayout::Child
-                             : i == WorldLayout::Child ? WorldLayout::Mother
-                                                       : i]
-                       .home;
-        if (phase >= Phase::Evacuation && c.reaction != Reaction::Stay && i != WorldLayout::Mother &&
-            i != WorldLayout::Child)
-            goal = {-6.f + float(i % 8) * 1.7f, 18.f + float(i / 8) * 1.7f};
+        if (phase >= Phase::Evacuation && c.reaction != Reaction::Stay && i != WorldLayout::StoryMother &&
+            i != WorldLayout::StoryChild)
+            goal = {-68.f + float(i % 8) * 1.7f, 18.f + float((i % 20) / 8) * 1.7f};
         Plan(c, goal);
     }
     RebuildStatistics(-1);
@@ -281,7 +285,7 @@ void World::SetPhase(Phase phase)
         phase == Phase::Warning
             ? L"북쪽에 탈색 징후가 있습니다. 익숙한 감시·대피 절차를 준비합니다. 파수꾼의 설명을 들어보세요."
         : phase == Phase::Evacuation
-            ? L"너무 빠릅니다! 통상 절차를 기다릴 수 없습니다. 엘린과 리오에게 말을 걸어 집결지로 안내하세요."
+            ? L"너무 빠릅니다! 통상 절차를 기다릴 수 없습니다. 미엘에게 말을 걸어 집결지로 안내하세요."
             : L"몇 초 사이 북쪽 숲 일부가 멈췄습니다. 살아 있는 이를 돕고, 예전 풍경 곁에 사람들의 이야기를 "
               L"적으세요.";
 }
@@ -305,8 +309,8 @@ const wchar_t *World::Behavior(int id) const
     const auto &c = citizens_.at(size_t(id));
     if (c.frozen)
         return L"무채색 · 정지";
-    if (c.homeVillage == 0 && phase_ >= Phase::Evacuation && !c.escorting && !c.rescued &&
-        (id == WorldLayout::Mother || id == WorldLayout::Child))
+    if (c.homeVillage == WorldLayout::StoryVillage && phase_ >= Phase::Evacuation && !c.escorting &&
+        !c.rescued && (id == WorldLayout::StoryMother || id == WorldLayout::StoryChild))
         return L"용병의 대피 안내를 기다림";
     if (c.rescued)
         return L"집결지 도착 · 생존";
@@ -314,7 +318,7 @@ const wchar_t *World::Behavior(int id) const
         return c.walking ? L"용병을 따라 대피" : L"용병을 기다리는 중";
     if (c.courier)
         return c.destination >= 0 ? L"마을 사이 이동 · 소문 운반" : L"광장에서 소식 교환";
-    Phase local = c.homeVillage == 0 ? phase_ : Phase::Daily;
+    Phase local = c.homeVillage == WorldLayout::StoryVillage ? phase_ : Phase::Daily;
     if (local == Phase::Daily)
         return c.walking ? L"생업 이동" : (c.rumors > 1 ? L"소문을 들으며 경계" : L"일상 · 휴식");
     if (c.reaction == Reaction::Stay)
@@ -361,13 +365,14 @@ void World::Update(float dt, int talking)
         if (int(i) == talking)
             continue;
         auto before = GetPosition(c.actor);
-        Phase local = c.homeVillage == 0 ? phase_ : Phase::Daily;
+        Phase local = c.homeVillage == WorldLayout::StoryVillage ? phase_ : Phase::Daily;
         if (c.escorting)
         {
             Profiler::Scope escortScope("npc_escort_update");
             c.timer -= dt;
             auto hero = GetPosition(player_);
-            if (Distance(hero, {0, 18}) < 4 && Distance(before, {0, 18}) < 3.8f)
+            if (Distance(hero, WorldLayout::Assembly()) < 4 &&
+                Distance(before, WorldLayout::Assembly()) < 3.8f)
             {
                 c.rescued = true;
                 c.escorting = false;
@@ -472,7 +477,7 @@ void World::Update(float dt, int talking)
             continue;
         m.cooldown = std::max(0.f, m.cooldown - dt);
         auto p = GetPosition(m.actor), hero = GetPosition(player_);
-        bool safe = WorldLayout::VillageAt(hero) >= 0;
+        bool safe = WorldLayout::VillageAt(hero) >= 0 || WorldLayout::InCavern(hero);
         if (!safe && Distance(hero, p) < 6 && Distance(hero, m.home) < 10)
         {
             if (Distance(hero, p) > 1.1f)
@@ -514,7 +519,8 @@ void World::Talk(int id)
     if (c.frozen)
         return;
     c.recorded = true;
-    if (c.service == Service::Baker && c.homeVillage == 0 && phase_ == Phase::Warning && !c.gifted)
+    if (c.service == Service::Baker && c.homeVillage == WorldLayout::StoryVillage &&
+        phase_ == Phase::Warning && !c.gifted)
     {
         c.gifted = true;
         health_ = std::min(100, health_ + 20);
@@ -528,7 +534,7 @@ std::wstring World::Dialogue(int id) const
     if (c.frozen)
         return L"말을 건네도 대답하지 않는다. 마지막 자세와 색을 잃은 몸이 남았다. 기록이 이 죽음을 "
                L"되돌리지는 못한다.";
-    Phase local = c.homeVillage == 0 ? phase_ : Phase::Daily;
+    Phase local = c.homeVillage == WorldLayout::StoryVillage ? phase_ : Phase::Daily;
     std::wstring text;
     if (local == Phase::Daily)
     {
@@ -568,7 +574,8 @@ bool World::Buy(int id)
 {
     Profiler::Scope scope("village_trade");
     if (id < 0 || size_t(id) >= citizens_.size() || citizens_[id].service != Service::Merchant ||
-        citizens_[id].frozen || (citizens_[id].homeVillage == 0 && phase_ >= Phase::Evacuation) ||
+        citizens_[id].frozen ||
+        (citizens_[id].homeVillage == WorldLayout::StoryVillage && phase_ >= Phase::Evacuation) ||
         coins_ < 5 || IsDead())
         return false;
     if (!Active(citizens_[id].actor) || Distance(GetPosition(player_), GetPosition(citizens_[id].actor)) > 2)
@@ -686,7 +693,7 @@ void World::GrantReward(int coins, int experience)
 }
 bool World::BeginEscort(int id)
 {
-    if ((id != WorldLayout::Mother && id != WorldLayout::Child) || phase_ < Phase::Evacuation)
+    if ((id != WorldLayout::StoryMother && id != WorldLayout::StoryChild) || phase_ < Phase::Evacuation)
         return false;
     auto &c = citizens_.at(size_t(id));
     if (c.frozen || !Active(c.actor) || Distance(GetPosition(c.actor), GetPosition(player_)) > 2)
@@ -703,14 +710,14 @@ bool World::BeginEscort(int id)
 int World::RescuedCount() const
 {
     int result = 0;
-    for (int id : {WorldLayout::Mother, WorldLayout::Child})
+    for (int id : {WorldLayout::StoryMother, WorldLayout::StoryChild})
         if (citizens_.at(size_t(id)).rescued)
             ++result;
     return result;
 }
 bool World::FamilyResolved() const
 {
-    for (int id : {WorldLayout::Mother, WorldLayout::Child})
+    for (int id : {WorldLayout::StoryMother, WorldLayout::StoryChild})
     {
         const auto &c = citizens_.at(size_t(id));
         if (!c.rescued && !c.frozen)
@@ -788,7 +795,8 @@ void World::UpdateCompanion(float dt, int talking)
     companion_.time += dt;
     companion_.cooldown = std::max(0.f, companion_.cooldown - dt);
     companion_.pulse = std::max(0.f, companion_.pulse - dt);
-    companion_.wary = phase_ >= Phase::Evacuation && Distance(GetPosition(player_), {0, -16}) < 42;
+    companion_.wary =
+        phase_ >= Phase::Evacuation && Distance(GetPosition(player_), WorldLayout::DisasterCenter()) < 42;
     float radius = companion_.wary ? .42f : .85f;
     auto &actor = *scene_->Find(companion_.actor);
     actor.SetLocalPosition({-radius + std::cos(companion_.time * .9f) * radius * .3f,
@@ -850,8 +858,8 @@ void World::AddLoot(Position p)
 }
 const wchar_t *World::RumorName(int rumor)
 {
-    const wchar_t *names[] = {L"마을 사이 숲길에 짐승이 늘었다", L"잿빛 여울 북쪽에서 탈색 징후를 보았다",
-                              L"잿빛 여울 주민들이 남쪽으로 대피한다", L"잿빛 여울의 숲 일부가 멈췄다"};
+    const wchar_t *names[] = {L"마을 사이 숲길에 짐승이 늘었다", L"실베르 북쪽에서 탈색 징후를 보았다",
+                              L"실베르 주민들이 남쪽으로 대피한다", L"실베르의 숲 일부가 멈췄다"};
     return names[std::clamp(rumor, 0, 3)];
 }
 void World::ExchangeRumors(Citizen &c)
@@ -915,7 +923,7 @@ void World::RebuildStatistics(int talking)
     for (int i = 0; i < 5; ++i)
     {
         auto &v = statistics_[i];
-        float event = i == 0 ? float(int(phase_)) * 14 : 0;
+        float event = i == WorldLayout::StoryVillage ? float(int(phase_)) * 14 : 0;
         float news = (v.rumors & 1 ? 4.f : 0) + (v.rumors & 2 ? 5.f : 0) + (v.rumors & 4 ? 7.f : 0) +
                      (v.rumors & 8 ? 10.f : 0);
         v.fear = std::clamp(10.f + i * 2 + event + news + std::min(threats[i], 16) * .5f + v.frozen * 3.f,
@@ -971,7 +979,7 @@ bool World::RunTests(std::string &report)
         return false;
     AdvanceEvent();
     Update(.1f);
-    if (!check(citizens_[WorldLayout::Keeper].frozen, "localized stillness"))
+    if (!check(citizens_[WorldLayout::StoryVillage * 20 + WorldLayout::Keeper].frozen, "localized stillness"))
         return false;
     auto &m = monsters_[0];
     auto old = GetPosition(m.actor);

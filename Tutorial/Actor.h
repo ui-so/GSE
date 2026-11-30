@@ -41,7 +41,9 @@ enum class Kind
     Marker,
     Attack,
     Hud,
-    Companion
+    Companion,
+    Crystal,
+    Cave
 };
 enum class Layer
 {

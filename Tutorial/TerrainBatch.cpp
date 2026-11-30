@@ -1,4 +1,4 @@
-#include "TerrainBatch.h"
+﻿#include "TerrainBatch.h"
 #include "RenderBatch.h"
 #include "Visuals.h"
 #include "Profiler.h"
@@ -182,8 +182,14 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
         {
             float x = float(tile.x + TileCornerX[i]), y = float(tile.y + TileCornerY[i]);
             auto p = Project(x, y);
-            quad[i] = {p[0],           p[1],           x * textureScale, y * textureScale,
-                       tile.variation, tile.variation, tile.variation,   1};
+            quad[i] = {p[0],
+                       p[1],
+                       x * textureScale,
+                       y * textureScale,
+                       tile.variation * tile.red,
+                       tile.variation * tile.green,
+                       tile.variation * tile.blue,
+                       1};
         }
         for (int i : {0, 1, 2, 0, 2, 3})
             vertices.push_back(quad[i]);

@@ -19,7 +19,8 @@ void EndEffect();
 void Flame(float x, float y, float scale, float time, bool frozen = false);
 bool EffectsAvailable();
 void MaterialQuad(int material, const float *xy, float variation, float time);
-void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen = false);
+void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen = false,
+            float fade = 0);
 void SoftShadow(float x, float y, float radius, float stretch, float opacity);
 void LightPool(float x, float y, float radius, float stretch, float r, float g, float b, float opacity);
 void BeginScene(int width, int height, bool enabled);

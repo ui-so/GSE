@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <vector>
 namespace TerrainBatch
 {
@@ -6,6 +6,7 @@ struct Tile
 {
     int x, y, material;
     float variation = 1;
+    float red = 1, green = 1, blue = 1;
 };
 struct Lake
 {

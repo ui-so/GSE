@@ -94,3 +94,7 @@ v1 기존 키를 유지하며 다음 선택 필드를 추가한다.
 `companion_state`는playful/wary(동료의 실제 현재 반응), `disaster_kind`는none/ordinary_signs/rapid(잿빛 여울 사건의 종류)다. 다른 마을로 이동하면 동료는다시 편안해져도 잿빛 여울의 사건 이력은rapid로남는다. 이는원격 마을이 물리적으로 탈색됐음을 뜻하지 않는다. 마을 phase 키는기존 daily/warning/evacuation/stillness를유지하며 UI에서일반 징후/급속 탈색의 긴급 대피를구분한다.
 
 `story`가없는 기존 v1 발신기도 수신한다. 자세한 단계와 수치는`Docs/STORY_V2_PLAYTHROUGH.md`를참고한다.
+
+## 스토리 v3
+
+게임의 story.version=3 메시지는 35단계, journal_pages(0~6), clusters_remaining(0~3), core_health(0~96), hwi_fade(0~1), people_unlocked, ending을 제공합니다. 실베르(stone_spring)가 국소 사건 지역이며 기존 영문 마을 ID는 호환성을 위해 유지합니다. 가족 구조는 이번 서사에서 미엘1명이고 완전 탈색한 에르나는 구조 인원에 넣지 않습니다. v2 메시지 수신도 유지합니다. `python Monitor/test_monitor.py --story-integration Tutorial/build/AshenShore.exe outputs/StoryV3/monitor`로 실제 게임의 처음부터 엔딩까지 JSON 수신을 검증합니다.

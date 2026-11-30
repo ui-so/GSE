@@ -5,11 +5,11 @@ namespace WorldLayout
 {
 const std::array<Settlement, VillageCount> &Settlements()
 {
-    static const std::array<Settlement, VillageCount> villages = {{{"ashen_shore", L"잿빛 여울", {0, 0}},
-                                                                   {"pine_wharf", L"청솔 나루", {62, 0}},
-                                                                   {"stone_spring", L"돌샘 터", {-62, 0}},
-                                                                   {"dawn_hill", L"새벽 언덕", {0, 62}},
-                                                                   {"reed_garden", L"갈대 뜰", {0, -62}}}};
+    static const std::array<Settlement, VillageCount> villages = {{{"ashen_shore", L"루벨", {0, 0}},
+                                                                   {"pine_wharf", L"세이렌", {62, 0}},
+                                                                   {"stone_spring", L"실베르", {-62, 0}},
+                                                                   {"dawn_hill", L"아르덴", {0, 62}},
+                                                                   {"reed_garden", L"베르겐", {0, -62}}}};
     return villages;
 }
 Scene::Position Plaza(int village)
@@ -40,9 +40,21 @@ float RoadDistance(Scene::Position p)
     }
     return best;
 }
+bool InCavern(Scene::Position p)
+{
+    return p.x > -14 && p.x < 21 && p.y < -74;
+}
+Scene::Position DisasterCenter()
+{
+    return {-62, -16};
+}
+Scene::Position Assembly()
+{
+    return {-72, 18};
+}
 bool IsRoad(Scene::Position p)
 {
-    return RoadDistance(p) < 2.2f;
+    return RoadDistance(p) < 2.2f || (std::abs(p.x + 10) < 2.2f && p.y < -44 && p.y > -80);
 }
 bool RunTests(std::string &report)
 {

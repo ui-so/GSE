@@ -52,6 +52,12 @@ Model Generate(Kind kind)
     };
     switch (kind)
     {
+    case Kind::Crystal:
+        Triangle(0, -70, -18, -16, 0, 0, .28f, .72f, .81f);
+        Triangle(0, -70, 0, 0, 22, -18, .48f, .34f, .78f);
+        Triangle(0, -70, -4, -22, 6, -30, .75f, .93f, .85f);
+        Triangle(-18, -16, 0, 0, -5, -17, .17f, .42f, .57f);
+        break;
     case Kind::Tree:
         Triangle(-13, -1, -4, -36, 2, -3, .24f, .32f, .36f);
         Triangle(-4, -36, 5, -34, 13, 1, .10f, .16f, .23f);
