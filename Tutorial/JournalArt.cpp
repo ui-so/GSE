@@ -56,7 +56,7 @@ bool Initialize()
     unsigned width = 0, height = 0;
     if (!EmbeddedImage::Decode(4601, pixels, width, height, 1536))
     {
-        Profiler::Event("journal_art_load_failed", "illustrations_v10");
+        Profiler::Event("journal_art_load_failed", "illustrations_painterly_v11");
         return false;
     }
     const unsigned pw = width / 2, ph = height / 3;

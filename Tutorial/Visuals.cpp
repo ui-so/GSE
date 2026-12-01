@@ -421,9 +421,13 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
     sheet.textures[1] = upload(int(width), int(height), pixels);
-    Profiler::Event("quarterview_sprite_loaded", "resource=" + std::to_string(resource) +
-                                                     ";camera_elevation_deg=30;fixed_root=1;upload_bytes=" +
-                                                     std::to_string(pixels.size() * 2));
+    Profiler::Event(
+        "quarterview_sprite_loaded",
+        "resource=" + std::to_string(resource) + ";camera_elevation_deg=30;fixed_root=1;registration=" +
+            std::string(resource == 4901 || resource == 4902 || resource == 4903 || resource == 4905
+                            ? "stable_v11"
+                            : "native_v10") +
+            ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
@@ -744,13 +748,17 @@ void main(){vec3 c=texture2D(scene,uv).rgb;
  if(pass==1){gl_FragColor=vec4(bloom,1);return;}
  if(bloomReady==1)bloom=texture2D(bloomImage,uv).rgb;
  float light=dot(c,vec3(0.299,0.587,0.114));
- c=mix(vec3(light),c,1.12);
+ c=mix(vec3(light),c,1.025);
  float chroma=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
  c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.012,0.004,0.031);
- c=(c+bloom*0.32)*(1.15-c*0.15);
+ c=(c+bloom*0.24)*(1.15-c*0.15);
  vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.62*dot(d,d);
- float grain=fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))-0.5;
- gl_FragColor=vec4(clamp(c+grain*0.004,0.0,1.0),1.0);})GLSL";
+ // Very restrained, stable two-pixel pigment clusters. World only: HUD is drawn after this pass.
+ vec2 pigment=floor(gl_FragCoord.xy/2.0);
+ float grain=fract(dot(pigment,vec2(0.06711056,0.00583715)))-0.5;
+ vec3 pigmentColor=floor(clamp(c+grain*0.007,0.0,1.0)*63.0+0.5)/63.0;
+ c=mix(c,pigmentColor,0.22);
+ gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);})GLSL";
     GLuint a = shader(0x8B31, vs), b = shader(0x8B30, fs);
     if (!a || !b)
     {
@@ -1127,8 +1135,8 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report +=
-        "PASS: clean cartoon v10 building, prop, tree, material, water and wildlife resources decode.\n";
+    report += "PASS: restrained textured v11 building, prop, tree, material, water and wildlife resources "
+              "decode.\n";
     return CottageModel::RunTests(report);
 }
 void MaterialQuad(int material, const float *xy, float variation, float time)

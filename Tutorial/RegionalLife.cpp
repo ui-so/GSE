@@ -142,6 +142,26 @@ const wchar_t *contexts[] = {
     L"호수와 농장이 마을의 하루를 먹여 살려요.", L"파도와 선박의 출입에 맞춰 이곳의 하루가 바뀌지요.",
     L"수호목과 물레방아가 우리 생활의 중심이에요.", L"이 협곡에서는 장부와 물 한 잔이 모두 귀하답니다.",
     L"광산과 제련소가 멈추면 마을의 저녁도 추워져요."};
+// Follow-up visits reflect the resident's work rather than repeating a biography.
+const wchar_t *followups[9][2] = {
+    {L"자리 하나 비워 뒀어요. 짐부터 내려놓으세요.",
+     L"뜨거운 음식은 서두르지 않고 먹는 게 제일이에요. 화 몫도 조금 덜어 둘게요."},
+    {L"손질이 거의 끝났어요. 조금만 기다리면 마무리할 수 있겠네요.",
+     L"쓰다 망가진 건 부끄러운 게 아니에요. 고칠 수 있을 때 가져오세요."},
+    {L"살 물건이 없으면 구경만 하셔도 돼요. 여행 얘기라면 저도 좋아해요.",
+     L"짐을 너무 늘리진 마세요. 길에서는 동전보다 가벼운 배낭이 고마울 때도 있죠."},
+    {L"순찰이 끝나면 길 상태를 다시 살펴볼 참이오. 낯선 흔적을 보면 알려 주시오.",
+     L"혼자 앞서가지 마시오. 동료가 따라오는지도 가끔 돌아보고."},
+    {L"오늘 필요한 만큼은 모았어요. 남은 건 다음 사람과 짐승들 몫이죠.",
+     L"이 흙냄새가 나면 집에 온 것 같아요. 오래 떠나 있던 날엔 더 그렇고요."},
+    {L"화도 같이 놀면 안 돼? 꼬리는 안 잡을게. 약속!",
+     L"다음에 오면 길에서 본 걸 이야기해 줘. 무서운 건 조금만 빼고."},
+    {L"잠깐 앉았다 가요. 이야기하지 않아도 괜찮으니까.",
+     L"누군가 기억해 주면 평범한 하루도 오래 남겠죠. 당신 수첩처럼요."},
+    {L"이번 짐만 옮기면 허리를 펴겠어요. 그 말 벌써 세 번째네요.",
+     L"매듭을 다시 묶었으니 이제 괜찮아요. 덜컹거리는 짐은 길에서 더 무거워지더군요."},
+    {L"다음 마을에 전할 소식을 정리하고 있어요. 직접 다녀와야 확실하니까요.",
+     L"먼저 출발할게요. 소식도 신발이 있어야 멀리 가더라고요."}};
 const wchar_t *temperaments[] = {L"차분한", L"수다스러운", L"꼼꼼한", L"낙천적인", L"신중한"};
 const Routine routines[] = {Routine::Host,    Routine::Craft,   Routine::Carry,   Routine::Reflect,
                             Routine::Patrol,  Routine::Vendor,  Routine::Play,    Routine::Reflect,
@@ -196,9 +216,8 @@ const Resident &Get(int village, int local)
                     r.appearance = 4;
                 r.biography = std::wstring(temperaments[(v + i) % 5]) + L" " + r.role + L" · " +
                               WorldLayout::Settlements()[v].name;
-                r.lines = {specifics[v][i], std::wstring(contexts[v]) + L" 저는 " + r.role + L" 일을 맡아요.",
-                           std::wstring(L"저는 ") + r.name + L"입니다. " + temperaments[(v + i) % 5] +
-                               L" 성격이라도 제 일에는 고집이 있답니다."};
+                r.lines = {specifics[v][i], std::wstring(contexts[v]) + L" / " + followups[int(r.routine)][0],
+                           followups[int(r.routine)][1]};
             }
         return values;
     }();

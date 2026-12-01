@@ -386,9 +386,23 @@ void LevelText(float x, float y, const std::wstring &content, float r, float g, 
 void wrapped(float x, float y, const std::wstring &s, int columns = 58)
 {
     int row = 0;
-    for (size_t i = 0; i < s.size(); i += columns)
-        text(x, y + row++ * 28, s.substr(i, columns));
+    size_t start = 0;
+    while (start < s.size())
+    {
+        size_t count = std::min(size_t(columns), s.size() - start);
+        if (start + count < s.size())
+        {
+            const auto space = s.find_last_of(L" ", start + count);
+            if (space != std::wstring::npos && space > start + size_t(columns / 2))
+                count = space - start;
+        }
+        text(x, y + row++ * 28, s.substr(start, count));
+        start += count;
+        while (start < s.size() && s[start] == L' ')
+            ++start;
+    }
 }
+
 void glow(V p, float r, C c)
 {
     if (desaturatedGeometry)
@@ -830,26 +844,47 @@ std::wstring objective()
 std::vector<std::wstring> PaginateDialogue(const std::wstring &message)
 {
     std::vector<std::wstring> pages;
-    size_t start = 0;
-    for (size_t i = 0; i < message.size(); ++i)
+    size_t turnStart = 0;
+    while (turnStart < message.size())
     {
-        bool turn = message[i] == L'/';
-        bool sentence = i - start >= 55 && (message[i] == L'.' || message[i] == L'?' || message[i] == L'!');
-        bool limit = i - start >= 100;
-        if (!turn && !sentence && !limit)
-            continue;
-        auto part = message.substr(start, i - start + (turn ? 0 : 1));
-        if (part.find_first_not_of(L" \n\r") != std::wstring::npos)
-            pages.push_back(part.substr(part.find_first_not_of(L" \n\r")));
-        start = i + 1;
+        const auto slash = message.find(L'/', turnStart);
+        std::wstring turn =
+            message.substr(turnStart, slash == std::wstring::npos ? slash : slash - turnStart);
+        const auto first = turn.find_first_not_of(L" \n\r");
+        if (first != std::wstring::npos)
+        {
+            turn.erase(0, first);
+            const auto colon = turn.find(L':');
+            const bool named = colon != std::wstring::npos && colon < 14;
+            const std::wstring name = named ? turn.substr(0, colon + 1) + L" " : L"";
+            if (named)
+                turn.erase(0, colon + 1);
+            while (!turn.empty())
+            {
+                const auto begin = turn.find_first_not_of(L" \n\r");
+                if (begin == std::wstring::npos)
+                    break;
+                turn.erase(0, begin);
+                size_t end = std::min(size_t(96), turn.size());
+                if (end < turn.size())
+                {
+                    const auto boundary = turn.find_last_of(L" .?!", end);
+                    if (boundary != std::wstring::npos && boundary > 48)
+                        end = boundary + 1;
+                }
+                pages.push_back(name + turn.substr(0, end));
+                turn.erase(0, end);
+            }
+        }
+        if (slash == std::wstring::npos)
+            break;
+        turnStart = slash + 1;
     }
-    auto part = message.substr(start);
-    if (part.find_first_not_of(L" \n\r") != std::wstring::npos)
-        pages.push_back(part.substr(part.find_first_not_of(L" \n\r")));
     if (pages.empty())
         pages.push_back(message);
     return pages;
 }
+
 void openDialog(const wchar_t *name, const wchar_t *msg)
 {
     actionTime = 1.2f;
@@ -997,11 +1032,7 @@ void interact()
         auto reward = journey.TakeReward();
         if (reward.coins || reward.experience)
             villageWorld.GrantReward(reward.coins, reward.experience);
-        std::wstring message =
-            story.empty()
-                ? (citizen.frozen ? villageWorld.Dialogue(npc)
-                                  : std::wstring(npcs[npc].line) + L" " + villageWorld.Dialogue(npc))
-                : story;
+        std::wstring message = story.empty() ? villageWorld.Dialogue(npc) : story;
         openDialog(npcs[npc].name.c_str(), message.c_str());
     }
     else if (npc == NPC_COUNT || npc == NPC_COUNT + 1)
@@ -1477,6 +1508,8 @@ void DrawNearbyNames()
     const int closest = nearest();
     for (int i = 0; i < NPC_COUNT; ++i)
     {
+        if (!dialog.empty() && i != talkingNpc)
+            continue;
         if (!ActorActive(npcActors[i]) || length(ActorPosition(npcActors[i]) - PlayerPosition()) > 3.5f)
             continue;
         const auto &citizen = villageWorld.Citizens()[size_t(i)];
@@ -1603,57 +1636,40 @@ void draw()
     RenderBatch::PushMatrix();
     RenderBatch::Translatef(hudPosition.x, hudPosition.y, 0);
     SceneRender::Push(*tutorialScene.Find(hudActor), 0, 0, true);
-    rect(0, 0, float(width), 6, {.67f, .51f, .28f});
-    rect(24, 26, std::min(width - 270.f, 650.f), 111, {.025f, .045f, .043f, .92f});
-    int region = villageWorld.CurrentVillage();
-    text(43, 54, region >= 0 ? WorldLayout::Settlements()[region].name : L"마을 사이 숲길", gold);
-    text(43, 84, objective());
-    int sec = int(elapsed);
-    wchar_t t[100];
-    swprintf_s(t, L"휘와 화 · %d / %d     %02d:%02d  |  5개 지역 · 주민 65명", journey.Step(),
-               Journey::Quest::ChapterSteps, sec / 60, sec % 60);
-    text(43, 115, t, {.49f, .61f, .56f});
-    if (region >= 0)
+    // Clear hierarchy: survival at left, current destination at right, contextual controls below.
+    const C panel{.035f, .047f, .062f, .94f};
+    const C muted{.62f, .67f, .70f};
+    const int region = villageWorld.CurrentVillage();
+    rect(24, 24, 334, 116, panel);
+    text(42, 51, region >= 0 ? WorldLayout::Settlements()[region].name : L"마을 사이 숲길", gold);
+    text(42, 79, L"체력 " + std::to_wstring(villageWorld.Health()) + L" / 100", ink);
+    rect(182, 68, 156, 9, {.16f, .18f, .20f});
+    rect(182, 68, 156 * villageWorld.Health() / 100.f, 9, {.62f, .29f, .28f});
+    text(42, 111,
+         L"동전 " + std::to_wstring(villageWorld.Coins()) + L"   회복약 " +
+             std::to_wstring(villageWorld.Potions()) + L"   경험치 " +
+             std::to_wstring(villageWorld.Experience()),
+         muted);
+    minimap();
+    if (dialog.empty() && !journalOpen)
     {
-        const auto &mood = villageWorld.Statistics()[region];
-        text(42, 220,
-             std::wstring(region == WorldLayout::StoryVillage ? villageWorld.PhaseName() : L"현지 일상") +
-                 L" · 평온 " + std::to_wstring(int(mood.calm)) + L" · 불안 " +
-                 std::to_wstring(int(mood.fear)),
-             gold);
+        const float cardX = width - 352.f;
+        rect(cardX, 226, 328, 222, panel);
+        rect(cardX, 226, 3, 222, gold);
+        text(cardX + 18, 255, L"지금 할 일", gold);
+        wrapped(cardX + 18, 286, objective(), 18);
+        wrapped(cardX + 18, 370, journey.Hint(), 18);
+        if (journey.HasObjective())
+            text(cardX + 18, 428,
+                 L"목적지까지 " + std::to_wstring(int(length(target() - PlayerPosition()))) + L" m", muted);
+        if (villageWorld.Familiar().wary)
+            text(42, 169, L"화가 낯선 기운을 느끼고 있습니다", teal);
+        rect(24, height - 66.f, width - 48.f, 42, panel);
+        text(42, height - 39.f, L"WASD 이동    E 상호작용    SPACE 검    Q 회복    J 수첩    ESC 도움말",
+             ink);
     }
-    else
-        text(42, 220,
-             WorldLayout::InCavern({PlayerPosition().x, PlayerPosition().y})
-                 ? L"수정 공동 · 본체에는 검 공격만 유효"
-                 : L"마을 사이 숲길 · 몬스터를 경계하세요",
-             gold);
-    text(42, 246,
-         L"체력 " + std::to_wstring(villageWorld.Health()) + L"  동전 " +
-             std::to_wstring(villageWorld.Coins()) + L"  회복약 " + std::to_wstring(villageWorld.Potions()) +
-             L"  경험치 " + std::to_wstring(villageWorld.Experience()));
-    text(42, 272,
-         L"의뢰 완료 " + std::to_wstring(journey.ContractsCompleted()) + L" · 풍경 " +
-             std::to_wstring(journey.PageCount()) + L" / 6 · " +
-             (journey.PeopleUnlocked() ? L"사람들의 이야기 기록" : L"휘의 그림 수첩"));
-    text(42, 298,
-         villageWorld.Familiar().wary ? L"여우: 곁에 바짝 붙음 · 평소와 다른 마력"
-                                      : L"여우: 오래된 동료 · 자동 감속/약화 지원",
-         teal);
-    wrapped(42, height - 112.f, journey.Hint(), std::max(25, (width - 90) / 18));
     if (villageWorld.IsDead())
         text(width * .5f - 150, height * .5f, L"쓰러졌습니다 · R로 마을에서 회복", gold);
-    minimap();
-    rect(24, height - 62.f, width - 48.f, 40, {.025f, .045f, .043f, .92f});
-    text(42, height - 36.f,
-         L"WASD 이동  E 대화/획득  P 기록  J 수첩  Space 검  F 동료  Q 회복  F1 사냥터  Esc 휴식", ink);
-    if (journey.HasObjective())
-    {
-        V d = target() - PlayerPosition();
-        float dist = length(d);
-        text(42, 164, std::wstring(L"◆ ") + objective() + L"  ·  " + std::to_wstring(int(dist)) + L" m",
-             gold);
-    }
     for (auto &a : beasts)
         if (length(ActorPosition(a.actor) - PlayerPosition()) < 4 && dialog.empty() && !paused)
         {
@@ -1667,19 +1683,30 @@ void draw()
         }
     if (!dialog.empty())
     {
-        float x = width * .12f, y = height - 280.f;
-        rect(x, y, width * .76f, 202, {.025f, .043f, .041f, .98f});
-        rect(x, y, 3, 202, gold);
+        const float w = std::min(880.f, width - 64.f), x = (width - w) * .5f, y = height - 244.f;
+        rect(x, y, w, 214, panel);
+        rect(x, y, 3, 214, gold);
         auto colon = dialog.find(L':');
-        bool namedTurn = colon != std::wstring::npos && colon < 14;
-        text(x + 23, y + 30, namedTurn ? dialog.substr(0, colon) : speaker, gold);
-        wrapped(x + 23, y + 63, namedTurn ? dialog.substr(colon + 1) : dialog,
-                std::max(20, int((width * .76f - 46) / 18)));
-        text(x + 23, y + 181,
-             (dialogPage + 1 < dialogPages.size() ? L"[SPACE / E] 다음 대화" : L"[SPACE / E] 대화 마치기") +
-                 std::wstring(L"   ") + std::to_wstring(dialogPage + 1) + L"/" +
-                 std::to_wstring(dialogPages.size()) + L"   상인 [1] 구입 · 성직자 [2] 치료",
-             teal);
+        const bool namedTurn = colon != std::wstring::npos && colon < 14;
+        text(x + 26, y + 32, namedTurn ? dialog.substr(0, colon) : speaker, gold);
+        wrapped(x + 26, y + 72, namedTurn ? dialog.substr(colon + 1) : dialog,
+                std::max(20, int((w - 52) / 18)));
+        std::wstring service;
+        if (talkingNpc >= 0)
+        {
+            const auto &citizen = villageWorld.Citizens()[size_t(talkingNpc)];
+            if (!citizen.frozen && citizen.service == Village::Service::Merchant &&
+                (citizen.homeVillage != WorldLayout::StoryVillage ||
+                 villageWorld.GetPhase() < Village::Phase::Evacuation))
+                service = L"1 회복약 구입 · 5닢";
+            if (!citizen.frozen && citizen.service == Village::Service::Cleric)
+                service = L"2 치료받기 · 무료";
+        }
+        text(x + 26, y + 187, service, teal);
+        text(x + w - 286, y + 187,
+             (dialogPage + 1 < dialogPages.size() ? L"SPACE 다음  " : L"SPACE 마치기  ") +
+                 std::to_wstring(dialogPage + 1) + L" / " + std::to_wstring(dialogPages.size()),
+             muted);
     }
     if (finished && !journey.HasObjective() && dialog.empty())
     {
@@ -1693,6 +1720,20 @@ void draw()
         rect(0, 0, float(width), float(height), {0, 0, 0, .65f});
         text(width * .5f - 85, height * .5f - 30, L"잠시 쉬어가기", gold);
         text(width * .5f - 160, height * .5f + 7, L"Esc 계속   ·   R 다시 시작   ·   Q 종료");
+        text(width * .5f - 220, height * .5f + 49, L"F 화의 지원   P 풍경 기록   J 수첩", ink);
+        text(width * .5f - 220, height * .5f + 79, L"F1 사냥터 전환   F2 화면 효과", muted);
+        text(width * .5f - 220, height * .5f + 121,
+             L"완료한 의뢰 " + std::to_wstring(journey.ContractsCompleted()) + L"   기록 " +
+                 std::to_wstring(journey.PageCount()) + L" / 6",
+             muted);
+        if (region >= 0)
+        {
+            const auto &mood = villageWorld.Statistics()[region];
+            text(width * .5f - 220, height * .5f + 151,
+                 L"마을 분위기 · 평온 " + std::to_wstring(int(mood.calm)) + L" / 불안 " +
+                     std::to_wstring(int(mood.fear)),
+                 muted);
+        }
     }
     SceneRender::Pop();
     RenderBatch::PopMatrix();
@@ -2471,6 +2512,9 @@ int tests()
     VERIFY_TEST(dialog.empty() && !keys[GLFW_KEY_SPACE] && villageWorld.AttackTime() == 0);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
     VERIFY_TEST(PaginateDialogue(std::wstring(250, L'가')).size() == 3);
+    const auto continuation = PaginateDialogue(L"휘: " + std::wstring(210, L'가'));
+    VERIFY_TEST(continuation.size() == 3 && continuation[1].find(L"휘:") == 0);
+
     reset();
     // Exercise the actual WASD update at normal speed along all four road edges.
     for (int village = 1; village < WorldLayout::VillageCount; ++village)

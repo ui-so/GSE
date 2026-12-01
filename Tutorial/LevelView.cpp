@@ -290,7 +290,7 @@ void Minimap(const FirstLevel::World &world)
 void DrawHud(const FirstLevel::World &world)
 {
     const auto &hero = world.Player();
-    Rectangle(22, 24, 380, 153, {.025f, .045f, .04f, .94f});
+    Rectangle(22, 24, 380, 153, {.035f, .047f, .062f, .94f});
     Text(40, 51, L"첫 레벨 · 고요한 사냥터", Gold);
     Text(40, 78,
          L"성장 레벨 " + std::to_wstring(hero.level) + L"  |  체력 " + std::to_wstring(hero.health) + L" / " +
@@ -306,7 +306,7 @@ void DrawHud(const FirstLevel::World &world)
          L"공격 " + std::to_wstring(hero.attack) + L"  방어 " + std::to_wstring(hero.defense) + L"  회복약 " +
              std::to_wstring(hero.potions) + L"  동전 " + std::to_wstring(hero.coins));
     float right = frame.width - 334.f;
-    Rectangle(right, 24, 310, 176, {.025f, .045f, .04f, .94f});
+    Rectangle(right, 24, 310, 176, {.035f, .047f, .062f, .94f});
     Text(right + 18, 51, L"이번 레벨의 목표", Gold);
     Text(right + 18, 84,
          (hero.totalExperience >= 60 ? L"완료 · " : L"진행 · ") + std::wstring(L"경험치 60 획득"),
@@ -334,10 +334,8 @@ void DrawHud(const FirstLevel::World &world)
         float y = hero.statPoints > 0 ? frame.height - 247.f : frame.height - 127.f;
         Text(40, y, world.Notice(), Gold);
     }
-    Rectangle(22, frame.height - 99.f, frame.width - 44.f, 77, {.025f, .045f, .04f, .96f});
-    Text(40, frame.height - 72.f, L"WASD 이동   Shift 달리기   Space 공격   E 획득   Q 회복약");
-    Text(40, frame.height - 43.f, L"1·2·3 능력치   Esc 일시정지   F1 튜토리얼 전환   F2 후처리",
-         {.54f, .67f, .60f});
+    Rectangle(22, frame.height - 66.f, frame.width - 44.f, 42, {.035f, .047f, .062f, .96f});
+    Text(40, frame.height - 39.f, L"WASD 이동   SPACE 검   E 획득   Q 회복   1·2·3 성장   ESC 도움말");
     if (world.IsDead())
     {
         Rectangle(0, 0, float(frame.width), float(frame.height), {.04f, .025f, .025f, .76f});
@@ -352,6 +350,7 @@ void DrawHud(const FirstLevel::World &world)
         Text(frame.width * .5f - 200, frame.height * .5f - 8, L"Esc 계속  ·  R 새 랜덤 맵  ·  Q 종료");
         Text(frame.width * .5f - 200, frame.height * .5f + 22, L"새 맵을 시작하면 이번 진행이 초기화됩니다.");
         Text(frame.width * .5f - 200, frame.height * .5f + 52, L"맵 시드: " + std::to_wstring(world.Seed()));
+        Text(frame.width * .5f - 200, frame.height * .5f + 88, L"Shift 달리기 · F1 마을로 · F2 화면 효과");
     }
 }
 } // namespace

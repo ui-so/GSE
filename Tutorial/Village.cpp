@@ -634,14 +634,15 @@ std::wstring World::Dialogue(int id) const
     if (c.service == Service::Merchant && local == Phase::Warning)
         text = L"곧 문을 닫을 참이오. 길에서 쓸 물약이 필요하면 지금 챙기시오. 사람부터 보내야지.";
     if (c.service == Service::Merchant)
-        text += local >= Phase::Evacuation ? L" [대피 중 · 거래 중단]" : L" [1] 동전 5개로 회복약 구입";
+        text += local >= Phase::Evacuation ? L" / 지금은 물건보다 사람을 먼저 보내야겠어요."
+                                           : L" / 길에 쓸 회복약도 있어요. 한 병에 다섯 닢이에요.";
     if (c.service == Service::Cleric)
-        text += L" [2] 무료 치료 · 탈색을 되돌리는 힘은 없음";
+        text += L" / 상처가 있으면 봐드릴게요. 치료비는 받지 않아요.";
     if (c.rumors)
         for (int rumor = 3; rumor >= 0; --rumor)
             if (c.rumors & (1u << rumor))
             {
-                text += L" 들은 소식: " + std::wstring(RumorName(rumor));
+                text += L" / 길을 다녀온 사람에게 들었는데요. " + std::wstring(RumorName(rumor));
                 break;
             }
     return text;

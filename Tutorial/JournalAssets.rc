@@ -14,7 +14,7 @@
 
 4504 RCDATA "Assets/Characters/hwi-attack-v6.png"
 4505 RCDATA "Assets/Characters/bestiary-v6.png"
-4601 RCDATA "Assets/ArtV10/journal.png"
+4601 RCDATA "Assets/ArtV11/journal.png"
 
 4701 RCDATA "Assets/Characters/hwi-walk-v7.png"
 
@@ -25,11 +25,11 @@
 4805 RCDATA "Assets/Characters/V8/hwi-attack-v8.png"
 4806 RCDATA "Assets/Characters/V8/monsters-v8.png"
 
-4901 RCDATA "Assets/ArtV10/hero.png"
-4902 RCDATA "Assets/ArtV10/npca.png"
-4903 RCDATA "Assets/ArtV10/npcb.png"
+4901 RCDATA "Assets/ArtV11/hero.png"
+4902 RCDATA "Assets/ArtV11/npca.png"
+4903 RCDATA "Assets/ArtV11/npcb.png"
 4904 RCDATA "Assets/ArtV10/hwa.png"
-4905 RCDATA "Assets/ArtV10/attack.png"
+4905 RCDATA "Assets/ArtV11/attack.png"
 4906 RCDATA "Assets/ArtV10/monsters.png"
 4907 RCDATA "Assets/ArtV10/buildings.png"
 4908 RCDATA "Assets/ArtV10/props.png"

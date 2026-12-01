@@ -9,7 +9,7 @@
 | 원본 학습 샘플 | `SimpleGame/`, `SimpleGame.sln` | 원본 기준 커밋 `d48cc10` 대비 변경 없음 |
 | 추가한 게임 구현 | `Tutorial/`의 C++ 소스·헤더, `Tutorial.sln` | 원본에는 없던 별도 실행 타깃 |
 | 추가한 모니터 | `Monitor/` | Python 수신 서버·HTML/JS 화면·검사 |
-| 최신 게임 아트 | `Tutorial/Assets/ArtV10/` | 내장 image_gen 제작 결과, 원본·패킹 결과·프롬프트·매니페스트 포함 |
+| 최신 게임 아트 | `Tutorial/Assets/ArtV11/`, `Tutorial/Assets/ArtV10/` | v11 정렬 인물·회화 삽화, v10 배경·몬스터·화. 원본·프롬프트·매니페스트 보관 |
 | 이전 버전 아트 | `Tutorial/Assets/Characters/` 등 | 이전 작업/기준 포즈/호환·검사용 자산. 현재 주력 아트와 구분 |
 | 사용자 제공 입력·레퍼런스 | `Docs/References/`, 스토리 원문 | 구현의 기준 자료이며 자체 작성 코드가 아님 |
 | 외부 라이브러리 | `ThirdParty/` | 가져와 빌드에 포함한 외부 소스이며 자체 구현 코드가 아님 |
@@ -97,3 +97,5 @@ git diff d48cc10..master -- SimpleGame SimpleGame.sln
 마지막 명령은 현재 원본 샘플에 변경이 없음을 확인하기 위한 것입니다. 이후 원본을 수정하면 결과가 달라질 수 있습니다.
 
 이번 파일 안내 정리는 문서만 변경합니다. 기존 파일 이동·이름 변경·게임 수정은 하지 않으며, `gamePlay/`, `lookAndFeel/`, `Tutorial/Assets/ArtKit_LowPoly_v1/` 같은 별도 로컬 자료는 이 안내 정리 커밋에 포함하지 않습니다.
+
+최신 체형/보행·UI·대화·삽화 변경과 확인할 파일은 [v11 작업 기록](Docs/VISUAL_POLISH_V11.md)을 따른다.

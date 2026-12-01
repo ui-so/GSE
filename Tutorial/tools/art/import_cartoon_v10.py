@@ -139,78 +139,83 @@ def props(key, columns, rows):
     MANIFEST['assets'][key + '.png'] = {'columns': columns, 'rows': rows, 'cell_size': [256, 256]}
 
 
-for args in [('hero', 'hwi-walk-v8.png', 9, 8), ('attack', 'hwi-attack-v8.png', 8, 8),
-             ('npcb', 'folk-b-v8.png', 10, 16),
-             ('monsters', 'monsters-v8.png', 4, 4)]:
-    characters(*args)
-# Author two 8-row pairs, validate each row count, then pack the four NPCs as one atlas.
-npc_atlas = Image.new('RGBA', (960, 1920))
-npc_cells = []
-old_npc = Image.open(ROOT / 'Assets/Characters/V8/folk-a-v8.png').convert('RGBA')
-for half, name in enumerate(['npca_upper', 'npca_lower']):
-    source = clean(Image.open(SOURCE / (name + '.png')))
-    extracted = silhouettes(source, 10, 8)
-    for face in range(8):
-        row = half * 8 + face
-        for col in range(10):
-            source_face = 6 if half == 1 and face == 3 else face
-            pic = extracted[col][source_face]
-            box = bounds(pic)
-            sprite = pic.crop(box)
-            old_box = bounds(cell(old_npc, col, row, 10, 16))
-            height = old_box[3] - old_box[1]
-            width = min(90, max(1, round(sprite.width * height / sprite.height)))
-            sprite = sprite.resize((width, height), Image.Resampling.LANCZOS)
-            x = max(2, min(94 - width, round((old_box[0] + old_box[2] - width) / 2)))
-            y = old_box[3] - height
-            npc_atlas.alpha_composite(sprite, (col * 96 + x, row * 120 + y))
-            npc_cells.append({'row': row, 'column': col, 'foot_bottom': old_box[3], 'bounds': [x, y, x + width, y + height]})
-npc_atlas.save(OUT / 'npca.png')
-MANIFEST['assets']['npca.png'] = {'columns': 10, 'rows': 16, 'cells': npc_cells, 'validated_source_rows': [8, 8]}
+def main():
+    for args in [('hero', 'hwi-walk-v8.png', 9, 8), ('attack', 'hwi-attack-v8.png', 8, 8),
+                 ('npcb', 'folk-b-v8.png', 10, 16),
+                 ('monsters', 'monsters-v8.png', 4, 4)]:
+        characters(*args)
+    # Author two 8-row pairs, validate each row count, then pack the four NPCs as one atlas.
+    npc_atlas = Image.new('RGBA', (960, 1920))
+    npc_cells = []
+    old_npc = Image.open(ROOT / 'Assets/Characters/V8/folk-a-v8.png').convert('RGBA')
+    for half, name in enumerate(['npca_upper', 'npca_lower']):
+        source = clean(Image.open(SOURCE / (name + '.png')))
+        extracted = silhouettes(source, 10, 8)
+        for face in range(8):
+            row = half * 8 + face
+            for col in range(10):
+                source_face = 6 if half == 1 and face == 3 else face
+                pic = extracted[col][source_face]
+                box = bounds(pic)
+                sprite = pic.crop(box)
+                old_box = bounds(cell(old_npc, col, row, 10, 16))
+                height = old_box[3] - old_box[1]
+                width = min(90, max(1, round(sprite.width * height / sprite.height)))
+                sprite = sprite.resize((width, height), Image.Resampling.LANCZOS)
+                x = max(2, min(94 - width, round((old_box[0] + old_box[2] - width) / 2)))
+                y = old_box[3] - height
+                npc_atlas.alpha_composite(sprite, (col * 96 + x, row * 120 + y))
+                npc_cells.append({'row': row, 'column': col, 'foot_bottom': old_box[3], 'bounds': [x, y, x + width, y + height]})
+    npc_atlas.save(OUT / 'npca.png')
+    MANIFEST['assets']['npca.png'] = {'columns': 10, 'rows': 16, 'cells': npc_cells, 'validated_source_rows': [8, 8]}
 
-# Companion uses eight independent hovering facings; flight animation remains in the runtime.
-fox = clean(Image.open(SOURCE / 'hwa.png'))
-fox_atlas = Image.new('RGBA', (9 * 96, 8 * 120))
-for face in range(8):
-    pic = cell(fox, face % 2, face // 2, 2, 4)
-    box = bounds(pic)
-    sprite = pic.crop(box)
-    sprite.thumbnail((66, 48), Image.Resampling.LANCZOS)
-    for frame in range(9):
-        fox_atlas.alpha_composite(sprite, (frame * 96 + (96 - sprite.width) // 2,
-                                         face * 120 + 98 - sprite.height))
-fox_atlas.save(OUT / 'hwa.png')
-MANIFEST['assets']['hwa.png'] = {'columns': 9, 'rows': 8, 'hover_facings': 8}
-wild = clean(Image.open(SOURCE / 'wildlife.png'))
-wild_atlas = Image.new('RGBA', (384, 360))
-for row, height in enumerate([64, 40, 28]):
-    for frame in range(4):
-        pic = cell(wild, frame, row, 4, 3)
-        sprite = pic.crop(bounds(pic))
-        sprite.thumbnail((90, height), Image.Resampling.LANCZOS)
-        wild_atlas.alpha_composite(sprite, (frame * 96 + (96 - sprite.width) // 2, row * 120 + 98 - sprite.height))
-wild_atlas.save(OUT / 'wildlife.png')
-MANIFEST['assets']['wildlife.png'] = {'columns': 4, 'rows': 3}
-props('buildings', 5, 3)
-props('props', 6, 3)
-image = clean(Image.open(SOURCE / 'tree.png'))
-image = image.crop(bounds(image))
-image.thumbnail((384, 384), Image.Resampling.LANCZOS)
-image.save(OUT / 'tree.png')
-image = Image.open(SOURCE / 'terrain.png').convert('RGBA')
-for i, name in enumerate(['grass', 'paving', 'path', 'snow', 'sandstone', 'wood']):
-    tile = cell(image, i % 3, i // 3, 3, 2)
-    tile = tile.crop((2, 2, tile.width - 2, tile.height - 2)).resize((256, 256), Image.Resampling.LANCZOS)
-    tile.save(OUT / (name + '.png'))
-Image.open(SOURCE / 'water.png').convert('RGBA').resize((256, 256), Image.Resampling.LANCZOS).save(OUT / 'water.png')
-cave = clean(Image.open(SOURCE / 'cave.png'))
-cave = cave.crop(bounds(cave))
-cave.thumbnail((384, 384), Image.Resampling.LANCZOS)
-cave.save(OUT / 'cave.png')
-for name in ['journal', 'ending']:
-    Image.open(SOURCE / (name + '.png')).convert('RGBA').save(OUT / (name + '.png'))
-for path in OUT.glob('*.png'):
-    MANIFEST['assets'].setdefault(path.name, {})['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
-MANIFEST['sources'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCE.glob('*.png')}
-(OUT / 'manifest.json').write_text(json.dumps(MANIFEST, indent=2), encoding='utf-8')
-print('Imported', len(MANIFEST['assets']), 'clean cartoon runtime images; all character foot baselines preserved.')
+    # Companion uses eight independent hovering facings; flight animation remains in the runtime.
+    fox = clean(Image.open(SOURCE / 'hwa.png'))
+    fox_atlas = Image.new('RGBA', (9 * 96, 8 * 120))
+    for face in range(8):
+        pic = cell(fox, face % 2, face // 2, 2, 4)
+        box = bounds(pic)
+        sprite = pic.crop(box)
+        sprite.thumbnail((66, 48), Image.Resampling.LANCZOS)
+        for frame in range(9):
+            fox_atlas.alpha_composite(sprite, (frame * 96 + (96 - sprite.width) // 2,
+                                             face * 120 + 98 - sprite.height))
+    fox_atlas.save(OUT / 'hwa.png')
+    MANIFEST['assets']['hwa.png'] = {'columns': 9, 'rows': 8, 'hover_facings': 8}
+    wild = clean(Image.open(SOURCE / 'wildlife.png'))
+    wild_atlas = Image.new('RGBA', (384, 360))
+    for row, height in enumerate([64, 40, 28]):
+        for frame in range(4):
+            pic = cell(wild, frame, row, 4, 3)
+            sprite = pic.crop(bounds(pic))
+            sprite.thumbnail((90, height), Image.Resampling.LANCZOS)
+            wild_atlas.alpha_composite(sprite, (frame * 96 + (96 - sprite.width) // 2, row * 120 + 98 - sprite.height))
+    wild_atlas.save(OUT / 'wildlife.png')
+    MANIFEST['assets']['wildlife.png'] = {'columns': 4, 'rows': 3}
+    props('buildings', 5, 3)
+    props('props', 6, 3)
+    image = clean(Image.open(SOURCE / 'tree.png'))
+    image = image.crop(bounds(image))
+    image.thumbnail((384, 384), Image.Resampling.LANCZOS)
+    image.save(OUT / 'tree.png')
+    image = Image.open(SOURCE / 'terrain.png').convert('RGBA')
+    for i, name in enumerate(['grass', 'paving', 'path', 'snow', 'sandstone', 'wood']):
+        tile = cell(image, i % 3, i // 3, 3, 2)
+        tile = tile.crop((2, 2, tile.width - 2, tile.height - 2)).resize((256, 256), Image.Resampling.LANCZOS)
+        tile.save(OUT / (name + '.png'))
+    Image.open(SOURCE / 'water.png').convert('RGBA').resize((256, 256), Image.Resampling.LANCZOS).save(OUT / 'water.png')
+    cave = clean(Image.open(SOURCE / 'cave.png'))
+    cave = cave.crop(bounds(cave))
+    cave.thumbnail((384, 384), Image.Resampling.LANCZOS)
+    cave.save(OUT / 'cave.png')
+    for name in ['journal', 'ending']:
+        Image.open(SOURCE / (name + '.png')).convert('RGBA').save(OUT / (name + '.png'))
+    for path in OUT.glob('*.png'):
+        MANIFEST['assets'].setdefault(path.name, {})['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    MANIFEST['sources'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCE.glob('*.png')}
+    (OUT / 'manifest.json').write_text(json.dumps(MANIFEST, indent=2), encoding='utf-8')
+    print('Imported', len(MANIFEST['assets']), 'clean cartoon runtime images; all character foot baselines preserved.')
+
+
+if __name__ == '__main__':
+    main()

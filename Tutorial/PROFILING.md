@@ -174,3 +174,8 @@ terrain_blend_tiles_built(count)는 초기 지형 생성 시 제출된 혼합 �
 ## v9 일러스트 아트
 
 painted_world_load는 초기 공유 아틀라스 로딩 CPU ms, painted_world_atlas_loaded는 atlas/upload_bytes 이벤트, painted_art_failed는 내장 아트 디코딩 실패다. wildlife_sprites_drawn은 야생 동물 스프라이트 제출 횟수다. 기존 quarterview_sprite_load와 terrain/cache/characters/GPU/draw_calls 계측을 유지한다. 아트 원본 생성/패킹은 오프라인이며 게임 프레임 비용에 포함하지 않는다. 실제 화면 검증과 동일 시작 구간3회 비교는 Docs/ART_RESTORE_V9.md 및 outputs/ArtRestoreV9에 기록한다.
+
+
+## v11 정렬과 미세 질감
+
+quarterview_sprite_loaded의 registration=stable_v11은 고정 체형/머리 중심/발 접점의 인물 자원을 뜻한다. native_v10은 화/몬스터/야생 동물의 기존 시트다. 오프라인 정렬 비용은 런타임에 발생하지 않는다. 후처리 안료 질감은 기존 GPU postprocess에 포함하며 UI는 이후에 그려진다. 대화 페이지와 UI는 기존 dialogue_advance/ui_cpu/ui 및 드로우콜로 비교한다. 검증과 동일 조건 전후 비교는 Docs/VISUAL_POLISH_V11.md를 따른다.
