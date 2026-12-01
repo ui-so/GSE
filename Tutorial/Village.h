@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "CharacterMotion.h"
 #include "SceneGraph.h"
 #include "WorldLayout.h"
 #include <functional>
@@ -46,6 +47,7 @@ struct Citizen
     int homeVillage = 0, destination = -1, circuit = 0;
     int dailyVisit = 0, facing = 0, dialogueVisits = 0;
     float walkingSpeed = 1;
+    CharacterMotion::Gait gait;
     bool courier = false;
     bool escorting = false, rescued = false;
     unsigned rumors = 0;
@@ -85,6 +87,9 @@ struct Companion
     Scene::ActorId actor = 0, target = 0;
     float time = 0, cooldown = 0, pulse = 0;
     bool wary = false;
+    Position velocity{}, previousHero{};
+    float bank = 0, hoverVelocity = 0;
+    int facing = 0;
 };
 class World
 {

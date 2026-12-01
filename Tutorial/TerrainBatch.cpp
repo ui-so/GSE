@@ -1,4 +1,4 @@
-﻿#include "TerrainBatch.h"
+#include "TerrainBatch.h"
 #include "RenderBatch.h"
 #include "Visuals.h"
 #include "Profiler.h"
@@ -165,7 +165,7 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
 {
     Profiler::Scope scope("terrain_chunk_build");
     Clear();
-    std::map<std::array<int, 3>, std::vector<RenderBatch::Vertex>> grouped;
+    std::map<std::array<int, 4>, std::vector<RenderBatch::Vertex>> grouped;
     std::set<std::pair<int, int>> water;
     for (const auto &tile : tiles)
         if (tile.material == WaterMaterial)
@@ -174,9 +174,18 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
     for (auto &tile : tiles)
     {
         int chunkX = int(std::floor(tile.x / 16.f)), chunkY = int(std::floor(tile.y / 16.f));
-        auto &vertices = grouped[{chunkX, chunkY, tile.material}];
+        int baseMaterial = tile.material, opaqueLayer = -1;
+        for (size_t layer = 0; layer < tile.blends.size(); ++layer)
+            if (tile.blends[layer].material >= 0 &&
+                *std::min_element(tile.blends[layer].weights.begin(), tile.blends[layer].weights.end()) >
+                    .999f)
+            {
+                baseMaterial = tile.blends[layer].material;
+                opaqueLayer = int(layer);
+            }
+        auto &vertices = grouped[{chunkX, chunkY, 0, baseMaterial}];
         RenderBatch::Vertex quad[4];
-        const float textureScale = tile.material % 4 == 1 ? .25f : tile.material % 4 == 0 ? .22f : .25f;
+        const float textureScale = baseMaterial % 4 == 0 ? .22f : .25f;
         for (int i = 0; i < 4; ++i)
         {
             float x = float(tile.x + TileCornerX[i]), y = float(tile.y + TileCornerY[i]);
@@ -192,11 +201,29 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
         }
         for (int i : {0, 1, 2, 0, 2, 3})
             vertices.push_back(quad[i]);
+        for (size_t layer = 0; layer < tile.blends.size(); ++layer)
+        {
+            const auto &blend = tile.blends[layer];
+            if (int(layer) <= opaqueLayer || blend.material < 0 ||
+                *std::max_element(blend.weights.begin(), blend.weights.end()) < .001f)
+                continue;
+            auto &overlay = grouped[{chunkX, chunkY, int(layer) + 1, blend.material}];
+            const float scale = blend.material % 4 == 0 ? .22f : .25f;
+            for (int i : {0, 1, 2, 0, 2, 3})
+            {
+                auto vertex = quad[i];
+                vertex.u = (tile.x + TileCornerX[i]) * scale;
+                vertex.v = (tile.y + TileCornerY[i]) * scale;
+                vertex.a = std::clamp(blend.weights[size_t(i)], 0.f, 1.f);
+                overlay.push_back(vertex);
+            }
+            Profiler::Add("terrain_blend_tiles_built");
+        }
         if (tile.material == WaterMaterial)
             for (int side = 0; side < 4; ++side)
                 if (water.count({tile.x + NeighborX[side], tile.y + NeighborY[side]}) == 0)
                 {
-                    AddShore(grouped[{chunkX, chunkY, ShoreMaterial}], tile.x, tile.y, side);
+                    AddShore(grouped[{chunkX, chunkY, 0, ShoreMaterial}], tile.x, tile.y, side);
                     ++shoreEdges;
                 }
     }
@@ -204,7 +231,8 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
     {
         lake_ = *lake;
         int chunkX = int(std::floor(lake->x / 16.f)), chunkY = int(std::floor(lake->y / 16.f));
-        AddLake(grouped[{chunkX, chunkY, WaterMaterial}], grouped[{chunkX, chunkY, ShoreMaterial}], *lake);
+        AddLake(grouped[{chunkX, chunkY, 0, WaterMaterial}], grouped[{chunkX, chunkY, 0, ShoreMaterial}],
+                *lake);
         shoreEdges += LakeSegments;
     }
     for (auto &entry : grouped)
@@ -217,11 +245,11 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
             right = std::max(right, v.x);
             bottom = std::max(bottom, v.y);
         }
-        int material = entry.first[2];
+        int material = entry.first[3];
         unsigned texture =
             material == ShoreMaterial ? Visuals::SolidTexture() : Visuals::MaterialTexture(material);
-        chunks_.push_back(
-            {material, RenderBatch::CreateGeometry(entry.second, texture), left, top, right, bottom});
+        chunks_.push_back({material, RenderBatch::CreateGeometry(entry.second, texture), left, top, right,
+                           bottom, entry.first[2]});
     }
     Profiler::Add("terrain_shore_edges_built", double(shoreEdges));
 }
@@ -229,13 +257,15 @@ void Map::Draw(int width, int height, float time) const
 {
     Profiler::Scope scope("terrain_submit_cpu");
     Profiler::GpuScope gpu("terrain");
-    for (int pass = 0; pass < 3; ++pass)
+    for (int pass = 0; pass < 5; ++pass)
     {
-        if (pass == 1)
+        if (pass == 3)
             Visuals::BeginWater(time, lake_.x, lake_.y, lake_.radiusX, lake_.radiusY);
         for (auto &chunk : chunks_)
         {
-            int chunkPass = chunk.material == ShoreMaterial ? 2 : chunk.material == WaterMaterial ? 1 : 0;
+            int chunkPass = chunk.material == ShoreMaterial   ? 4
+                            : chunk.material == WaterMaterial ? 3
+                                                              : chunk.blendLayer;
             if (chunkPass != pass)
                 continue;
             Profiler::Add("terrain_chunks_tested");
@@ -247,7 +277,7 @@ void Map::Draw(int width, int height, float time) const
             Profiler::Add("terrain_chunks_visible");
             RenderBatch::Geometry(chunk.mesh);
         }
-        if (pass == 1)
+        if (pass == 3)
             Visuals::EndEffect();
     }
 }

@@ -1,4 +1,4 @@
-﻿4201 RCDATA "Assets/Journal/lakeside-v2.png"
+4201 RCDATA "Assets/Journal/lakeside-v2.png"
 4202 RCDATA "Assets/Journal/blue-flowers-v2.png"
 4203 RCDATA "Assets/Journal/stillness-v2.png"
 4210 RCDATA "Assets/Scenery/oldwood-v6.png"
@@ -15,3 +15,5 @@
 4504 RCDATA "Assets/Characters/hwi-attack-v6.png"
 4505 RCDATA "Assets/Characters/bestiary-v6.png"
 4601 RCDATA "Assets/Journal/illustrations-v6.png"
+
+4701 RCDATA "Assets/Characters/hwi-walk-v7.png"

@@ -938,6 +938,41 @@
       "name": "journal_illustrations_loaded",
       "kind": "event",
       "unit": "text"
+    },
+    {
+      "name": "companion_flight_motion",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "companion_follow_error_m",
+      "kind": "counter",
+      "unit": "m"
+    },
+    {
+      "name": "companion_speed_mps",
+      "kind": "counter",
+      "unit": "m/s"
+    },
+    {
+      "name": "companion_reanchors",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "terrain_blend_tiles_built",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "npc_path_smoothing",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "npc_path_smoothing_samples",
+      "kind": "counter",
+      "unit": "count"
     }
   ],
   "frame_fields": {

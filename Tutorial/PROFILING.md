@@ -158,3 +158,9 @@ dialogue_advance(ms), monster_sprite_submit(ms)는 UI 전환과 마물 제출 CP
 journal_illustrations_loaded는 여섯 삽화의 시작 업로드량이다. v6의 P 기록은 framebuffer를 읽지 않으므로 위 v3 journal_capture/journal_capture_bytes 경로는 제거되었다. journal_art_submit와 journal_images_drawn은 유지한다. captures 폴더의 BMP를 만드는 검증용 glReadPixels와 실제 플레이의 기록 동작은 구분한다.
 
 비교 조건과 측정 결과는 Docs/PLAY_VISUALS_V6.md에 기록한다.
+
+## 자연스러운 이동·지형 전이 v7
+
+companion_flight_motion(ms)는 companion_update의 하위 구간이다. companion_follow_error_m(m), companion_speed_mps(m/s), companion_reanchors(count)는 실제 추종과 불연속 위치 복구를 관측한다. npc_path_smoothing(ms)는 npc_pathfinding의 하위 구간이며 npc_path_smoothing_samples(count)는 충돌 질의 작업량이다.
+
+terrain_blend_tiles_built(count)는 초기 지형 생성 시 제출된 혼합 타일 횟수다. 매 프레임 혼합 메시를 재생성하지 않으며 기존 terrain 구간·청크 컬링·드로우콜·정점 제출량으로 비용을 확인한다. 부모 구간과 하위 구간은 합산하지 않는다. --capture-natural의 여러 갱신/캡처는 성능 비교용이 아니며 실제360개 상태는 flight-motion.csv에 남긴다. 최종 동일 조건 측정과 증가 비용은 Docs/NATURAL_MOTION_V7.md를 참고한다.

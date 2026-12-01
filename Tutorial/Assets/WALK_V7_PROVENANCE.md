@@ -1,0 +1,7 @@
+# 걷기 v7 생성 기록
+
+2026-12-01. 내장 image_gen 도구를 사용해 기존 lead-directions-v6.png를 화풍·인물 참고로 삼았습니다. 결과를 C:/GSE/Tutorial/Assets/Characters/hwi-walk-v7.png에 저장하고 리소스4701로 실행 파일에 포함합니다. 실행 중 생성 서비스 호출은 없습니다. 네 방향 각각8칸이며 NPC는 기존 시트와 개선된 중심축·정지 보행·방향 안정화를 사용합니다.
+
+## 최종 프롬프트
+
+Use case stylized-concept. Reference image establishes HWI hero identity, navy gold-trimmed hood ALWAYS UP including back view, ivory shirt white fringe brown boots short sword belt, simple chibi two-tone cel shading navy outlines. Generate ONLY THE HUMAN HERO, no fox, transparent PNG. Production walk cycle sheet EXACT 8 columns x4 rows,32 sprites. All cells equal, entire figure inside cell with15% margins, same character scale and torso size. ROW1 front/down, ROW2 left, ROW3 right, ROW4 TRUE BACK hood up. Each row EIGHT DISTINCT consecutive walking poses forming a smooth complete LEFT and RIGHT stride cycle. Columns: 1 left foot heel strike forward/right foot back,2 weight lowers onto left,3 right leg passes planted left,4 right leg swings forward/left extends back,5 RIGHT foot heel strike forward/left foot back,6 weight lowers onto right,7 left leg passes planted right,8 left leg swings forward/right extends back. Opposite arm swing, cloak follows subtly, feet stay near ground no jump no extreme lean. CRITICAL column5 is OPPOSITE leg forward to column1, side rows must clearly alternate two legs. Same head and torso center X, same body dimensions and baseline85% in ALL cells. No grid labels shadows glow disconnected bits. Wide landscape sheet.

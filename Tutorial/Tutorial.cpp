@@ -29,6 +29,8 @@
 #include "AssetCache.h"
 #include "SceneModels.h"
 #include "Isometric.h"
+#include "CharacterMotion.h"
+#include "SurfaceTransitions.h"
 #include "SceneRender.h"
 
 #undef NDEBUG
@@ -97,6 +99,7 @@ void SetPlayerPosition(V p)
 constexpr int NPC_COUNT = Village::CitizenCount;
 constexpr float MIN_X = Village::MinX, MAX_X = Village::MaxX, MIN_Y = Village::MinY, MAX_Y = Village::MaxY;
 int facing = 0;
+CharacterMotion::Gait heroGait;
 float actionTime = 0;
 bool moving = false, postEnabled = true;
 HDC dc;
@@ -643,7 +646,7 @@ void initWorld()
             V p{float(x) + hash(x, y), float(y) + hash(y, x)};
             bool reserved = WorldLayout::VillageAt({p.x, p.y}) >= 0 || WorldLayout::IsRoad({p.x, p.y}) ||
                             WorldLayout::InCavern({p.x, p.y}) || lake(p);
-            if (!reserved && hash(x, y) > .32f)
+            if (!reserved && hash(x, y) > 1 - .68f * SurfaceTransitions::At({p.x, p.y}).vegetation)
                 objects.push_back({p, 0, .75f + hash(y, x) * .65f, 0});
         }
     objects.push_back({{3, -17}, 0, 1, 0});
@@ -808,18 +811,21 @@ void house(V p)
 void person(V p, C, bool hero = false, int id = 0)
 {
     Visuals::SoftShadow(p.x, p.y + 1, 17, .24f, .86f);
-    int action = hero ? (actionTime > 0 ? 2 : moving ? 1 : 0) : (!dialog.empty() && talkingNpc == id ? 2 : 0);
+    int action =
+        hero ? (moving || heroGait.weight > .02f ? 1 : 0) : (!dialog.empty() && talkingNpc == id ? 2 : 0);
     bool frozen = !hero && villageWorld.Citizens().size() > size_t(id) && villageWorld.Citizens()[id].frozen;
-    if (!hero && villageWorld.Citizens().size() > size_t(id) && villageWorld.Citizens()[id].walking)
+    if (!hero && villageWorld.Citizens().size() > size_t(id) &&
+        villageWorld.Citizens()[id].gait.weight > .02f)
+        action = 1;
+    if (hero && heroGait.weight > .02f && action != 2)
         action = 1;
     if (hero && villageWorld.AttackTime() > 0)
         action = 3;
-    float phase = !hero && villageWorld.Citizens().size() > size_t(id) ? villageWorld.Citizens()[id].animation
-                                                                       : heroStride;
+    float phase = !hero && villageWorld.Citizens().size() > size_t(id)
+                      ? villageWorld.Citizens()[id].gait.distance
+                      : heroGait.distance;
     if (hero && action == 3)
         phase = 1.f - villageWorld.AttackTime() / .25f;
-    if (!hero)
-        phase *= .9f / std::max(.9f, villageWorld.Citizens()[size_t(id)].walkingSpeed * .65f);
 
     Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
                     hero ? facing : villageWorld.Citizens()[id].facing, action, phase, frozen,
@@ -1037,7 +1043,9 @@ void update(float dt)
         if (keys[GLFW_KEY_SPACE])
             firstWorld.Attack();
         auto position = firstWorld.GetPosition(firstWorld.Player().actor);
-        heroStride += std::hypot(position.x - previous.x, position.y - previous.y);
+        float traveled = std::hypot(position.x - previous.x, position.y - previous.y);
+        heroStride += traveled;
+        heroGait.Update(dt, traveled, 1.6f, .125f);
         moving = std::abs(position.x - previous.x) + std::abs(position.y - previous.y) > .0001f;
         V tracked{position.x, position.y};
         camera = camera + (tracked - camera) * std::min(1.f, dt * 5);
@@ -1071,7 +1079,10 @@ void update(float dt)
     if (!finished)
         elapsed += dt;
     if (!dialog.empty() || villageWorld.IsDead())
+    {
+        heroGait.Update(dt, 0, 1.6f, .125f);
         return;
+    }
     if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
         journey.Strike({PlayerPosition().x, PlayerPosition().y}, villageFacing);
     const V strideStart = PlayerPosition();
@@ -1093,6 +1104,7 @@ void update(float dt)
     }
     const float traveled = length(PlayerPosition() - strideStart);
     heroStride += traveled;
+    heroGait.Update(dt, traveled, 1.6f, .125f);
     moving = traveled > .0001f;
     camera = camera + (PlayerPosition() - camera) * std::min(1.f, dt * 5);
 }
@@ -1110,52 +1122,32 @@ void drawWorld()
                 for (int y = int(MIN_Y) - 2; y < int(MAX_Y) + 2; ++y)
                 {
                     Scene::Position p{x + .5f, y + .5f};
-                    int region = WorldLayout::VillageAt(p);
-                    bool village = false, localRoad = false;
-                    if (region >= 0)
-                    {
-                        auto base = WorldLayout::Settlements()[region].center;
-                        float dx = std::abs(p.x - base.x), dy = std::abs(p.y - base.y);
-                        village = dx < 8 && dy < 8 && dx + dy < 12.5f + hash(x, y);
-                        localRoad = std::abs(p.x - base.x) < 1.8f || std::abs(p.y - base.y - 18) < 1.8f;
-                    }
-                    if (region >= 0)
-                    {
-                        auto base = WorldLayout::Settlements()[region].center;
-                        const float dx = p.x - base.x + 2, dy = p.y - base.y - 2;
-                        village = village || dx * dx + dy * dy < 18;
-                    }
-                    bool road = WorldLayout::IsRoad(p) || WorldLayout::LocalRoadDistance(p) < .9f ||
-                                localRoad || (x >= 0 && x < 14 && std::abs(y + 5) < 2);
                     const bool sea = (p.x > WorldLayout::HarborCoast(p.y) && std::abs(p.y) < 23) ||
                                      WorldLayout::IsStream(p);
-                    const bool snow = region == 4 && !village && !road;
-                    const bool canyon = region == 3 && !village && !road;
-                    int material = sea                        ? 3
-                                   : WorldLayout::InCavern(p) ? 5
-                                   : snow                     ? TerrainBatch::SnowMaterial
-                                   : canyon                   ? TerrainBatch::CanyonMaterial
-                                   : village                  ? 1
-                                   : road                     ? 2
-                                                              : 0;
-                    TerrainBatch::Tile tile{x, y, material, .97f + hash(x / 6, y / 6) * .025f};
-                    if (region == 3)
+                    TerrainBatch::Tile tile{x, y,
+                                            sea                        ? 3
+                                            : WorldLayout::InCavern(p) ? 5
+                                                                       : 0,
+                                            .98f + hash(x / 6, y / 6) * .015f};
+                    if (!sea && !WorldLayout::InCavern(p))
                     {
-                        tile.red = 1.45f;
-                        tile.green = .80f;
-                        tile.blue = .62f;
-                    }
-                    if (snow)
-                    {
-                        tile.red = 1;
-                        tile.green = 1;
-                        tile.blue = 1;
-                    }
-                    if (region == 2)
-                    {
-                        tile.red = .88f;
-                        tile.green = 1.08f;
-                        tile.blue = .94f;
+                        auto sample = SurfaceTransitions::At(p);
+                        tile.red = 1 - sample.forest * .08f;
+                        tile.green = 1 + sample.forest * .05f;
+                        tile.blue = 1 - sample.forest * .03f;
+                        tile.blends[0].material = sample.snow > sample.canyon ? TerrainBatch::SnowMaterial
+                                                                              : TerrainBatch::CanyonMaterial;
+                        tile.blends[1].material = sample.paving > .35f ? 1 : 2;
+                        constexpr int cx[] = {0, 1, 1, 0}, cy[] = {0, 0, 1, 1};
+                        for (int corner = 0; corner < 4; ++corner)
+                        {
+                            auto edge =
+                                SurfaceTransitions::At({float(x + cx[corner]), float(y + cy[corner])});
+                            tile.blends[0].weights[size_t(corner)] =
+                                tile.blends[0].material == TerrainBatch::SnowMaterial ? edge.snow
+                                                                                      : edge.canyon;
+                            tile.blends[1].weights[size_t(corner)] = std::max(edge.paving, edge.path);
+                        }
                     }
                     tiles.push_back(tile);
                 }
@@ -1262,7 +1254,7 @@ void drawWorld()
             SceneRender::Push(*actor, p.x, p.y);
             Visuals::SoftShadow(ground.x, ground.y, 15, .5f, .18f);
             glow(p + V{0, -6}, 22, {.18f, .63f, .9f, .20f});
-            Visuals::Companion(p.x, p.y, facing, familiar.time, familiar.wary);
+            Visuals::Companion(p.x, p.y, familiar.facing, familiar.time, familiar.wary, familiar.bank);
             if (familiar.pulse > 0 && ActorActive(familiar.target))
             {
                 V goal = project(ActorPosition(familiar.target), 25);
@@ -1625,10 +1617,10 @@ void draw()
     Visuals::BeginScene(width, height, postEnabled);
     if (firstLevelMode)
     {
-        LevelView::Draw(
-            firstWorld,
-            {width, height, worldTime, camera.x, camera.y, paused, postEnabled, moving, heroStride},
-            LevelText);
+        LevelView::Draw(firstWorld,
+                        {width, height, worldTime, camera.x, camera.y, paused, postEnabled,
+                         (moving || heroGait.weight > .02f), heroGait.distance},
+                        LevelText);
         return;
     }
     drawWorld();
@@ -1756,6 +1748,7 @@ void reset()
     moving = false;
     actionTime = 0;
     facing = 0;
+    heroGait = {};
     journey = Journey::Quest{};
     CloseJournal();
     journalPage = 0;
@@ -1985,6 +1978,7 @@ void CaptureMotion()
         SetPlayerPosition({0, 18});
         camera = PlayerPosition();
         heroStride = 0;
+        heroGait = {};
         keys[directions[direction]] = true;
         for (int frame = 0; frame < 4; ++frame)
         {
@@ -1994,7 +1988,7 @@ void CaptureMotion()
             const auto name = "motion-" + std::to_string(direction) + "-" + std::to_string(frame) + ".bmp";
             capture(name.c_str());
             report << "direction=" << facing << " distance_m=" << heroStride
-                   << " frame=" << int(heroStride * 4 / 1.6f) % 4 << "\n";
+                   << " frame=" << int(heroGait.distance * 8 / 1.6f) % 8 << "\n";
         }
         keys[directions[direction]] = false;
     }
@@ -2060,6 +2054,50 @@ void CaptureMotion()
     RenderBatch::Flush();
     capture("hero-attack-frames.bmp");
     report << "space_pages=3;space_closes_without_attack=1;attack_directions=4;attack_frames=4\n";
+    running = false;
+}
+void CaptureNaturalMotion()
+{
+    reset();
+    SetPlayerPosition({0, 18});
+    camera = PlayerPosition();
+    std::ofstream trace("flight-motion.csv");
+    trace << "tick,hero_x_m,hero_y_m,fox_x_m,fox_y_m,speed_mps,bank_deg,facing\n";
+    for (int tick = 0; tick < 360; ++tick)
+    {
+        keys['D'] = keys['S'] = tick < 120;
+        keys['A'] = keys['W'] = tick >= 120 && tick < 240;
+        update(1.f / 60);
+        const auto &fox = villageWorld.Familiar();
+        auto p = ActorPosition(fox.actor), hero = PlayerPosition();
+        trace << tick << ',' << hero.x << ',' << hero.y << ',' << p.x << ',' << p.y << ','
+              << std::hypot(fox.velocity.x, fox.velocity.y) << ',' << fox.bank << ',' << fox.facing << '\n';
+        if (tick % 60 == 59)
+        {
+            draw();
+            capture(("motion-flight-" + std::to_string(tick + 1) + ".bmp").c_str());
+        }
+    }
+    std::fill(keys, std::end(keys), false);
+    for (auto entry : {std::pair<V, const char *>{{0, -38}, "border-snow.bmp"},
+                       std::pair<V, const char *>{{0, 38}, "border-canyon.bmp"},
+                       std::pair<V, const char *>{{-42, 0}, "border-forest.bmp"}})
+    {
+        SetPlayerPosition(entry.first);
+        camera = PlayerPosition();
+        draw();
+        capture(entry.second);
+    }
+    rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
+    for (int face = 0; face < 4; ++face)
+        for (int frame = 0; frame < 8; ++frame)
+        {
+            float x = 70.f + frame * 155, y = 150.f + face * 170;
+            line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
+            Visuals::Sprite(x, y, 0, face, 1, (frame + .1f) * 1.6f / 8);
+        }
+    RenderBatch::Flush();
+    capture("hero-walk-32.bmp");
     running = false;
 }
 void CaptureStory()
@@ -2581,6 +2619,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         okay = Monitor::RunTests(report) && okay;
         okay = Journey::Quest::RunTests(report) && okay;
         okay = WorldLayout::RunTests(report) && okay;
+        okay = CharacterMotion::RunTests(report) && okay;
+        okay = SurfaceTransitions::RunTests(report) && okay;
         okay = RegionalLife::RunTests(report) && okay;
         okay = SettlementArt::RunTests(report) && okay;
         okay = JournalArt::RunTests(report) && okay;
@@ -2724,6 +2764,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
     JournalArt::Initialize();
     initWorld();
     bool motionShot = wcsstr(command, L"--capture-motion") != nullptr;
+    bool naturalShot = wcsstr(command, L"--capture-natural") != nullptr;
     bool regionalShot = wcsstr(command, L"--capture-region") != nullptr;
     bool storyShot = wcsstr(command, L"--capture-story") != nullptr;
     bool levelShot = wcsstr(command, L"--capture-level") != nullptr;
@@ -2797,7 +2838,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
             Profiler::GpuScope gpu("render_total");
             draw();
         }
-        if (motionShot)
+        if (naturalShot)
+            CaptureNaturalMotion();
+        else if (motionShot)
             CaptureMotion();
         else if (regionalShot)
         {

@@ -1,15 +1,22 @@
-﻿#pragma once
+#pragma once
 #include <vector>
+#include <array>
 namespace TerrainBatch
 {
 constexpr int SnowMaterial = 8, CanyonMaterial = 9, ShoreMaterial = 12;
 static_assert(ShoreMaterial != SnowMaterial && ShoreMaterial != CanyonMaterial,
               "shore and biome material IDs must be distinct");
+struct Blend
+{
+    int material = -1;
+    std::array<float, 4> weights{};
+};
 struct Tile
 {
     int x, y, material;
     float variation = 1;
     float red = 1, green = 1, blue = 1;
+    std::array<Blend, 2> blends{};
 };
 struct Lake
 {
@@ -20,6 +27,7 @@ struct Chunk
     int material;
     unsigned mesh;
     float left, top, right, bottom;
+    int blendLayer = 0;
 };
 class Map
 {

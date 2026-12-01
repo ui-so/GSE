@@ -60,9 +60,12 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
     time_ = statisticsTimer_ = 0;
     respawns_ = kills_ = 0;
     companion_ = {};
-    auto &familiar = scene.Create("FloatingFoxCompanion", Scene::Kind::Companion, player);
+    auto &familiar =
+        scene.Create("FloatingFoxCompanion", Scene::Kind::Companion, scene.Find(player)->GetParent());
     companion_.actor = familiar.GetId();
-    familiar.SetLocalPosition({-.65f, .15f});
+    auto heroStart = GetPosition(player);
+    familiar.SetWorldPosition({heroStart.x - 1.2f, heroStart.y + .2f});
+    companion_.previousHero = heroStart;
     familiar.SetLocalElevation(42);
     spawnCursor_ = 0;
     navigation_.assign(Width * Height, 0);
@@ -216,6 +219,39 @@ void World::Plan(Citizen &c, Position target)
     for (int at = finish; at != start; at = previous[at])
         c.route.push_back(Center(at));
     std::reverse(c.route.begin(), c.route.end());
+    // Pull short visible segments through the grid path, retaining clearance from corners.
+    Profiler::Scope smoothScope("npc_path_smoothing");
+    std::vector<Position> smooth;
+    Position anchor = GetPosition(c.actor);
+    size_t first = 0;
+    while (first < c.route.size())
+    {
+        size_t selected = first;
+        for (size_t candidate = std::min(first + 10, c.route.size() - 1); candidate > first; --candidate)
+        {
+            auto goal = c.route[candidate];
+            float dx = goal.x - anchor.x, dy = goal.y - anchor.y, distance = std::hypot(dx, dy);
+            int steps = std::max(1, int(std::ceil(distance / .15f)));
+            bool clear = true;
+            for (int step = 1; step <= steps && clear; ++step)
+            {
+                Position p{anchor.x + dx * step / steps, anchor.y + dy * step / steps};
+                float nx = -dy / std::max(.01f, distance) * .12f;
+                float ny = dx / std::max(.01f, distance) * .12f;
+                Profiler::Add("npc_path_smoothing_samples", 3);
+                clear = !blocked_(p) && !blocked_({p.x + nx, p.y + ny}) && !blocked_({p.x - nx, p.y - ny});
+            }
+            if (clear)
+            {
+                selected = candidate;
+                break;
+            }
+        }
+        smooth.push_back(c.route[selected]);
+        anchor = c.route[selected];
+        first = selected + 1;
+    }
+    c.route = std::move(smooth);
 }
 void World::Move(Scene::ActorId id, Position goal, float amount, bool wilderness)
 {
@@ -374,7 +410,10 @@ void World::Update(float dt, int talking)
         }
         ExchangeRumors(c);
         if (int(i) == talking)
+        {
+            c.gait.Update(dt, 0, .9f);
             continue;
+        }
         auto before = GetPosition(c.actor);
         Phase local = c.homeVillage == WorldLayout::StoryVillage ? phase_ : Phase::Daily;
         if (c.escorting)
@@ -402,6 +441,7 @@ void World::Update(float dt, int talking)
         if (c.rescued)
         {
             c.walking = false;
+            c.gait.Update(dt, 0, .9f);
             continue;
         }
         if (c.step < c.route.size())
@@ -465,10 +505,11 @@ void World::Update(float dt, int talking)
         if (c.walking)
         {
             const float dx = after.x - before.x, dy = after.y - before.y;
-            c.facing = std::abs(dx) >= std::abs(dy) ? (dx >= 0 ? 0 : 3) : (dy >= 0 ? 1 : 2);
+            c.facing = CharacterMotion::Facing(dx / std::max(dt, .001f), dy / std::max(dt, .001f), c.facing);
             Profiler::Add("npc_distance_walked_m", distance);
         }
         c.animation += distance;
+        c.gait.Update(dt, distance, .9f);
         ExchangeRumors(c);
     }
     int budget = 4;
@@ -825,11 +866,68 @@ void World::UpdateCompanion(float dt, int talking)
     companion_.pulse = std::max(0.f, companion_.pulse - dt);
     companion_.wary =
         phase_ >= Phase::Evacuation && Distance(GetPosition(player_), WorldLayout::DisasterCenter()) < 42;
-    float radius = companion_.wary ? .55f : 1.35f;
+    Profiler::Scope motionScope("companion_flight_motion");
+    auto hero = GetPosition(player_);
+    Position heroVelocity{(hero.x - companion_.previousHero.x) / std::max(dt, .001f),
+                          (hero.y - companion_.previousHero.y) / std::max(dt, .001f)};
+    companion_.previousHero = hero;
+    float speed = std::hypot(heroVelocity.x, heroVelocity.y);
+    float radius = companion_.wary ? .7f : 1.6f;
+    Position offset{std::cos(companion_.time * .63f) * radius,
+                    std::sin(companion_.time * .43f + .8f) * radius};
+    if (speed > .2f && speed < 10)
+    {
+        offset.x = -heroVelocity.x / speed * radius + std::sin(companion_.time * 1.1f) * .45f;
+        offset.y = -heroVelocity.y / speed * radius + std::cos(companion_.time * .8f) * .45f;
+    }
     auto &actor = *scene_->Find(companion_.actor);
-    actor.SetLocalPosition({-radius + std::cos(companion_.time * .9f) * radius * .3f,
-                            .15f + std::sin(companion_.time * .9f) * radius * .3f});
-    actor.SetLocalElevation(42 + std::sin(companion_.time * (companion_.wary ? 1.2f : 2.7f)) * 3);
+    auto position = actor.GetWorldPosition();
+    Position goal{hero.x + offset.x, hero.y + offset.y};
+    // Hover around solid scenery instead of choosing a goal inside a cottage.
+    if (blocked_(goal))
+        for (int i = 0; i < 8; ++i)
+        {
+            float angle = companion_.time * .2f + i * .7853982f;
+            Position candidate{hero.x + std::cos(angle) * radius, hero.y + std::sin(angle) * radius};
+            if (!blocked_(candidate))
+            {
+                goal = candidate;
+                break;
+            }
+        }
+    if (Distance(position, hero) > 14)
+    {
+        position = goal;
+        companion_.velocity = {};
+        Profiler::Add("companion_reanchors");
+    }
+    int steps = std::max(1, int(std::ceil(dt * 120)));
+    float step = dt / steps;
+    for (int i = 0; i < steps; ++i)
+    {
+        auto &v = companion_.velocity;
+        v.x += ((goal.x - position.x) * 10 - v.x * 6) * step;
+        v.y += ((goal.y - position.y) * 10 - v.y * 6) * step;
+        float length = std::hypot(v.x, v.y);
+        if (length > 7)
+        {
+            v.x *= 7 / length;
+            v.y *= 7 / length;
+        }
+        position.x += v.x * step;
+        position.y += v.y * step;
+        float elevation = actor.GetWorldElevation();
+        float targetHeight = 37 + std::sin(companion_.time * 1.9f) * 3 + std::sin(companion_.time * .73f) * 2;
+        companion_.hoverVelocity += ((targetHeight - elevation) * 12 - companion_.hoverVelocity * 7) * step;
+        actor.SetLocalElevation(elevation + companion_.hoverVelocity * step);
+    }
+    actor.SetWorldPosition(position);
+    companion_.facing =
+        CharacterMotion::Facing(companion_.velocity.x, companion_.velocity.y, companion_.facing);
+    float targetBank = std::clamp((companion_.velocity.x - companion_.velocity.y) * 2.5f, -10.f, 10.f);
+    companion_.bank += (targetBank - companion_.bank) * (1 - std::exp(-dt * 6));
+    Profiler::Add("companion_follow_error_m", Distance(position, goal));
+    Profiler::Add("companion_speed_mps", std::hypot(companion_.velocity.x, companion_.velocity.y));
     if (talking < 0)
         CastSupport();
 }
@@ -970,6 +1068,35 @@ bool World::RunTests(std::string &report)
             report += std::string("FAIL: regional ") + name + "\n";
         return okay;
     };
+    const auto savedCompanion = companion_;
+    const auto savedHero = GetPosition(player_), savedFox = GetPosition(companion_.actor);
+    const float savedElevation = scene_->Find(companion_.actor)->GetWorldElevation();
+    float maxStep = 0, maxSpeed = 0, minIdleX = 1e9f, maxIdleX = -1e9f;
+    for (int tick = 0; tick < 600; ++tick)
+    {
+        float travel = tick < 180 ? 0 : tick < 360 ? (tick - 180) * 3.1f / 60 : 180 * 3.1f / 60;
+        scene_->Find(player_)->SetWorldPosition({savedHero.x + travel, savedHero.y});
+        auto before = GetPosition(companion_.actor);
+        UpdateCompanion(1.f / 60, 0);
+        auto after = GetPosition(companion_.actor);
+        maxStep = std::max(maxStep, Distance(before, after));
+        maxSpeed = std::max(maxSpeed, std::hypot(companion_.velocity.x, companion_.velocity.y));
+        if (tick < 180)
+        {
+            minIdleX = std::min(minIdleX, after.x);
+            maxIdleX = std::max(maxIdleX, after.x);
+        }
+    }
+    bool flightOkay = maxStep <= .118f && maxSpeed <= 7.001f && maxIdleX - minIdleX > .3f &&
+                      Distance(GetPosition(companion_.actor), GetPosition(player_)) < 4 &&
+                      scene_->Find(companion_.actor)->GetParent() != player_;
+    companion_ = savedCompanion;
+    scene_->Find(player_)->SetWorldPosition(savedHero);
+    scene_->Find(companion_.actor)->SetWorldPosition(savedFox);
+    scene_->Find(companion_.actor)->SetLocalElevation(savedElevation);
+    if (!check(flightOkay, "independent inertial companion, bounded velocity, idle roaming and catch-up"))
+        return false;
+    report += "PASS: independent inertial companion, bounded speed, idle roaming and catch-up.\n";
     if (!check(citizens_.size() == 100 && monsters_.size() == 100 &&
                    std::count_if(citizens_.begin(), citizens_.end(),
                                  [&](const Citizen &c) { return Active(c.actor); }) == 65,
@@ -1066,9 +1193,21 @@ bool World::RunTests(std::string &report)
     if (!check(found, "combat approach"))
         return false;
     scene_->Find(player_)->SetWorldPosition(hero);
+    // Isolate the ability contract from a changing world population/nearest-target fixture.
+    std::vector<bool> enabled;
+    for (size_t i = 1; i < monsters_.size(); ++i)
+    {
+        auto actor = scene_->Find(monsters_[i].actor);
+        enabled.push_back(actor->IsEnabled());
+        actor->SetEnabled(false);
+    }
     companion_.cooldown = 0;
-    if (!check(CastSupport() && m.weakened > 0 && !CastSupport() && m.health == 36,
-               "nonlethal support and cooldown"))
+    bool cast = CastSupport();
+    if (!cast || m.weakened <= 0 || m.health != 36)
+        report += "support_diagnostic cast=" + std::to_string(cast) +
+                  ";target=" + std::to_string(companion_.target) + ";expected=" + std::to_string(m.actor) +
+                  ";health=" + std::to_string(m.health) + ";hero_health=" + std::to_string(health_) + "\n";
+    if (!check(cast && m.weakened > 0 && !CastSupport() && m.health == 36, "nonlethal support and cooldown"))
         return false;
     for (int i = 0; i < 2; ++i)
     {
@@ -1077,6 +1216,8 @@ bool World::RunTests(std::string &report)
     }
     if (!check(m.health == 0 && experience_ == 20 && Pickup() && !Pickup(), "kill and one-time loot"))
         return false;
+    for (size_t i = 1; i < monsters_.size(); ++i)
+        scene_->Find(monsters_[i].actor)->SetEnabled(enabled[i - 1]);
     scene_->Find(player_)->SetWorldPosition({0, 2});
     for (int i = 0; i < 40; ++i)
         Update(.1f);
