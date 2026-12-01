@@ -103,12 +103,12 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
         c.reaction = reactions[local];
         const auto &profile = RegionalLife::Get(c.homeVillage, local);
         c.timer = 1 + float((i * 17) % 29) * .31f;
-        c.walkingSpeed = profile.speed;
+        c.walkingSpeed = profile.speed * .75f;
         c.courier = local == 14 || local == 15;
         if (c.courier)
         {
             c.timer = 1 + float(i % 7) * .2f;
-            c.walkingSpeed = WorldLayout::WalkingSpeed;
+            c.walkingSpeed = WorldLayout::WalkingSpeed * .75f;
         }
         if (local == 1)
             c.service = Service::Baker;
@@ -270,13 +270,18 @@ void World::SetPhase(Phase phase)
     for (size_t i = 0; i < citizens_.size(); ++i)
     {
         auto &c = citizens_[i];
-        if (c.homeVillage != WorldLayout::StoryVillage || c.courier || c.frozen)
+        if (!Active(c.actor) || c.homeVillage != WorldLayout::StoryVillage || c.courier || c.frozen)
             continue;
         c.timer = 0;
         if (i == WorldLayout::StoryMother && phase >= Phase::Evacuation)
         {
             scene_->Find(c.actor)->SetWorldPosition(WorldLayout::DisasterCenter());
             c.frozen = true;
+            c.route.clear();
+            continue;
+        }
+        if (WorldLayout::QuestResident(int(i)))
+        {
             c.route.clear();
             continue;
         }
@@ -356,10 +361,10 @@ void World::Update(float dt, int talking)
     for (size_t i = 0; i < citizens_.size(); ++i)
     {
         auto &c = citizens_[i];
-        Profiler::Add("npc_entities_tested");
         c.walking = false;
         if (!Active(c.actor))
             continue;
+        Profiler::Add("npc_entities_tested");
         if (IsFrozen(GetPosition(c.actor)))
             c.frozen = true;
         if (c.frozen)
@@ -402,9 +407,9 @@ void World::Update(float dt, int talking)
         if (c.step < c.route.size())
         {
             Move(c.actor, c.route[c.step],
-                 dt * (c.escorting                  ? 3.4f
-                       : c.courier                  ? WorldLayout::WalkingSpeed
-                       : local >= Phase::Evacuation ? 2.f
+                 dt * (c.escorting                  ? 2.55f
+                       : c.courier                  ? c.walkingSpeed
+                       : local >= Phase::Evacuation ? 1.5f
                                                     : c.walkingSpeed));
             if (Distance(GetPosition(c.actor), c.route[c.step]) < .08f)
                 ++c.step;
@@ -433,7 +438,7 @@ void World::Update(float dt, int talking)
                 }
             }
         }
-        else if (local == Phase::Daily)
+        else if (local == Phase::Daily && !WorldLayout::QuestResident(int(i)))
         {
             c.timer -= dt;
             if (c.timer <= 0)
@@ -459,12 +464,11 @@ void World::Update(float dt, int talking)
         c.walking = distance > .001f;
         if (c.walking)
         {
-            const float dx = (after.x - before.x) - (after.y - before.y),
-                        dy = (after.x - before.x) + (after.y - before.y);
-            c.facing = std::abs(dx) > std::abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+            const float dx = after.x - before.x, dy = after.y - before.y;
+            c.facing = std::abs(dx) >= std::abs(dy) ? (dx >= 0 ? 0 : 3) : (dy >= 0 ? 1 : 2);
             Profiler::Add("npc_distance_walked_m", distance);
         }
-        c.animation += dt;
+        c.animation += distance;
         ExchangeRumors(c);
     }
     int budget = 4;
@@ -966,12 +970,21 @@ bool World::RunTests(std::string &report)
             report += std::string("FAIL: regional ") + name + "\n";
         return okay;
     };
-    if (!check(citizens_.size() == 100 && monsters_.size() == 100, "population"))
+    if (!check(citizens_.size() == 100 && monsters_.size() == 100 &&
+                   std::count_if(citizens_.begin(), citizens_.end(),
+                                 [&](const Citizen &c) { return Active(c.actor); }) == 65,
+               "population"))
         return false;
+    for (int i = 0; i < 100; ++i)
+        if (!check(WorldLayout::ResidentPresent(i) ? Active(citizens_[size_t(i)].actor)
+                                                   : scene_->Find(citizens_[size_t(i)].actor) == nullptr,
+                   "reduced actual NPC actors"))
+            return false;
     for (int village = 0; village < 5; ++village)
-        if (!check(std::count_if(citizens_.begin(), citizens_.end(),
-                                 [&](const Citizen &c) { return c.homeVillage == village; }) == 20,
-                   "20 home residents"))
+        if (!check(std::count_if(
+                       citizens_.begin(), citizens_.end(),
+                       [&](const Citizen &c) { return c.homeVillage == village && Active(c.actor); }) == 13,
+                   "13 active home residents"))
             return false;
     if (!check(statistics_[1].rumors == 0 && statistics_[0].rumors == 1, "no initial remote knowledge"))
         return false;
@@ -1010,10 +1023,14 @@ bool World::RunTests(std::string &report)
         if (distance < .2f)
             ++restingResidents;
     }
-    if (!check(movingResidents >= 5 && restingResidents >= 1,
+    if (!check(movingResidents >= 3 && restingResidents >= 1,
                "actual independent work/patrol/rest trajectories"))
         return false;
     report += "PASS: thirty seconds of real NPC updates contains mobile workers and stationary residents.\n";
+    for (int id : {0, 3, 25, 38, 44, 56, 60, 65, 80, 88})
+        if (!check(Distance(GetPosition(citizens_[size_t(id)].actor), citizens_[size_t(id)].home) < .05f,
+                   "quest NPC stable home"))
+            return false;
     scene_->Find(player_)->SetWorldPosition(GetPosition(citizens_[WorldLayout::Cleric].actor));
     health_ = 60;
     if (!check(Heal(WorldLayout::Cleric) && health_ == 100, "cleric healing"))
@@ -1025,7 +1042,7 @@ bool World::RunTests(std::string &report)
         return false;
     AdvanceEvent();
     Update(.1f);
-    if (!check(citizens_[WorldLayout::StoryVillage * 20 + WorldLayout::Keeper].frozen, "localized stillness"))
+    if (!check(citizens_[WorldLayout::StoryMother].frozen, "localized stillness"))
         return false;
     auto &m = monsters_[0];
     auto old = GetPosition(m.actor);
@@ -1082,7 +1099,8 @@ bool World::RunTests(std::string &report)
                    "mood score range"))
             return false;
     report +=
-        "PASS: 5x20 residents, 100 corridor monsters, physical-only rumor propagation, arrival receipts, "
+        "PASS: 5x13 active residents, 100 corridor monsters, physical-only rumor propagation, arrival "
+        "receipts, "
         "local mood, remote trade, support slow/armor break, 3-second displaced respawn, stable actor and "
         "loot pools.\n";
     return true;

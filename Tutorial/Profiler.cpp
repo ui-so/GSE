@@ -266,6 +266,7 @@ void BeginFrame()
                              "collision_queries",
                              "npc_path_requests",
                              "npc_schedule_decisions",
+                             "npc_nameplates_drawn",
                              "npc_schedule_blocked_goals",
                              "npc_distance_walked_m",
                              "regional_buildings_drawn",

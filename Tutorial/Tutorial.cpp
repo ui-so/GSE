@@ -115,6 +115,7 @@ int frozenTerrainStep = -1;
 int validationExit = 0;
 bool scenarioMonitoring = false;
 bool graphicsReady = false, captureSketch = false;
+float heroStride = 0;
 std::array<Scene::ActorId, 4> crystalActors{};
 Scene::ActorId caveActor = 0;
 void draw();
@@ -301,6 +302,14 @@ void BuildRegionalRoster()
         npcs[role.first].name = role.second;
         npcs[role.first].line = RegionalLife::Get(role.first / 20, role.first % 20).biography;
     }
+    npcs[0].p = {-6, -1.5f};
+    npcs[25].p = {68, 7};
+    npcs[38].p = {79, -7};
+    npcs[56].p = {-69, 19.5f};
+    npcs[60].p = {10, 54.2f};
+    npcs[65].p = {7, 73};
+    npcs[80].p = {-7, -73};
+    npcs[88].p = {-8, -66};
     npcs[44].p = {-60, -7};
     npcs[57].p = {-62, -16};
     npcs[58].p = {-69, -11};
@@ -588,6 +597,7 @@ void initWorld()
     frozenTerrainStep = -1;
     BuildRegionalRoster();
     tutorialScene.Clear();
+    std::fill(std::begin(npcActors), std::end(npcActors), Scene::InvalidActor);
     tutorialChunks.clear();
     objects.clear();
     sceneryGroup = tutorialScene.Create("Scenery", Scene::Kind::Group).GetId();
@@ -636,6 +646,8 @@ void initWorld()
     objects.push_back({{-3, -15}, 0, 1, 0});
     for (int i = 0; i < NPC_COUNT; i++)
     {
+        if (!WorldLayout::ResidentPresent(i))
+            continue;
         if (blocked(npcs[i].p))
         {
             V original = npcs[i].p;
@@ -738,7 +750,7 @@ void initWorld()
     }
     RebuildCollisionGrid();
     for (int i = 0; i < NPC_COUNT; ++i)
-        if (blocked(ActorPosition(npcActors[i])))
+        if (ActorActive(npcActors[i]) && blocked(ActorPosition(npcActors[i])))
         {
             const V origin = ActorPosition(npcActors[i]);
             bool found = false;
@@ -799,13 +811,13 @@ void person(V p, C, bool hero = false, int id = 0)
     if (hero && villageWorld.AttackTime() > 0)
         action = 3;
     float phase = !hero && villageWorld.Citizens().size() > size_t(id) ? villageWorld.Citizens()[id].animation
-                                                                       : worldTime;
+                                                                       : heroStride;
+    if (!hero)
+        phase *= .9f / std::max(.9f, villageWorld.Citizens()[size_t(id)].walkingSpeed * .65f);
 
     Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
-                    hero ? facing : villageWorld.Citizens()[id].facing, action,
-                    phase * (action == 1 ? 1.6f : .65f) + id * .17f, frozen, hero ? journey.Fade() : 0);
-    if (!hero && !captureSketch && length(ActorPosition(npcActors[id]) - PlayerPosition()) < 1.5f)
-        text(p.x - 45, p.y - 76, villageWorld.Behavior(id), frozen ? C{.65f, .65f, .65f} : gold);
+                    hero ? facing : villageWorld.Citizens()[id].facing, action, phase, frozen,
+                    hero ? journey.Fade() : 0);
     if (hero)
         glow(p + V{12, -22}, 13, {.32f, .64f, .72f, .12f});
 }
@@ -981,6 +993,7 @@ void update(float dt)
         if (keys[GLFW_KEY_SPACE])
             firstWorld.Attack();
         auto position = firstWorld.GetPosition(firstWorld.Player().actor);
+        heroStride += std::hypot(position.x - previous.x, position.y - previous.y);
         moving = std::abs(position.x - previous.x) + std::abs(position.y - previous.y) > .0001f;
         V tracked{position.x, position.y};
         camera = camera + (tracked - camera) * std::min(1.f, dt * 5);
@@ -1017,6 +1030,7 @@ void update(float dt)
         return;
     if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
         journey.Strike({PlayerPosition().x, PlayerPosition().y}, villageFacing);
+    const V strideStart = PlayerPosition();
     V d{float(keys['D'] - keys['A']), float(keys['S'] - keys['W'])};
     if (ActorActive(tutorialPlayer) && length(d) > 0)
     {
@@ -1033,6 +1047,9 @@ void update(float dt)
         if (!blocked(q))
             SetPlayerPosition(q);
     }
+    const float traveled = length(PlayerPosition() - strideStart);
+    heroStride += traveled;
+    moving = traveled > .0001f;
     camera = camera + (PlayerPosition() - camera) * std::min(1.f, dt * 5);
 }
 TerrainBatch::Map tutorialTerrain, frozenTerrain;
@@ -1400,6 +1417,55 @@ void minimap()
     ellipse(m(PlayerPosition()), 3, 3, teal);
     text(x + 11, y + 154, L"● 나   ·   ◆ 목적지");
 }
+void DrawNearbyNames()
+{
+    if (journalOpen || captureSketch)
+        return;
+    Profiler::Scope scope("npc_nameplates");
+    struct Plate
+    {
+        float x, y, half;
+    };
+    std::vector<Plate> placed;
+    const V hero = project(PlayerPosition());
+    const int closest = nearest();
+    for (int i = 0; i < NPC_COUNT; ++i)
+    {
+        if (!ActorActive(npcActors[i]) || length(ActorPosition(npcActors[i]) - PlayerPosition()) > 3.5f)
+            continue;
+        const auto &citizen = villageWorld.Citizens()[size_t(i)];
+        V p = project(ActorPosition(npcActors[i]));
+        const auto labelText =
+            (i == closest && dialog.empty() && !paused ? std::wstring(L"[E] ") : std::wstring{}) +
+            npcs[i].name;
+        const float w = std::min(370.f, 20.f + float(labelText.size()) * 17);
+        float y = p.y - 87;
+        if (p.x + w * .5f > hero.x - 44 && p.x - w * .5f < hero.x + 44 && y + 25 > hero.y - 84 &&
+            y < hero.y + 5)
+            y = hero.y - 112;
+        for (int pass = 0; pass < 8; ++pass)
+        {
+            bool overlap = false;
+            for (const auto &other : placed)
+                if (std::abs(other.x - p.x) < w * .5f + other.half + 4 && std::abs(other.y - y) < 27)
+                {
+                    y = other.y - 28;
+                    overlap = true;
+                }
+            if (!overlap)
+                break;
+        }
+        if (p.x + w * .5f < 0 || p.x - w * .5f > width || y < 5 || y > height - 30)
+            continue;
+        placed.push_back({p.x, y, w * .5f});
+        rect(p.x - w * .5f, y, w, 25, {.025f, .04f, .06f, .93f});
+        const C label = citizen.frozen ? C{.64f, .66f, .68f} : journey.TargetNpc() == i ? gold : ink;
+        text(p.x - w * .5f + 9, y + 18, labelText, label);
+        if (y < p.y - 90)
+            line({p.x, y + 25}, {p.x, p.y - 65}, {.55f, .61f, .65f, .45f});
+        Profiler::Add("npc_nameplates_drawn");
+    }
+}
 void DrawJournal()
 {
     if (!journalOpen || !ActorVisible(journalActor))
@@ -1474,15 +1540,17 @@ void draw()
     Visuals::BeginScene(width, height, postEnabled);
     if (firstLevelMode)
     {
-        LevelView::Draw(firstWorld,
-                        {width, height, worldTime, camera.x, camera.y, paused, postEnabled, moving},
-                        LevelText);
+        LevelView::Draw(
+            firstWorld,
+            {width, height, worldTime, camera.x, camera.y, paused, postEnabled, moving, heroStride},
+            LevelText);
         return;
     }
     drawWorld();
     Visuals::PostProcess(width, height, postEnabled);
     if (captureSketch || !ActorVisible(hudActor))
         return;
+    DrawNearbyNames();
     Profiler::Scope hudScope("ui_cpu");
     Profiler::GpuScope hudGpu("ui");
     auto hudPosition = tutorialScene.Find(hudActor)->GetWorldPosition();
@@ -1496,7 +1564,7 @@ void draw()
     text(43, 84, objective());
     int sec = int(elapsed);
     wchar_t t[100];
-    swprintf_s(t, L"휘와 화 · %d / 35     %02d:%02d  |  5개 지역 · 주민 100명", journey.Step(), sec / 60,
+    swprintf_s(t, L"휘와 화 · %d / 35     %02d:%02d  |  5개 지역 · 주민 65명", journey.Step(), sec / 60,
                sec % 60);
     text(43, 115, t, {.49f, .61f, .56f});
     if (region >= 0)
@@ -1551,12 +1619,6 @@ void draw()
                  ink);
             break;
         }
-    if (nearest() >= 0 && dialog.empty() && !paused)
-    {
-        V p = project(PlayerPosition(), 64);
-        rect(p.x - 89, p.y - 24, 178, 31, {.025f, .045f, .043f, .95f});
-        text(p.x - 76, p.y - 3, L"[ E ] 대화 / 조사", gold);
-    }
     if (!dialog.empty())
     {
         float x = width * .12f, y = height - 280.f;
@@ -1596,6 +1658,7 @@ void reset()
         return;
     }
     journey = Journey::Quest{};
+    heroStride = 0;
     running = true;
     initWorld();
     moving = false;
@@ -1816,6 +1879,37 @@ bool RunStoryScenario(bool captureFrames)
     return check(okay, "five regions, six records, irreversible loss, living Hwa, final close");
 }
 
+void CaptureMotion()
+{
+    reset();
+    const int directions[] = {'S', 'A', 'D', 'W'};
+    std::ofstream report("motion-report.txt");
+    for (int direction = 0; direction < 4; ++direction)
+    {
+        SetPlayerPosition({0, 18});
+        camera = PlayerPosition();
+        heroStride = 0;
+        keys[directions[direction]] = true;
+        for (int frame = 0; frame < 4; ++frame)
+        {
+            for (int tick = 0; tick < 4; ++tick)
+                update(.4f / (3.1f * 4));
+            draw();
+            const auto name = "motion-" + std::to_string(direction) + "-" + std::to_string(frame) + ".bmp";
+            capture(name.c_str());
+            report << "direction=" << facing << " distance_m=" << heroStride
+                   << " frame=" << int(heroStride * 4 / 1.6f) % 4 << "\n";
+        }
+        keys[directions[direction]] = false;
+    }
+    SetPlayerPosition(ActorPosition(npcActors[0]) + V{0, 1.4f});
+    camera = PlayerPosition();
+    moving = false;
+    draw();
+    capture("npc-names.bmp");
+    report << "active_residents=65;name_radius_m=3.5;fixed_quest_residents=12\n";
+    running = false;
+}
 void CaptureStory()
 {
     if (!RunStoryScenario(true))
@@ -2056,6 +2150,8 @@ int tests()
     assert(beasts.size() == 15);
     for (int i = 0; i < NPC_COUNT; i++)
     {
+        if (!WorldLayout::ResidentPresent(i))
+            continue;
         assert(!blocked(ActorPosition(npcActors[i])));
         assert(routeDistance(PlayerPosition(), ActorPosition(npcActors[i])) >= 0);
         SetPlayerPosition(ActorPosition(npcActors[i]));
@@ -2158,7 +2254,7 @@ int tests()
     reset();
     report
         << "PASS: four clear plaza roads, actual WASD normal-speed travel=20 seconds per connected edge.\n";
-    report << "PASS: 100 NPC interactions/reachability, five connected villages, 15 wildlife spawns, "
+    report << "PASS: 65 NPC interactions/reachability, five connected villages, 15 wildlife spawns, "
               "movement/collision/flee behavior.\n";
     report << "PASS: quest order, premature interaction, reachability, collision, pause, movement, diagonal "
               "speed, dialog lock, restart.\n";
@@ -2206,7 +2302,7 @@ void PublishMonitoring()
         for (size_t i = 0; i < villageWorld.Citizens().size(); ++i)
         {
             const auto &citizen = villageWorld.Citizens()[i];
-            if (citizen.homeVillage != index)
+            if (citizen.homeVillage != index || !WorldLayout::ResidentPresent(int(i)))
                 continue;
             Monitor::Npc npc;
             npc.actor = citizen.actor;
@@ -2458,6 +2554,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
     SettlementArt::Initialize();
     JournalArt::Initialize();
     initWorld();
+    bool motionShot = wcsstr(command, L"--capture-motion") != nullptr;
     bool regionalShot = wcsstr(command, L"--capture-region") != nullptr;
     bool storyShot = wcsstr(command, L"--capture-story") != nullptr;
     bool levelShot = wcsstr(command, L"--capture-level") != nullptr;
@@ -2531,7 +2628,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
             Profiler::GpuScope gpu("render_total");
             draw();
         }
-        if (regionalShot)
+        if (motionShot)
+            CaptureMotion();
+        else if (regionalShot)
         {
             for (int step = 0; step < 120; ++step)
                 villageWorld.Update(.1f);

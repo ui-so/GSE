@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -196,7 +196,7 @@ void DrawScene(const FirstLevel::World &world)
                                 hero.attackAnimation > 0 ? 3
                                 : frame.moving           ? 1
                                                          : 0,
-                                frame.time * (hero.attackAnimation > 0 ? 2 : 1.5f));
+                                frame.stride);
             break;
         }
         case Scene::Kind::Attack: {

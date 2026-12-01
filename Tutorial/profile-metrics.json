@@ -893,6 +893,16 @@
       "name": "painted_material_upload_bytes",
       "kind": "counter",
       "unit": "bytes"
+    },
+    {
+      "name": "npc_nameplates",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "npc_nameplates_drawn",
+      "kind": "counter",
+      "unit": "count"
     }
   ],
   "frame_fields": {

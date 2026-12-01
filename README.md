@@ -1,4 +1,5 @@
-﻿> 캐릭터·마을 그래픽과 주민 생활은 [아트/생활 v4 안내](Docs/ART_LIFE_V4.md)를 참고하세요.
+﻿> 최신 캐릭터·주민 수·이름표·이동 조정은 [v5 안내](Docs/CHARACTERS_V5.md)를 참고하세요.
+> 캐릭터·마을 그래픽과 주민 생활은 [아트/생활 v4 안내](Docs/ART_LIFE_V4.md)를 참고하세요.
 > 최신 버전은 스토리 v3입니다. [플레이 안내](Docs/STORY_V3_PLAYTHROUGH.md)와 [기준 원문](Docs/openworld_rpg_story_v3.md)을 우선합니다. 아래 v1/v2 설명은 이전 구현 기록입니다.
 
 # GSE — 잿빛 여울

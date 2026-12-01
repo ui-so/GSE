@@ -143,8 +143,8 @@ def integration(exe, output):
             assert m['story']['version']==3 and m['story']['steps']==35
             villages=[w for w in m['worlds'] if w['kind']=='village']
             assert len(villages)==5
-            assert all(w['counts']['npc_total']==20 and len(w['npcs'])==20 for w in villages)
-            assert sum(w['counts']['npc_total'] for w in villages)==100
+            assert all(w['counts']['npc_total']==13 and len(w['npcs'])==13 for w in villages)
+            assert sum(w['counts']['npc_total'] for w in villages)==65
             wild=next(w for w in m['worlds'] if w['world_id']=='wilderness')
             assert wild['counts']['monster_alive']==100 and wild['counts']['wildlife']==15
             assert all('atmosphere' in w for w in villages)
@@ -181,6 +181,17 @@ def story_integration(exe,output):
         assert len(ordered)>=16,len(ordered)
         for message in ordered:validate(message)
         stories=[m['story'] for m in ordered]
+        for message in ordered:
+            villages=[w for w in message['worlds'] if w['kind']=='village']
+            assert [w['counts']['npc_total'] for w in villages]==[13]*5
+        for name in ['마렌','리네','테오','엘리안','바르크','로한','노아']:
+            positions=set()
+            for message in ordered:
+                for world in message['worlds']:
+                    for npc in world['npcs']:
+                        if name in npc['name']:positions.add((npc['position']['x'],npc['position']['y']))
+            assert len(positions)==1,(name,positions)
+
         assert stories[0]['step']==0 and stories[-1]['step']==35
         assert all(s['version']==3 and s['steps']==35 for s in stories)
         assert any(s['disaster_kind']=='ordinary_signs' for s in stories)

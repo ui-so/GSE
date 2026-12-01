@@ -5,8 +5,9 @@
 
 4301 RCDATA "Assets/Ending/last-companion-v4.png"
 
-4401 RCDATA "Assets/Characters/hwi-walk-v4.png"
-4402 RCDATA "Assets/Characters/hwa-walk-v4.png"
 
-4403 RCDATA "Assets/Characters/residents-walk-v4.png"
 4410 RCDATA "Assets/Materials/painted-terrain-v4.png"
+
+4501 RCDATA "Assets/Characters/lead-directions-v5.png"
+4502 RCDATA "Assets/Characters/folk-a-directions-v5.png"
+4503 RCDATA "Assets/Characters/folk-b-directions-v5.png"

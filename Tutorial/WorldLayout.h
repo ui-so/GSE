@@ -5,6 +5,9 @@
 namespace WorldLayout
 {
 constexpr int VillageCount = 5, ResidentsPerVillage = 20, CitizenCount = 100, MonsterCount = 100;
+constexpr int ActiveResidentsPerVillage = 13, ActiveCitizenCount = 65;
+bool ResidentPresent(int id);
+bool QuestResident(int id);
 constexpr int MapWidth = 189, MapHeight = 189;
 constexpr float MinX = -94.5f, MaxX = 94.5f, MinY = -94.5f, MaxY = 94.5f;
 constexpr float WalkingSpeed = 3.1f, VillageSpacing = 62.f, RespawnSeconds = 3.f;

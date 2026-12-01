@@ -3,6 +3,23 @@
 #include <cmath>
 namespace WorldLayout
 {
+bool QuestResident(int id)
+{
+    for (int target : {0, 3, 25, 38, 44, 56, 57, 58, 60, 65, 80, 88})
+        if (target == id)
+            return true;
+    return false;
+}
+bool ResidentPresent(int id)
+{
+    if (id < 0 || id >= CitizenCount)
+        return false;
+    const int local = id % 20, village = id / 20;
+    for (int value : {0, 1, 3, 4, 5, 6, 8, 13, 14, 15, 16, 18})
+        if (local == value)
+            return true;
+    return local == (village == StoryVillage ? 17 : 9);
+}
 const std::array<Settlement, VillageCount> &Settlements()
 {
     static const std::array<Settlement, VillageCount> villages = {{{"ashen_shore", L"리운드", {0, 0}},
@@ -110,8 +127,8 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report +=
-        "PASS: 5 villages, 20 residents each, 62m connected plaza roads at 3.1m/s = 20 seconds per edge.\n";
+    report += "PASS: 5 villages, 13 active residents each, 62m connected plaza roads at 3.1m/s = 20 seconds "
+              "per edge.\n";
     return true;
 }
 } // namespace WorldLayout

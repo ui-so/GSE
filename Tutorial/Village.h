@@ -66,7 +66,8 @@ struct Loot
 };
 struct VillageStats
 {
-    int residents = 20, present = 0, walking = 0, idle = 0, talking = 0, frozen = 0;
+    int residents = WorldLayout::ActiveResidentsPerVillage, present = 0, walking = 0, idle = 0, talking = 0,
+        frozen = 0;
     unsigned rumors = 0;
     int deliveries = 0;
     float calm = 75, fear = 25, trust = 70, hope = 65;
