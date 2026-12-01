@@ -45,31 +45,84 @@ Reward Quest::TakeReward()
 }
 const char *Quest::StageKey() const
 {
-    static const char *keys[] = {"rubel_inn",          "rubel_hunt",       "rubel_pay",      "rubel_sketch",
-                                 "travel_seiren",      "jewelry_trend",    "teo_gift_job",   "seiren_hunt",
-                                 "gift_delivered",     "harbor_sketch",    "travel_silver",  "miel_meeting",
-                                 "unfinished_picture", "familiar_warning", "rescue_miel",    "escort_miel",
-                                 "care_for_survivor",  "remember_erna",    "stone_reaction", "travel_arden",
-                                 "crystal_history",    "trade_route",      "summon_origin",  "archive_sketch",
-                                 "travel_bergen",      "miner_discovery",  "sword_repair",   "mine_sketch",
-                                 "enter_cavern",       "find_core",        "break_clusters", "strike_core",
-                                 "hwi_fading",         "core_destroyed",   "last_companion", "complete"};
+    static const char *keys[] = {"rubel_inn",
+                                 "village_bread_delivery",
+                                 "inspect_lake_dock",
+                                 "rubel_hunt",
+                                 "rubel_pay",
+                                 "fisher_lakeside_life",
+                                 "rubel_sketch",
+                                 "prepare_westbound_contract",
+                                 "travel_seiren",
+                                 "jewelry_trend",
+                                 "inspect_harbor_cargo",
+                                 "hear_harbor_life",
+                                 "teo_gift_job",
+                                 "seiren_hunt",
+                                 "gift_delivered",
+                                 "harbor_sketch",
+                                 "harbor_departure_report",
+                                 "travel_silver",
+                                 "miel_meeting",
+                                 "herbalist_local_job",
+                                 "inspect_forest_herbs",
+                                 "unfinished_picture",
+                                 "familiar_warning",
+                                 "rescue_miel",
+                                 "escort_miel",
+                                 "care_for_survivor",
+                                 "remember_erna",
+                                 "stone_reaction",
+                                 "forest_departure_memory",
+                                 "travel_arden",
+                                 "crystal_history",
+                                 "archive_witness_records",
+                                 "trade_route",
+                                 "inspect_caravan_ledger",
+                                 "summon_origin",
+                                 "archive_sketch",
+                                 "caravan_route_report",
+                                 "travel_bergen",
+                                 "miner_discovery",
+                                 "inspect_mine_supply",
+                                 "mine_workers_testimony",
+                                 "sword_repair",
+                                 "mine_sketch",
+                                 "mine_lamp_delivery",
+                                 "enter_cavern",
+                                 "find_core",
+                                 "break_clusters",
+                                 "strike_core",
+                                 "hwi_fading",
+                                 "core_destroyed",
+                                 "last_companion",
+                                 "complete"};
+    static_assert(sizeof(keys) / sizeof(keys[0]) == ChapterSteps + 1);
     return keys[Step()];
 }
 std::wstring Quest::Objective() const
 {
     static const wchar_t *steps[] = {L"리운드 · 마렌에게 오늘의 일거리 묻기",
+                                     L"리운드 · 제빵사 오렌의 여행용 식량 확인",
+                                     L"리운드 · 선착장 물자 곁에서 E로 인계 확인",
                                      L"숲길 마물 두 마리 토벌",
                                      L"마렌에게 보수 받기",
+                                     L"리운드 · 오르벤에게 호숫가의 일상과 선물 이야기 듣기",
                                      L"호수 옆에서 P로 휘와 화의 하루 기록",
+                                     L"리운드 · 로제에게 물자 운송 보수를 받고 서쪽 길 준비",
                                      L"청파도 광장으로 이동",
                                      L"장신구 제작자 리네와 대화",
+                                     L"청파도 · 부두 창고 앞에서 E로 화물 표식 확인",
+                                     L"청파도 · 바다 사제 루메에게 항구의 생활 듣기",
                                      L"테오에게 아버지의 선물 이야기 듣기",
                                      L"항구로 이어지는 길의 마물 두 마리 토벌",
                                      L"테오에게 보고하고 선물 전달 돕기",
                                      L"청파도 기록 지점에서 P로 항구 그리기",
+                                     L"청파도 · 카이에게 화물 조사 보고 후 북쪽 길 안내받기",
                                      L"녹엽 광장으로 이동",
                                      L"미엘과 에르나 만나기",
+                                     L"녹엽 · 에르나에게 물레방아 약초 운송 일감 받기",
+                                     L"녹엽 · 물레방아 곁에서 E로 약초 상자 확인",
                                      L"미엘 곁에서 P로 큰 나무 아래 그림 시작",
                                      L"파수꾼에게 탈색 징후 확인",
                                      L"미엘에게 E로 대피 안내",
@@ -77,15 +130,22 @@ std::wstring Quest::Objective() const
                                      L"집결지의 돌봄 담당자와 대화",
                                      L"멈춘 숲 경계에서 P로 에르나의 이야기 기록",
                                      L"미엘과 돌에 반응하는 화 살피기",
+                                     L"녹엽 · 하엘과 남은 사람들의 생활을 확인하고 떠날 준비",
                                      L"아르덴 광장으로 이동",
                                      L"엘리안에게 오래된 수정 문헌 듣기",
+                                     L"아르덴 · 사서 아델라에게 수정 거래 기록 듣기",
                                      L"바르크에게 작은 돌의 유통 경로 확인",
+                                     L"아르덴 · 상인 조합 앞에서 E로 운송 장부 대조",
                                      L"엘리안과 문헌을 대조해 화의 기원 알아내기",
                                      L"아르덴 기록 지점에서 P로 단서 정리",
+                                     L"아르덴 · 자히르에게 운송 경로를 보고하고 다음 산길 준비",
                                      L"베르겐 광장으로 이동",
                                      L"광부 로한에게 최초 발견 장소 묻기",
+                                     L"베르겐 · 광석 야적장 곁에서 E로 작업 물자 확인",
+                                     L"베르겐 · 성소의 리다에게 광부들의 일상 듣기",
                                      L"노아에게 검 정비받기",
                                      L"베르겐 기록 지점에서 P로 돌아올 풍경 그리기",
+                                     L"베르겐 · 보급상 마르타에게 등불을 받아 광산행 준비",
                                      L"베르겐 외곽 광산 입구로 이동",
                                      L"화가 이끄는 수정 공동으로 진입",
                                      L"Space 검으로 수정 군집 세 개 파괴",
@@ -94,12 +154,15 @@ std::wstring Quest::Objective() const
                                      L"부서지는 수정",
                                      L"마지막 동행",
                                      L""};
+    static_assert(sizeof(steps) / sizeof(steps[0]) == ChapterSteps + 1);
     return steps[Step()];
 }
 const wchar_t *Quest::Hint() const
 {
     if (Terminal())
         return L"";
+    if (IsInspection())
+        return L"금빛 표식 가까이에서 E로 현장을 확인하세요. 대화는 SPACE로 넘깁니다.";
     if (Hunting())
         return L"Space 검 공격 · F 화의 둔화/약화 지원. 의뢰 수락 이후의 처치만 셉니다.";
     if (stage_ == Stage::EscortFamily)
@@ -114,6 +177,33 @@ const wchar_t *Quest::Hint() const
 }
 int Quest::TargetNpc() const
 {
+    if (stage_ == Stage::MeetFisher)
+        return Fisher;
+    switch (stage_)
+    {
+    case Stage::VisitBakery:
+        return 1;
+    case Stage::PackForRoad:
+        return 5;
+    case Stage::HearPortPriest:
+        return 36;
+    case Stage::GetPortPass:
+        return 24;
+    case Stage::HelpHerbalist:
+        return 57;
+    case Stage::HearForestKeeper:
+        return 40;
+    case Stage::InspectArchive:
+        return 73;
+    case Stage::PrepareCaravan:
+        return 64;
+    case Stage::VisitMineHealer:
+        return 96;
+    case Stage::CollectLamp:
+        return 85;
+    default:
+        break;
+    }
     switch (stage_)
     {
     case Stage::MeetBroker:
@@ -148,7 +238,7 @@ int Quest::TargetNpc() const
 Scene::Position Quest::CrystalPosition(int i) const
 {
     static const Scene::Position points[] = {{-6, -81}, {3, -80}, {6, -85}, {0, -86}};
-    return points[std::clamp(i, 0, 3)];
+    return WorldLayout::FromLegacy(points[std::clamp(i, 0, 3)]);
 }
 int Quest::CrystalHealth(int i) const
 {
@@ -158,35 +248,51 @@ Scene::Position Quest::TargetPoint() const
 {
     switch (stage_)
     {
+    case Stage::InspectDock:
+        return WorldLayout::Place(0, {10, -1});
+    case Stage::InspectCargo:
+        return WorldLayout::Place(1, {14, -8});
+    case Stage::InspectWaterwheel:
+        return WorldLayout::Place(2, {8, 2});
+    case Stage::CheckGuild:
+        return WorldLayout::Place(3, {0, 13});
+    case Stage::InspectOreYard:
+        return WorldLayout::Place(4, {12, -7});
+    default:
+        break;
+    }
+    switch (stage_)
+    {
     case Stage::HuntRoad:
+        return WorldLayout::Place(0, {-10, 27});
     case Stage::HuntPort:
-        return {-10, 27};
+        return WorldLayout::Place(1, {-22, 0});
     case Stage::RecordLake:
-        return {10, -5};
+        return WorldLayout::FromLegacy({10, -5});
     case Stage::NextVillage:
         return WorldLayout::Plaza(1);
     case Stage::RecordHarbor:
-        return {72, -5};
+        return WorldLayout::Place(1, {14, -5});
     case Stage::VisitForest:
         return WorldLayout::Plaza(2);
     case Stage::RecordFlowers:
-        return {-69, -11};
+        return WorldLayout::FromLegacy({-69, -11});
     case Stage::EscortFamily:
-        return {-72, 18};
+        return WorldLayout::FromLegacy({-72, 18});
     case Stage::RecordStillness:
-        return {-69, -16};
+        return WorldLayout::FromLegacy({-69, -16});
     case Stage::VisitArchive:
         return WorldLayout::Plaza(3);
     case Stage::RecordArchive:
-        return {-10, 77};
+        return WorldLayout::FromLegacy({-10, 77});
     case Stage::NextMine:
         return WorldLayout::Plaza(4);
     case Stage::RecordMine:
-        return {-10, -47};
+        return WorldLayout::FromLegacy({-10, -47});
     case Stage::EnterCavern:
-        return {-10, -76};
+        return WorldLayout::FromLegacy({-10, -76});
     case Stage::FindCore:
-        return {-6, -81};
+        return WorldLayout::FromLegacy({-6, -81});
     case Stage::DestroyClusters:
         for (int i = 0; i < 3; ++i)
             if (clusters_[size_t(i)] > 0)
@@ -196,7 +302,7 @@ Scene::Position Quest::TargetPoint() const
     case Stage::ContinueAttack:
         return CrystalPosition(3);
     default:
-        return {0, 2};
+        return WorldLayout::FromLegacy({0, 2});
     }
 }
 Village::Phase Quest::RequiredPhase() const
@@ -211,6 +317,71 @@ Village::Phase Quest::RequiredPhase() const
 }
 std::wstring Quest::Dialogue(int npc, Village::Phase) const
 {
+    if (stage_ == Stage::VisitBakery && npc == 1)
+        return L"오렌: 빵을 부두 관리인에게 전해주겠나? 용병도 길을 떠나기 전엔 밥이 필요하지. / 휘: "
+               L"단단하면 방패로도 쓰겠습니다. / 오렌: 오늘 것은 먹어도 돼."
+               L" / 오렌: 선착장에 들르면 밧줄과 등불을 어디서 챙기는지도 봐 둬. 이 마을은 호수로 먹고살지만 "
+               L"떠나는 길은 서쪽 숲으로 이어져. / 휘: 길을 익혀 두면 돌아오는 손님 짐도 맡을 수 있겠군요. / "
+               L"오렌: 소개장은 로제가 챙겨 줄 거야. 급할수록 한 끼는 먹고 가.";
+    if (stage_ == Stage::PackForRoad && npc == 5)
+        return L"로제: 부두 인계 확인됐어. 운송 보수 네 닢과 청파도로 가는 소개장이야. 다음 일은 항구에서 "
+               L"찾아봐. / 휘: 일과 저녁이 함께 이어지는 길이면 좋겠네요."
+               L" / 로제: 청파도에서는 바다 사제와 하역 인부에게 먼저 물어봐. 물건이 어디서 와서 누구에게 "
+               L"가는지 아는 사람들이야. / 휘: 소개장보다 그런 말이 더 쓸모 있겠네요. 화, 이번에는 상자 "
+               L"위에서 자지 마. / 로제: 서쪽 길 바깥 마물만 조심해. 항구 사람들도 먹고살기 바쁜 건 우리와 "
+               L"같아.";
+    if (stage_ == Stage::HearPortPriest && npc == 36)
+        return L"루메: 저 작은 돌은 멀리 떠나는 사람의 무사 귀환을 비는 선물이 됐어요. 배를 기다리는 사람도 "
+               L"하루를 버티니까요. / 휘: 그런 이야기는 가격표에 없더군요."
+               L" / 루메: 장신구를 받는 사람의 얼굴을 보면 알 수 있죠. 저마다 작은 약속 하나씩을 달고 다니는 "
+               L"셈이에요. / 휘: 돌이 없던 때에도 선물은 주고받았겠죠. / 루메: 물론이죠. 다만 요즘은 덜 "
+               L"지친다는 말까지 더해져 더 멀리 퍼지고 있어요. 이곳에서 만들어진 것은 아니랍니다.";
+    if (stage_ == Stage::GetPortPass && npc == 24)
+        return L"카이: 화물 표식과 납품처가 맞군. 조사 보수 네 닢이야. 북쪽 녹엽에 약초 운송 일감이 있어. / "
+               L"휘: 이번엔 발밑에 흙이 있는 곳으로 가죠, 화."
+               L" / 카이: 녹엽까지는 북쪽 길 하나야. 해안을 되짚어 다른 마을을 거칠 필요는 없어. 수호목과 "
+               L"물레방아가 보이면 제대로 온 거지. / 휘: 소개받은 사람 이름도 적어 두죠. / 카이: 사람들은 그 "
+               L"돌 덕에 일이 편해졌다고 해. 경비인 내 일은 그 말보다 실제 길 상태를 확인하는 거고.";
+    if (stage_ == Stage::HelpHerbalist && npc == 57)
+        return L"에르나: 물레방아에서 약초 상자가 젖지 않았는지 살펴봐 줄래요? 보수는 미리 드릴게요. "
+               L"돌아오면 미엘 그림도 봐주세요. / 휘: 확인만 하는 일이라면 자신 있죠."
+               L" / 에르나: 물레방아와 공방은 이웃들이 번갈아 맡아요. 약초가 필요한 집은 돈이 모자라도 먼저 "
+               L"챙기고요. / 휘: 덕분에 제 일감도 사라지지 않겠군요. / 에르나: 그렇겠네요. 평범한 확인 한 "
+               L"번이 누군가의 저녁을 편하게 하니까요. 미엘은 큰 나무 아래에서 기다릴 거예요.";
+    if (stage_ == Stage::HearForestKeeper && npc == 40)
+        return L"하엘: 여관 방을 나눠 쓰기로 했어요. 떠나는 사람의 길도, 남은 사람의 저녁도 이어져야죠. / "
+               L"휘: 에르나가 부탁했던 상자는 무사했습니다. 그 말은 꼭 남기고 싶었어요."
+               L" / 하엘: 미엘에게 오늘 무엇을 먹었는지, 잠은 잤는지부터 물어볼게요. 모든 걸 한 번에 "
+               L"이해하라고 할 수는 없으니까. / 휘: 제가 적은 그림과 말도 남겨 두겠습니다. / 하엘: 에르나를 "
+               L"되돌릴 수는 없어도, 함께 살았던 하루를 잊지 않게 해 주겠죠. 다음 마을로 가는 길도 열어 "
+               L"둘게요.";
+    if (stage_ == Stage::InspectArchive && npc == 73)
+        return L"아델라: 여기에는 물건값보다 사람 이름이 많아요. 광산 인부와 선원, 가족의 선물까지요. 오래된 "
+               L"문헌과 지금의 기록을 함께 보세요. / 휘: 장부의 한 줄이 누군가에겐 하루였군요."
+               L" / 아델라: 기록관 옆 조합 장부에는 실제 운송 표식이 있어요. 먼저 읽은 이야기와 비교해 "
+               L"보세요. / 휘: 빠진 이름이 없는지도 보겠습니다. / 아델라: 누구를 범인으로 정하기 전에 "
+               L"사람들이 왜 물건을 주고받았는지 알아야 해요. 예쁜 선물과 덜 고된 하루를 바라던 "
+               L"이름들이니까요.";
+    if (stage_ == Stage::PrepareCaravan && npc == 64)
+        return L"자히르: 베르겐에서 내려온 짐이 맞아. 대조한 품삯 네 닢이네. 다음 고개를 넘으면 광부들을 "
+               L"만날 거야. / 휘: 알겠습니다. 다음 길도 걸어서 확인하죠."
+               L" / 자히르: 산길에서는 보급을 마지막에 몰아서 챙기지 마. 광석 야적장, 성소, 대장간 순서로 "
+               L"사람들을 만나면 마을 사정도 알게 될 걸세. / 휘: 이번 길에서는 보수보다 확인할 것이 많군요. "
+               L"/ 자히르: 그래도 길 위 사람에게 물과 잠자리는 필요하지. 소개장은 여기 있네. 뒷마을을 다시 "
+               L"오갈 일은 없어.";
+    if (stage_ == Stage::VisitMineHealer && npc == 96)
+        return L"리다: 돌 덕분에 덜 지친다는 말은 거짓이 아니었어요. 그래서 다들 일을 더 했죠. 피로가 없다고 "
+               L"몸이 쉬지 않아도 되는 건 아닌데. / 휘: 돌아오면 쉬는 일부터 부탁해야겠군요."
+               L" / 리다: 광부들은 가족을 먹여 살리려고 갱도에 들어갔어요. 좋은 돌이라고 나눠 준 마음까지 "
+               L"거짓이었다고 할 수는 없죠. / 휘: 그 마음과 벌어진 일을 함께 기억하겠습니다. / 리다: 노아가 "
+               L"검을 보고 있어요. 출발하기 전엔 보급상에게 등불도 받아요. 돌아와서 식사할 자리는 남겨 "
+               L"둘게요.";
+    if (stage_ == Stage::CollectLamp && npc == 85)
+        return L"마르타: 확인한 물자 수당 네 닢과 등불이야. 갱도에선 빛을 아끼지 마. 돌아오면 따뜻한 수프가 "
+               L"있어. / 휘: 그 약속은 기억해 두겠습니다."
+               L" / 마르타: 한 상자에 든 광석도 꺼내는 손은 제각각이더라. 누가 어디까지 들어갔는지는 로한이 "
+               L"제일 잘 알아. / 휘: 길과 돌아올 곳은 확인했습니다. / 마르타: 그렇다면 됐어. 영웅이 되라는 "
+               L"말은 안 해. 자기 발로 돌아오라는 말이면 충분하지. / 휘: 그쪽이 제 직업에도 어울리네요.";
     if (npc == Inn)
     {
         if (stage_ == Stage::MeetBroker)
@@ -285,6 +456,14 @@ void Quest::Talk(int npc, bool frozen, Village::Phase phase, int kills)
         return;
     switch (stage_)
     {
+    case Stage::PackForRoad:
+    case Stage::GetPortPass:
+    case Stage::HelpHerbalist:
+    case Stage::PrepareCaravan:
+    case Stage::CollectLamp:
+        Award(4, 8);
+        Advance();
+        break;
     case Stage::MeetBroker:
     case Stage::FindNextWork:
         killBaseline_ = kills;
@@ -311,6 +490,53 @@ void Quest::Talk(int npc, bool frozen, Village::Phase phase, int kills)
         Advance();
         break;
     }
+}
+bool Quest::IsInspection() const
+{
+    switch (stage_)
+    {
+    case Stage::InspectDock:
+    case Stage::InspectCargo:
+    case Stage::InspectWaterwheel:
+    case Stage::CheckGuild:
+    case Stage::InspectOreYard:
+        return true;
+    default:
+        return false;
+    }
+}
+std::wstring Quest::Inspect(Scene::Position player)
+{
+    if (!IsInspection() || Distance(player, TargetPoint()) > 2.3f)
+        return {};
+    std::wstring note;
+    switch (stage_)
+    {
+    case Stage::InspectDock:
+        note = L"부두 관리인의 인수 표식과 식량 상자가 맞는다. 빵은 아직 따뜻하다. 서쪽 길에 오를 수 있겠다.";
+        break;
+    case Stage::InspectCargo:
+        note = L"화물에는 아르덴 상인 조합과 베르겐 광산의 표식이 함께 찍혀 있다. 장신구에 쓰이는 작은 돌도 "
+               L"같은 배로 온다.";
+        break;
+    case Stage::InspectWaterwheel:
+        note =
+            L"약초 상자는 마른 선반 위에 있다. 에르나에게 전할 말이 생겼다. 미엘과 그림을 그린 뒤 알려주자.";
+        break;
+    case Stage::CheckGuild:
+        note = L"광산에서 나온 작은 돌이 항구와 숲 마을로 옮겨졌다. 누군가의 고의가 아니라 평범한 거래가 "
+               L"이어진 길이다.";
+        break;
+    case Stage::InspectOreYard:
+        note = L"등불과 붕대가 부족한 작업장의 명세다. 광부들은 돌의 도움으로 더 오래 일했다. 살아 있는 "
+               L"사람들의 이야기를 먼저 들어두자.";
+        break;
+    default:
+        return {};
+    }
+    Advance();
+    Profiler::Event("journey_site_inspected", StageKey());
+    return note;
 }
 int Quest::Record(Site site, Village::Phase phase)
 {
@@ -453,6 +679,13 @@ bool Quest::RunTests(std::string &report)
             kills += 2;
             q.Update(.1f, q.TargetPoint(), q.RequiredPhase(), kills);
         }
+        else if (q.IsInspection())
+        {
+            auto before = q.Current();
+            if (!check(q.Inspect({999, 999}).empty() && q.Current() == before, "inspection range gate"))
+                return false;
+            q.Inspect(q.TargetPoint());
+        }
         else if (q.TargetNpc() >= 0)
         {
             q.Talk(q.TargetNpc(), false, q.RequiredPhase(), kills);
@@ -494,7 +727,7 @@ bool Quest::RunTests(std::string &report)
     }
     auto reward = q.TakeReward();
     if (!check(q.Complete() && q.PageCount() == 6 && q.CoreHealth() == 0 && q.Fade() == 1 &&
-                   q.ContractsCompleted() == 2 && reward.coins == 25 && q.TakeReward().coins == 0,
+                   q.ContractsCompleted() == 7 && reward.coins == 45 && q.TakeReward().coins == 0,
                "full progression and one-time rewards"))
         return false;
     q.Talk(0, false, Village::Phase::Stillness, kills);

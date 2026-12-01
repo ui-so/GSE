@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "SceneGraph.h"
 #include <array>
 #include <string>
@@ -8,8 +8,8 @@ constexpr int VillageCount = 5, ResidentsPerVillage = 20, CitizenCount = 100, Mo
 constexpr int ActiveResidentsPerVillage = 13, ActiveCitizenCount = 65;
 bool ResidentPresent(int id);
 bool QuestResident(int id);
-constexpr int MapWidth = 189, MapHeight = 189;
-constexpr float MinX = -94.5f, MaxX = 94.5f, MinY = -94.5f, MaxY = 94.5f;
+constexpr int MapWidth = 249, MapHeight = 249;
+constexpr float MinX = -188.5f, MaxX = 60.5f, MinY = -124.5f, MaxY = 124.5f;
 constexpr float WalkingSpeed = 3.1f, VillageSpacing = 62.f, RespawnSeconds = 3.f;
 constexpr int Mara = 0, Baker = 1, Merchant = 5, Cleric = 16, Mother = 17, Child = 18, Keeper = 19;
 constexpr int StoryVillage = 2;
@@ -24,6 +24,9 @@ struct Settlement
     Scene::Position center;
 };
 const std::array<Settlement, VillageCount> &Settlements();
+Scene::Position Place(int village, Scene::Position local);
+Scene::Position FromLegacy(Scene::Position position);
+bool IsSea(Scene::Position position);
 Scene::Position Plaza(int village);
 int VillageAt(Scene::Position position);
 float RoadDistance(Scene::Position position);

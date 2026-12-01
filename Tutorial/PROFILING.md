@@ -164,3 +164,8 @@ journal_illustrations_loaded는 여섯 삽화의 시작 업로드량이다. v6�
 companion_flight_motion(ms)는 companion_update의 하위 구간이다. companion_follow_error_m(m), companion_speed_mps(m/s), companion_reanchors(count)는 실제 추종과 불연속 위치 복구를 관측한다. npc_path_smoothing(ms)는 npc_pathfinding의 하위 구간이며 npc_path_smoothing_samples(count)는 충돌 질의 작업량이다.
 
 terrain_blend_tiles_built(count)는 초기 지형 생성 시 제출된 혼합 타일 횟수다. 매 프레임 혼합 메시를 재생성하지 않으며 기존 terrain 구간·청크 컬링·드로우콜·정점 제출량으로 비용을 확인한다. 부모 구간과 하위 구간은 합산하지 않는다. --capture-natural의 여러 갱신/캡처는 성능 비교용이 아니며 실제360개 상태는 flight-motion.csv에 남긴다. 최종 동일 조건 측정과 증가 비용은 Docs/NATURAL_MOTION_V7.md를 참고한다.
+
+
+## v8 스프라이트와 현장 조사
+
+`quarterview_sprite_load`는 내장 베이크 시트 로딩 CPU ms다. `quarterview_sprite_loaded`에 resource/camera_elevation_deg/fixed_root/upload_bytes를 기록하며 `quarterview_sprite_failed`는 로딩 실패다. `journey_site_inspected`는 현재 영문 단계 키를 기록한다. 오프라인 베이크는 런타임 프로파일에 포함하지 않는다. 재현 가능한 v7/v8 시작 구간3회 비교는 Docs/FORWARD_JOURNEY_V8.md와 outputs/ForwardJourneyV8/perf에 보관한다.

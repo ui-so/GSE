@@ -106,3 +106,8 @@ NPC의 occupation, biography, routine(0~8), schedule_visit, walking_speed_mps, f
 ## 주민65명 v5
 
 현재 마을당13명, 전체65명의 실제 NPC를 수신합니다. 퀘스트 인물의 위치는 고정이고 일반 이동 속도는 v4의75%입니다. 기존 인물 ID를 보존하는 미배치 데이터 슬롯은 JSON 인원에 포함하지 않습니다. --story-integration 검증은 마을별13명과 마렌·리네·테오·엘리안·바르크·로한·노아의 고정 좌표를 함께 확인합니다.
+
+
+### v8 확장 여정
+
+v3 서사를 유지하면서 `story.steps=51`로 확장했다. 서버는 기존35단계와 신규51단계 v3 스냅샷을 함께 수신하고 범위를 벗어난 step을 거부한다. NPC facing은0~7의8방향을 허용한다. 정상 최종 상태는 의뢰7건, 보상45닢, 기록6개, 구조1명이다. UI 진행률은 수신한 step/steps를 사용한다. 배치 변경과 탐색 내용은 ../Docs/FORWARD_JOURNEY_V8.md를 참고한다.

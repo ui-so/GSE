@@ -47,8 +47,8 @@ inline Sample At(Scene::Position p)
 inline bool RunTests(std::string &report)
 {
     int blended = 0;
-    for (int x = -90; x <= 90; ++x)
-        for (int y = -90; y <= 90; ++y)
+    for (int x = int(WorldLayout::MinX) + 2; x <= int(WorldLayout::MaxX) - 2; ++x)
+        for (int y = int(WorldLayout::MinY) + 2; y <= int(WorldLayout::MaxY) - 2; ++y)
         {
             auto a = At({float(x), float(y)}), b = At({x + .02f, float(y)});
             if (a.snow < 0 || a.snow > 1 || a.canyon < 0 || a.canyon > 1 ||
@@ -56,7 +56,8 @@ inline bool RunTests(std::string &report)
                 return false;
             blended += a.snow > .05f && a.snow < .95f;
         }
-    if (blended < 500 || At({0, -62}).snow < .99f || At({0, 62}).canyon < .99f)
+    if (blended < 500 || At(WorldLayout::Settlements()[4].center).snow < .99f ||
+        At(WorldLayout::Settlements()[3].center).canyon < .99f)
         return false;
     report += "PASS: continuous biome weights across former rectangular village boundaries, broad feathered "
               "verges.\n";

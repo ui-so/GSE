@@ -257,14 +257,14 @@ void Map::Draw(int width, int height, float time) const
 {
     Profiler::Scope scope("terrain_submit_cpu");
     Profiler::GpuScope gpu("terrain");
-    for (int pass = 0; pass < 5; ++pass)
+    for (int pass = 0; pass < 6; ++pass)
     {
-        if (pass == 3)
+        if (pass == 4)
             Visuals::BeginWater(time, lake_.x, lake_.y, lake_.radiusX, lake_.radiusY);
         for (auto &chunk : chunks_)
         {
-            int chunkPass = chunk.material == ShoreMaterial   ? 4
-                            : chunk.material == WaterMaterial ? 3
+            int chunkPass = chunk.material == ShoreMaterial   ? 5
+                            : chunk.material == WaterMaterial ? 4
                                                               : chunk.blendLayer;
             if (chunkPass != pass)
                 continue;
@@ -277,7 +277,7 @@ void Map::Draw(int width, int height, float time) const
             Profiler::Add("terrain_chunks_visible");
             RenderBatch::Geometry(chunk.mesh);
         }
-        if (pass == 3)
+        if (pass == 4)
             Visuals::EndEffect();
     }
 }

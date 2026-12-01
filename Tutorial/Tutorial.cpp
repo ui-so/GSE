@@ -54,6 +54,12 @@ struct V
         return {x * s, y * s};
     }
 };
+V Relocate(V p)
+{
+    auto q = WorldLayout::FromLegacy({p.x, p.y});
+    return {q.x, q.y};
+}
+
 struct C
 {
     float r, g, b, a = 1;
@@ -285,8 +291,8 @@ void BuildRegionalRoster()
         for (int local = 0; local < WorldLayout::ResidentsPerVillage; ++local)
         {
             NPC npc = npcTemplates[selection[local]];
-            auto base = WorldLayout::Settlements()[village].center;
-            npc.p = npc.p + V{base.x, base.y};
+            auto placed = WorldLayout::Place(village, {npc.p.x, npc.p.y});
+            npc.p = {placed.x, placed.y};
             if (local == 14 || local == 15)
             {
                 auto plaza = WorldLayout::Plaza(village);
@@ -307,17 +313,17 @@ void BuildRegionalRoster()
         npcs[role.first].name = role.second;
         npcs[role.first].line = RegionalLife::Get(role.first / 20, role.first % 20).biography;
     }
-    npcs[0].p = {-6, -1.5f};
-    npcs[25].p = {68, 7};
-    npcs[38].p = {79, -7};
-    npcs[56].p = {-69, 19.5f};
-    npcs[60].p = {10, 54.2f};
-    npcs[65].p = {7, 73};
-    npcs[80].p = {-7, -73};
-    npcs[88].p = {-8, -66};
-    npcs[44].p = {-60, -7};
-    npcs[57].p = {-62, -16};
-    npcs[58].p = {-69, -11};
+    npcs[0].p = Relocate({-6, -1.5f});
+    npcs[25].p = Relocate({68, 7});
+    npcs[38].p = Relocate({79, -7});
+    npcs[56].p = Relocate({-69, 19.5f});
+    npcs[60].p = Relocate({10, 54.2f});
+    npcs[65].p = Relocate({7, 73});
+    npcs[80].p = Relocate({-7, -73});
+    npcs[88].p = Relocate({-8, -66});
+    npcs[44].p = Relocate({-60, -7});
+    npcs[57].p = Relocate({-62, -16});
+    npcs[58].p = Relocate({-69, -11});
 }
 
 V seed{0, -13}, shrine{10, -5};
@@ -405,8 +411,7 @@ constexpr TerrainBatch::Lake VillageLake{16, -7, 5.5f, 8};
 bool lake(V p)
 {
     float x = (p.x - VillageLake.x) / VillageLake.radiusX, y = (p.y - VillageLake.y) / VillageLake.radiusY;
-    return (x * x + y * y < 1 || (p.x > WorldLayout::HarborCoast(p.y) && std::abs(p.y) < 23) ||
-            WorldLayout::IsStream({p.x, p.y})) &&
+    return (x * x + y * y < 1 || WorldLayout::IsSea({p.x, p.y}) || WorldLayout::IsStream({p.x, p.y})) &&
            !WorldLayout::IsBridge({p.x, p.y});
 }
 struct CollisionShape
@@ -640,8 +645,8 @@ void initWorld()
         for (int i = 0; i < 8; ++i)
             objects.push_back({{base.x + houses[size_t(i)].x, base.y + houses[size_t(i)].y}, 1, 1, i});
     }
-    for (int x = -93; x <= 93; x += 4)
-        for (int y = -93; y <= 93; y += 4)
+    for (int x = int(MIN_X) + 2; x <= int(MAX_X) - 2; x += 4)
+        for (int y = int(MIN_Y) + 2; y <= int(MAX_Y) - 2; y += 4)
         {
             V p{float(x) + hash(x, y), float(y) + hash(y, x)};
             bool reserved = WorldLayout::VillageAt({p.x, p.y}) >= 0 || WorldLayout::IsRoad({p.x, p.y}) ||
@@ -682,9 +687,9 @@ void initWorld()
     objects.push_back({{-20, 18}, 7, 1, 2});
     objects.push_back({{0, 2}, 6, 1, 0});
     auto prop = [&](int village, SettlementArt::Prop kind, float x, float y, float scale = 1.f) {
-        auto base = WorldLayout::Settlements()[village].center;
+        auto placed = WorldLayout::Place(village, {x, y});
         objects.push_back(
-            {{base.x + x, base.y + y}, 9, scale, village * int(SettlementArt::Prop::Count) + int(kind)});
+            {{placed.x, placed.y}, 9, scale, village * int(SettlementArt::Prop::Count) + int(kind)});
     };
     for (int v = 0; v < 5; ++v)
     {
@@ -720,7 +725,7 @@ void initWorld()
     prop(0, SettlementArt::Prop::Dock, 12, -4, .65f);
     prop(1, SettlementArt::Prop::Boat, 25, -5, .95f);
     prop(1, SettlementArt::Prop::Boat, 24, 3, .7f);
-    prop(1, SettlementArt::Prop::Lighthouse, 18, 10);
+    prop(1, SettlementArt::Prop::Lighthouse, 18, -15);
     prop(1, SettlementArt::Prop::Dock, 20, -7);
     prop(1, SettlementArt::Prop::Crates, 17, -9);
     prop(1, SettlementArt::Prop::Crates, 15, -7);
@@ -741,11 +746,11 @@ void initWorld()
         prop(4, SettlementArt::Prop::Cliff, -13 + i * 6.f, -27, 1.4f);
     RebuildCollisionGrid();
     objects.push_back({{0, -18}, 7, 1, 3});
-    objects.push_back({{-71, -13}, 0, 1.6f, 0});
-    objects.push_back({{-62, -17}, 7, .8f, 6});
+    objects.push_back({Relocate({-71, -13}), 0, 1.6f, 0});
+    objects.push_back({Relocate({-62, -17}), 7, .8f, 6});
     auto &cave = tutorialScene.Create("CrystalCavernEntrance", Scene::Kind::Cave, sceneryGroup);
     caveActor = cave.GetId();
-    cave.SetWorldPosition({-10, -76});
+    cave.SetWorldPosition(WorldLayout::Place(4, {-10, -14}));
     for (int i = 0; i < 4; ++i)
     {
         auto &crystal = tutorialScene.Create(i == 3 ? "CrystalCore" : "CrystalCluster", Scene::Kind::Crystal,
@@ -810,7 +815,6 @@ void house(V p)
 }
 void person(V p, C, bool hero = false, int id = 0)
 {
-    Visuals::SoftShadow(p.x, p.y + 1, 17, .24f, .86f);
     int action =
         hero ? (moving || heroGait.weight > .02f ? 1 : 0) : (!dialog.empty() && talkingNpc == id ? 2 : 0);
     bool frozen = !hero && villageWorld.Citizens().size() > size_t(id) && villageWorld.Citizens()[id].frozen;
@@ -827,6 +831,9 @@ void person(V p, C, bool hero = false, int id = 0)
     if (hero && action == 3)
         phase = 1.f - villageWorld.AttackTime() / .25f;
 
+    const int palette = hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance;
+    Visuals::GroundContacts(p.x, p.y, palette, hero ? facing : villageWorld.Citizens()[id].facing, action,
+                            phase);
     Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
                     hero ? facing : villageWorld.Citizens()[id].facing, action, phase, frozen,
                     hero ? journey.Fade() : 0);
@@ -1002,6 +1009,12 @@ void interact()
         AdvanceDialogue();
         return;
     }
+    const auto inspection = journey.Inspect({PlayerPosition().x, PlayerPosition().y});
+    if (!inspection.empty())
+    {
+        openDialog(L"휘의 현장 기록", inspection.c_str());
+        return;
+    }
     int npc = nearest();
     talkingNpc = npc >= 0 && npc < NPC_COUNT ? npc : -1;
     if (talkingNpc >= 0)
@@ -1045,7 +1058,7 @@ void update(float dt)
         auto position = firstWorld.GetPosition(firstWorld.Player().actor);
         float traveled = std::hypot(position.x - previous.x, position.y - previous.y);
         heroStride += traveled;
-        heroGait.Update(dt, traveled, 1.6f, .125f);
+        heroGait.Update(dt, traveled, 1.6f);
         moving = std::abs(position.x - previous.x) + std::abs(position.y - previous.y) > .0001f;
         V tracked{position.x, position.y};
         camera = camera + (tracked - camera) * std::min(1.f, dt * 5);
@@ -1080,7 +1093,7 @@ void update(float dt)
         elapsed += dt;
     if (!dialog.empty() || villageWorld.IsDead())
     {
-        heroGait.Update(dt, 0, 1.6f, .125f);
+        heroGait.Update(dt, 0, 1.6f);
         return;
     }
     if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
@@ -1090,7 +1103,8 @@ void update(float dt)
     if (ActorActive(tutorialPlayer) && length(d) > 0)
     {
         moving = true;
-        facing = fabsf(d.x) > fabsf(d.y) ? (d.x < 0 ? 1 : 2) : (d.y < 0 ? 3 : 0);
+        facing = d.x && d.y ? (d.y > 0 ? (d.x < 0 ? 4 : 5) : (d.x < 0 ? 6 : 7))
+                            : (d.x ? (d.x < 0 ? 1 : 2) : (d.y < 0 ? 3 : 0));
         d = d * (1 / length(d));
         V move{(d.x + d.y) * .70710678f, (d.y - d.x) * .70710678f};
         villageFacing = {move.x, move.y};
@@ -1104,7 +1118,7 @@ void update(float dt)
     }
     const float traveled = length(PlayerPosition() - strideStart);
     heroStride += traveled;
-    heroGait.Update(dt, traveled, 1.6f, .125f);
+    heroGait.Update(dt, traveled, 1.6f);
     moving = traveled > .0001f;
     camera = camera + (PlayerPosition() - camera) * std::min(1.f, dt * 5);
 }
@@ -1122,8 +1136,7 @@ void drawWorld()
                 for (int y = int(MIN_Y) - 2; y < int(MAX_Y) + 2; ++y)
                 {
                     Scene::Position p{x + .5f, y + .5f};
-                    const bool sea = (p.x > WorldLayout::HarborCoast(p.y) && std::abs(p.y) < 23) ||
-                                     WorldLayout::IsStream(p);
+                    const bool sea = WorldLayout::IsSea({p.x, p.y}) || WorldLayout::IsStream(p);
                     TerrainBatch::Tile tile{x, y,
                                             sea                        ? 3
                                             : WorldLayout::InCavern(p) ? 5
@@ -1135,18 +1148,20 @@ void drawWorld()
                         tile.red = 1 - sample.forest * .08f;
                         tile.green = 1 + sample.forest * .05f;
                         tile.blue = 1 - sample.forest * .03f;
-                        tile.blends[0].material = sample.snow > sample.canyon ? TerrainBatch::SnowMaterial
-                                                                              : TerrainBatch::CanyonMaterial;
-                        tile.blends[1].material = sample.paving > .35f ? 1 : 2;
+                        tile.blends[0].material = TerrainBatch::CanyonMaterial;
+                        tile.blends[1].material = TerrainBatch::SnowMaterial;
+                        tile.blends[2].material = sample.paving > .35f ? 1 : 2;
                         constexpr int cx[] = {0, 1, 1, 0}, cy[] = {0, 0, 1, 1};
                         for (int corner = 0; corner < 4; ++corner)
                         {
                             auto edge =
                                 SurfaceTransitions::At({float(x + cx[corner]), float(y + cy[corner])});
+                            float total = std::max(1.f, edge.snow + edge.canyon);
+                            float snow = edge.snow / total, canyon = edge.canyon / total;
                             tile.blends[0].weights[size_t(corner)] =
-                                tile.blends[0].material == TerrainBatch::SnowMaterial ? edge.snow
-                                                                                      : edge.canyon;
-                            tile.blends[1].weights[size_t(corner)] = std::max(edge.paving, edge.path);
+                                snow < .999f ? std::clamp(canyon / (1 - snow), 0.f, 1.f) : 0;
+                            tile.blends[1].weights[size_t(corner)] = snow;
+                            tile.blends[2].weights[size_t(corner)] = std::max(edge.paving, edge.path);
                         }
                     }
                     tiles.push_back(tile);
@@ -1171,8 +1186,10 @@ void drawWorld()
             {
                 Profiler::Scope overlayScope("desaturation_overlay_rebuild");
                 std::vector<TerrainBatch::Tile> tiles;
-                for (int x = -68; x <= -56; ++x)
-                    for (int y = -22; y <= -10; ++y)
+                for (int x = int(WorldLayout::DisasterCenter().x) - 6;
+                     x <= int(WorldLayout::DisasterCenter().x) + 6; ++x)
+                    for (int y = int(WorldLayout::DisasterCenter().y) - 6;
+                         y <= int(WorldLayout::DisasterCenter().y) + 6; ++y)
                         if (villageWorld.IsFrozen({x + .5f, y + .5f}))
                             tiles.push_back({x, y, (abs(x) < 2 || abs(y + 18) < 2) ? 6 : 4,
                                              .92f + hash(x / 3, y / 3) * .10f});
@@ -1446,7 +1463,7 @@ void minimap()
         }
     for (int village = 1; village < WorldLayout::VillageCount; ++village)
     {
-        auto a = WorldLayout::Plaza(0), b = WorldLayout::Plaza(village);
+        auto a = WorldLayout::Plaza(village - 1), b = WorldLayout::Plaza(village);
         for (int step = 0; step < 124; ++step)
         {
             float t = step / 124.f;
@@ -1641,8 +1658,8 @@ void draw()
     text(43, 84, objective());
     int sec = int(elapsed);
     wchar_t t[100];
-    swprintf_s(t, L"휘와 화 · %d / 35     %02d:%02d  |  5개 지역 · 주민 65명", journey.Step(), sec / 60,
-               sec % 60);
+    swprintf_s(t, L"휘와 화 · %d / %d     %02d:%02d  |  5개 지역 · 주민 65명", journey.Step(),
+               Journey::Quest::ChapterSteps, sec / 60, sec % 60);
     text(43, 115, t, {.49f, .61f, .56f});
     if (region >= 0)
     {
@@ -1883,6 +1900,15 @@ bool RunStoryScenario(bool captureFrames)
         {
             talk(journey.TargetNpc());
         }
+        else if (journey.IsInspection())
+        {
+            auto site = journey.TargetPoint();
+            SetPlayerPosition({site.x, site.y});
+            camera = PlayerPosition();
+            interact();
+            while (!dialog.empty())
+                AdvanceDialogue();
+        }
         else if (before == Journey::Stage::RecordLake || before == Journey::Stage::RecordHarbor ||
                  before == Journey::Stage::RecordFlowers || before == Journey::Stage::RecordStillness ||
                  before == Journey::Stage::RecordArchive || before == Journey::Stage::RecordMine)
@@ -1907,7 +1933,7 @@ bool RunStoryScenario(bool captureFrames)
         {
             if (!check(!villageWorld.FamilyResolved(), "dialog alone does not rescue"))
                 return false;
-            SetPlayerPosition({-72, 18});
+            SetPlayerPosition(Relocate({-72, 18}));
             camera = PlayerPosition();
             for (int frame = 0; frame < 900 && journey.Current() == before; ++frame)
                 update(.1f);
@@ -1955,8 +1981,8 @@ bool RunStoryScenario(bool captureFrames)
             return false;
     }
     const bool okay = journey.Complete() && journey.PageCount() == 6 && journey.CoreHealth() == 0 &&
-                      journey.Fade() == 1 && journey.ContractsCompleted() == 2 &&
-                      journey.RewardCoins() == 25 && villageWorld.RescuedCount() == 1 &&
+                      journey.Fade() == 1 && journey.ContractsCompleted() == 7 &&
+                      journey.RewardCoins() == 45 && villageWorld.RescuedCount() == 1 &&
                       villageWorld.Citizens()[WorldLayout::StoryMother].frozen;
     if (captureFrames)
     {
@@ -1975,7 +2001,7 @@ void CaptureMotion()
     std::ofstream report("motion-report.txt");
     for (int direction = 0; direction < 4; ++direction)
     {
-        SetPlayerPosition({0, 18});
+        SetPlayerPosition({-10, 18});
         camera = PlayerPosition();
         heroStride = 0;
         heroGait = {};
@@ -1997,7 +2023,7 @@ void CaptureMotion()
     moving = false;
     draw();
     capture("npc-names.bmp");
-    report << "active_residents=65;name_radius_m=3.5;fixed_quest_residents=12\n";
+    report << "active_residents=65;name_radius_m=3.5;fixed_quest_residents=21\n";
     openDialog(L"마렌", L"마렌: 검을 챙겼나요? / 휘: 검도 수첩도 준비됐습니다. / 마렌: 조심해서 다녀와요.");
     for (int page = 0; page < 3; ++page)
     {
@@ -2008,7 +2034,7 @@ void CaptureMotion()
     }
     if (!dialog.empty() || keys[GLFW_KEY_SPACE] || villageWorld.AttackTime() > 0)
         validationExit = 6;
-    SetPlayerPosition({0, 18});
+    SetPlayerPosition({-10, 18});
     camera = PlayerPosition();
     for (int direction = 0; direction < 4; ++direction)
     {
@@ -2024,7 +2050,7 @@ void CaptureMotion()
             villageWorld.Update(.065f);
         }
     }
-    SetPlayerPosition({0, 40});
+    SetPlayerPosition(Relocate({0, 40}));
     camera = PlayerPosition();
     draw();
     capture("minimap-distant-objective.bmp");
@@ -2059,14 +2085,14 @@ void CaptureMotion()
 void CaptureNaturalMotion()
 {
     reset();
-    SetPlayerPosition({0, 18});
+    SetPlayerPosition({-10, 18});
     camera = PlayerPosition();
     std::ofstream trace("flight-motion.csv");
     trace << "tick,hero_x_m,hero_y_m,fox_x_m,fox_y_m,speed_mps,bank_deg,facing\n";
     for (int tick = 0; tick < 360; ++tick)
     {
-        keys['D'] = keys['S'] = tick < 120;
-        keys['A'] = keys['W'] = tick >= 120 && tick < 240;
+        keys['A'] = tick < 120;
+        keys['D'] = tick >= 120 && tick < 240;
         update(1.f / 60);
         const auto &fox = villageWorld.Familiar();
         auto p = ActorPosition(fox.actor), hero = PlayerPosition();
@@ -2079,9 +2105,9 @@ void CaptureNaturalMotion()
         }
     }
     std::fill(keys, std::end(keys), false);
-    for (auto entry : {std::pair<V, const char *>{{0, -38}, "border-snow.bmp"},
-                       std::pair<V, const char *>{{0, 38}, "border-canyon.bmp"},
-                       std::pair<V, const char *>{{-42, 0}, "border-forest.bmp"}})
+    for (auto entry : {std::pair<V, const char *>{{-124, -52}, "border-snow.bmp"},
+                       std::pair<V, const char *>{{-122, -10}, "border-canyon.bmp"},
+                       std::pair<V, const char *>{{-78, 34}, "border-forest.bmp"}})
     {
         SetPlayerPosition(entry.first);
         camera = PlayerPosition();
@@ -2089,15 +2115,40 @@ void CaptureNaturalMotion()
         capture(entry.second);
     }
     rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
-    for (int face = 0; face < 4; ++face)
+    for (int face = 0; face < 8; ++face)
         for (int frame = 0; frame < 8; ++frame)
         {
-            float x = 70.f + frame * 155, y = 150.f + face * 170;
+            float x = 70.f + frame * 155, y = 95.f + face * 90;
             line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
             Visuals::Sprite(x, y, 0, face, 1, (frame + .1f) * 1.6f / 8);
         }
     RenderBatch::Flush();
-    capture("hero-walk-32.bmp");
+    capture("hero-walk-64.bmp");
+    running = false;
+}
+void CaptureRegionalAssets()
+{
+    draw();
+    rect(0, 0, float(width), float(height), {.08f, .12f, .17f});
+    constexpr int roles[] = {0, 1, 4};
+    for (int village = 0; village < 5; ++village)
+        for (int type = 0; type < 3; ++type)
+        {
+            float x = 115.f + village * 253, y = 225.f + type * 235;
+            RenderBatch::PushMatrix();
+            RenderBatch::Translatef(x, y, 0);
+            RenderBatch::Scalef(.64f, .64f, 1);
+            SettlementArt::Building(village, roles[type], 0, 0, false);
+            RenderBatch::PopMatrix();
+            text(x - 85, y + 26,
+                 std::wstring(WorldLayout::Settlements()[village].name) + L" · " +
+                     (type == 0   ? L"여관"
+                      : type == 1 ? L"작업장"
+                                  : L"성소"),
+                 gold);
+        }
+    RenderBatch::Flush();
+    capture("regional-buildings-15.bmp");
     running = false;
 }
 void CaptureStory()
@@ -2304,6 +2355,21 @@ float routeDistance(V start, V goal)
     }
     return -1;
 }
+bool VerifyCondition(bool condition, const char *expression, int line)
+{
+    if (!condition)
+    {
+        std::ofstream failure("self-test-failure.txt");
+        failure << "line=" << line << " condition=" << expression << "\n";
+    }
+    return condition;
+}
+#define VERIFY_TEST(...)                                                                                     \
+    do                                                                                                       \
+    {                                                                                                        \
+        if (!VerifyCondition(bool(__VA_ARGS__), #__VA_ARGS__, __LINE__))                                     \
+            return 3;                                                                                        \
+    } while (false)
 int tests()
 {
     firstLevelMode = false;
@@ -2325,62 +2391,74 @@ int tests()
     };
     for (int y = -39; y < 35; y += 3)
         for (int x = -39; x < 43; x += 3)
-            assert(blocked({float(x), float(y)}) == bruteBlocked({float(x), float(y)}));
+            VERIFY_TEST(blocked({float(x), float(y)}) == bruteBlocked({float(x), float(y)}));
     auto &house = *tutorialScene.Find(objects[0].actor);
     auto original = house.GetWorldPosition();
     house.SetWorldPosition({12, 12});
     RebuildCollisionGrid();
-    assert(blocked({12, 12}));
+    VERIFY_TEST(blocked({12, 12}));
     house.SetEnabled(false);
     RebuildCollisionGrid();
-    assert(blocked({12, 12}) == bruteBlocked({12, 12}));
+    VERIFY_TEST(blocked({12, 12}) == bruteBlocked({12, 12}));
     house.SetEnabled(true);
     house.SetWorldPosition(original);
     RebuildCollisionGrid();
-    assert(npcs.size() == WorldLayout::CitizenCount);
-    assert((MAX_X - MIN_X) * (MAX_Y - MIN_Y) == WorldLayout::MapWidth * WorldLayout::MapHeight);
-    assert(beasts.size() == 15);
+    VERIFY_TEST(npcs.size() == WorldLayout::CitizenCount);
+    VERIFY_TEST((MAX_X - MIN_X) * (MAX_Y - MIN_Y) == WorldLayout::MapWidth * WorldLayout::MapHeight);
+    VERIFY_TEST(beasts.size() == 15);
     for (int i = 0; i < NPC_COUNT; i++)
     {
         if (!WorldLayout::ResidentPresent(i))
             continue;
-        assert(!blocked(ActorPosition(npcActors[i])));
-        assert(routeDistance(PlayerPosition(), ActorPosition(npcActors[i])) >= 0);
+        VERIFY_TEST(!blocked(ActorPosition(npcActors[i])));
+        VERIFY_TEST(routeDistance(PlayerPosition(), ActorPosition(npcActors[i])) >= 0);
         SetPlayerPosition(ActorPosition(npcActors[i]));
-        assert(nearest() == i);
+        VERIFY_TEST(nearest() == i);
     }
     for (int village = 1; village < WorldLayout::VillageCount; ++village)
     {
-        auto a = WorldLayout::Plaza(0), b = WorldLayout::Plaza(village);
+        auto a = WorldLayout::Plaza(village - 1), b = WorldLayout::Plaza(village);
         for (int step = 0; step <= 248; ++step)
         {
             float t = step / 248.f;
-            assert(!blocked({a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t}));
+            V point{a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t};
+            if (blocked(point))
+            {
+                std::ofstream detail("road-block.txt");
+                detail << "edge=" << village << " x=" << point.x << " y=" << point.y
+                       << " water=" << lake(point) << "\n";
+                for (const auto &object : objects)
+                    if (length(ActorPosition(object.actor) - point) < 5)
+                        detail << "object=" << object.type << " id=" << object.id
+                               << " x=" << ActorPosition(object.actor).x
+                               << " y=" << ActorPosition(object.actor).y << "\n";
+            }
+            VERIFY_TEST(!blocked(point));
         }
     }
     reset();
-    assert(tutorialScene.IsValid());
+    VERIFY_TEST(tutorialScene.IsValid());
     auto count = tutorialScene.Size();
     auto &group = *tutorialScene.Find(characterGroup);
     V beforeGroup = PlayerPosition();
     group.SetLocalPosition({1, 2});
-    assert(length(PlayerPosition() - beforeGroup - V{1, 2}) < .001f);
+    VERIFY_TEST(length(PlayerPosition() - beforeGroup - V{1, 2}) < .001f);
     group.SetLocalPosition({0, 0});
     group.SetEnabled(false);
     V beforeDisabled = ActorPosition(beasts[0].actor);
     updateWildlife(.1f);
-    assert(length(ActorPosition(beasts[0].actor) - beforeDisabled) < .001f);
+    VERIFY_TEST(length(ActorPosition(beasts[0].actor) - beforeDisabled) < .001f);
     group.SetEnabled(true);
-    assert(tutorialScene.Size() == count);
+    VERIFY_TEST(tutorialScene.Size() == count);
     V first = ActorPosition(beasts[0].actor);
     for (int i = 0; i < 300; i++)
         updateWildlife(.02f);
-    assert(length(ActorPosition(beasts[0].actor) - first) > .01f);
+    VERIFY_TEST(length(ActorPosition(beasts[0].actor) - first) > .01f);
     for (auto &a : beasts)
-        assert(!blocked(ActorPosition(a.actor)));
+        VERIFY_TEST(!blocked(ActorPosition(a.actor)));
     SetPlayerPosition(ActorPosition(beasts[0].actor) + V{1, 0});
     updateWildlife(.02f);
-    assert(beasts[0].fleeing);
+    VERIFY_TEST(beasts[0].fleeing);
     reset();
     float route = 0;
     V stops[] = {
@@ -2388,29 +2466,29 @@ int tests()
     for (size_t i = 0; i + 1 < std::size(stops); i++)
     {
         float d = routeDistance(stops[i], stops[i + 1]);
-        assert(d >= 0);
+        VERIFY_TEST(d >= 0);
         route += d;
     }
-    assert(route / 3.1f + 180 < 300);
+    VERIFY_TEST(route / 3.1f + 180 < 300);
     std::ofstream report("self-test-report.txt");
     report << "Collision-aware route distance: " << route
            << " m\nIntro-only walking plus interaction allowance: " << route / 3.1f + 180 << " seconds\n";
-    assert(!blocked(ActorPosition(shrineActor)));
-    assert(!blocked(ActorPosition(seedActor)));
-    assert(!blocked(PlayerPosition()));
-    assert(blocked({16, -7}));
-    assert(RunStoryScenario(false));
+    VERIFY_TEST(!blocked(ActorPosition(shrineActor)));
+    VERIFY_TEST(!blocked(ActorPosition(seedActor)));
+    VERIFY_TEST(!blocked(PlayerPosition()));
+    VERIFY_TEST(blocked({16, -7}));
+    VERIFY_TEST(RunStoryScenario(false));
     reset();
-    assert(journey.Step() == 0 && !finished && dialog.empty() && !journalOpen);
+    VERIFY_TEST(journey.Step() == 0 && !finished && dialog.empty() && !journalOpen);
     float e = elapsed;
     paused = true;
     update(1);
-    assert(elapsed == e);
+    VERIFY_TEST(elapsed == e);
     paused = false;
     keys['W'] = true;
     V before = PlayerPosition();
     update(.1f);
-    assert(PlayerPosition().x < before.x && PlayerPosition().y < before.y);
+    VERIFY_TEST(PlayerPosition().x < before.x && PlayerPosition().y < before.y);
     keys['W'] = false;
     reset();
     keys['W'] = true;
@@ -2419,28 +2497,28 @@ int tests()
     reset();
     keys['W'] = keys['D'] = true;
     update(.1f);
-    assert(fabsf(length(PlayerPosition() - V{0, 2}) - straight) < .001f);
+    VERIFY_TEST(fabsf(length(PlayerPosition() - V{0, 2}) - straight) < .001f);
     reset();
     openDialog(L"test", L"test");
     V stationary = PlayerPosition();
     keys['W'] = true;
     update(.1f);
-    assert(length(PlayerPosition() - stationary) < .001f && elapsed > .09f);
+    VERIFY_TEST(length(PlayerPosition() - stationary) < .001f && elapsed > .09f);
     openDialog(L"test", L"마렌: 첫 번째 말. / 휘: 두 번째 답. / 마렌: 마지막 말.");
-    assert(dialogPages.size() == 3 && dialogPage == 0);
+    VERIFY_TEST(dialogPages.size() == 3 && dialogPage == 0);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
-    assert(dialogPage == 1 && !dialog.empty());
+    VERIFY_TEST(dialogPage == 1 && !dialog.empty());
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_REPEAT, 0);
-    assert(dialogPage == 1);
+    VERIFY_TEST(dialogPage == 1);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
-    assert(dialogPage == 2);
+    VERIFY_TEST(dialogPage == 2);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
     update(.016f);
-    assert(dialog.empty() && !keys[GLFW_KEY_SPACE] && villageWorld.AttackTime() == 0);
+    VERIFY_TEST(dialog.empty() && !keys[GLFW_KEY_SPACE] && villageWorld.AttackTime() == 0);
     OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
-    assert(PaginateDialogue(std::wstring(250, L'가')).size() == 3);
+    VERIFY_TEST(PaginateDialogue(std::wstring(250, L'가')).size() == 3);
     reset();
     // Exercise the actual WASD update at normal speed along all four road edges.
     for (int village = 1; village < WorldLayout::VillageCount; ++village)
@@ -2448,19 +2526,20 @@ int tests()
         reset();
         for (const auto &monster : villageWorld.Monsters())
             tutorialScene.Find(monster.actor)->SetEnabled(false);
-        auto start = WorldLayout::Plaza(0), goal = WorldLayout::Plaza(village);
+        auto start = WorldLayout::Plaza(village - 1), goal = WorldLayout::Plaza(village);
         SetPlayerPosition({start.x, start.y});
-        keys['D'] = village == 1 || village == 4;
-        keys['S'] = village == 1 || village == 3;
-        keys['A'] = village == 2 || village == 3;
-        keys['W'] = village == 2 || village == 4;
-        for (int step = 0; step < 200; ++step)
-            update(.1f);
-        assert(length(PlayerPosition() - V{goal.x, goal.y}) < .02f);
+        keys['A'] = village == 1;
+        keys['W'] = village == 2 || village == 3;
+        keys['D'] = village == 4;
+        const float seconds = std::hypot(goal.x - start.x, goal.y - start.y) / 3.1f;
+        for (int step = 0; step < int(seconds / .05f); ++step)
+            update(.05f);
+        update(seconds - int(seconds / .05f) * .05f);
+        VERIFY_TEST(length(PlayerPosition() - V{goal.x, goal.y}) < .02f);
     }
     reset();
-    report
-        << "PASS: four clear plaza roads, actual WASD normal-speed travel=20 seconds per connected edge.\n";
+    report << "PASS: four clear plaza roads, actual WASD normal-speed travel=18-27 seconds per connected "
+              "edge.\n";
     report << "PASS: 65 NPC interactions/reachability, five connected villages, 15 wildlife spawns, "
               "movement/collision/flee behavior.\n";
     report << "PASS: quest order, premature interaction, reachability, collision, pause, movement, diagonal "
@@ -2470,9 +2549,11 @@ int tests()
     bool villageOkay = villageWorld.RunTests(villageReport);
     report << villageReport;
     report.flush();
-    assert(villageOkay);
+    VERIFY_TEST(villageOkay);
     return 0;
 }
+
+#undef VERIFY_TEST
 void PublishMonitoring()
 {
     Profiler::Scope scope("monitor_collect");
@@ -2765,6 +2846,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
     initWorld();
     bool motionShot = wcsstr(command, L"--capture-motion") != nullptr;
     bool naturalShot = wcsstr(command, L"--capture-natural") != nullptr;
+    bool artShot = wcsstr(command, L"--capture-art-v8") != nullptr;
     bool regionalShot = wcsstr(command, L"--capture-region") != nullptr;
     bool storyShot = wcsstr(command, L"--capture-story") != nullptr;
     bool levelShot = wcsstr(command, L"--capture-level") != nullptr;
@@ -2779,7 +2861,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         for (int i = 0; i < 600; ++i)
             villageWorld.Update(.1f);
         villageWorld.Respawn();
-        SetPlayerPosition({-10, 31});
+        SetPlayerPosition(Relocate({-10, 31}));
         camera = PlayerPosition();
     }
     if (wcsstr(command, L"--benchmark-rapid"))
@@ -2787,7 +2869,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         firstLevelMode = false;
         villageWorld.AdvanceEvent();
         villageWorld.AdvanceEvent();
-        SetPlayerPosition({-62, -13});
+        SetPlayerPosition(Relocate({-62, -13}));
         camera = PlayerPosition();
         for (int i = 0; i < 20; ++i)
             villageWorld.Update(.1f);
@@ -2838,7 +2920,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
             Profiler::GpuScope gpu("render_total");
             draw();
         }
-        if (naturalShot)
+        if (artShot)
+            CaptureRegionalAssets();
+        else if (naturalShot)
             CaptureNaturalMotion();
         else if (motionShot)
             CaptureMotion();
@@ -2862,7 +2946,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
                 capture(("art-village-" + std::to_string(village + 1) + ".bmp").c_str());
                 captureSketch = false;
             }
-            SetPlayerPosition({-10, 31});
+            SetPlayerPosition(Relocate({-10, 31}));
             camera = PlayerPosition();
             draw();
             capture("region-forest-road.bmp");
@@ -2963,7 +3047,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
             villageWorld.AdvanceEvent();
             villageWorld.Update(.1f);
             SetPlayerPosition({0, -13});
-            camera = {-62, -16};
+            camera = Relocate({-62, -16});
             draw();
             capture("village-stillness.bmp");
             reset();

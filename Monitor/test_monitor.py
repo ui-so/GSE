@@ -45,7 +45,9 @@ class Tests(unittest.TestCase):
         npc.update(occupation='등대지기',biography='신중한 주민',routine=4,schedule_visit=6,facing=2,
                    walking_speed_mps=1.35,goal=dict(x=3,y=5))
         validate(value)
-        for key,bad in [('routine',9),('facing',4),('walking_speed_mps',float('nan')),
+        npc['facing']=7
+        validate(value)
+        for key,bad in [('routine',9),('facing',8),('walking_speed_mps',float('nan')),
                         ('schedule_visit',-1),('goal',dict(x=0,y=float('inf')))]:
             invalid=copy.deepcopy(value);invalid['worlds'][0]['npcs'][0][key]=bad
             with self.assertRaises(ValueError):validate(invalid)
@@ -75,7 +77,11 @@ class Tests(unittest.TestCase):
             repeatable_contract=False,companion_state='wary',disaster_kind='crystal_network_rapid',
             core_health=24,hwi_fade=.7,journal_pages=6,clusters_remaining=0,people_unlocked=True,ending=False)
         validate(value)
-        for key,bad in [('step',36),('hwi_fade',float('nan')),('hwi_fade',1.1),('core_health',97),
+        expanded=copy.deepcopy(value);expanded['story'].update(step=51,steps=51)
+        validate(expanded)
+        expanded['story']['step']=52
+        with self.assertRaises(ValueError):validate(expanded)
+        for key,bad in [('steps',50),('step',36),('hwi_fade',float('nan')),('hwi_fade',1.1),('core_health',97),
                         ('journal_pages',7),('clusters_remaining',4),('ending',1),('family_rescued',2)]:
             invalid=copy.deepcopy(value);invalid['story'][key]=bad
             with self.assertRaises(ValueError):validate(invalid)
@@ -140,7 +146,7 @@ def integration(exe, output):
         assert all(not m['worlds'][0]['simulated'] for m in messages.values() if m['active_world_id']=='first_level')
         for m in messages.values():
             validate(m);v=m['worlds'][0]
-            assert m['story']['version']==3 and m['story']['steps']==35
+            assert m['story']['version']==3 and m['story']['steps']==51
             villages=[w for w in m['worlds'] if w['kind']=='village']
             assert len(villages)==5
             assert all(w['counts']['npc_total']==13 and len(w['npcs'])==13 for w in villages)
@@ -192,13 +198,13 @@ def story_integration(exe,output):
                         if name in npc['name']:positions.add((npc['position']['x'],npc['position']['y']))
             assert len(positions)==1,(name,positions)
 
-        assert stories[0]['step']==0 and stories[-1]['step']==35
-        assert all(s['version']==3 and s['steps']==35 for s in stories)
+        assert stories[0]['step']==0 and stories[-1]['step']==51
+        assert all(s['version']==3 and s['steps']==51 for s in stories)
         assert any(s['disaster_kind']=='ordinary_signs' for s in stories)
         assert any(s['disaster_kind']=='crystal_network_rapid' for s in stories)
         assert any(s['stage']=='escort_miel' and s['family_rescued']==0 for s in stories)
         assert stories[-1]['family_rescued']==1 and stories[-1]['journal_pages']==6
-        assert stories[-1]['contracts_completed']==2 and stories[-1]['reward_coins']==25
+        assert stories[-1]['contracts_completed']==7 and stories[-1]['reward_coins']==45
         assert stories[-1]['core_health']==0 and stories[-1]['hwi_fade']==1
         assert stories[-1]['ending'] and not stories[-1]['repeatable_contract']
         (output/'story-snapshots.json').write_text(json.dumps(ordered,ensure_ascii=False,indent=2),encoding='utf-8')

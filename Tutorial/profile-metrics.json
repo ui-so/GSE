@@ -973,6 +973,26 @@
       "name": "npc_path_smoothing_samples",
       "kind": "counter",
       "unit": "count"
+    },
+    {
+      "name": "quarterview_sprite_load",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "quarterview_sprite_loaded",
+      "kind": "event",
+      "unit": "text"
+    },
+    {
+      "name": "quarterview_sprite_failed",
+      "kind": "event",
+      "unit": "text"
+    },
+    {
+      "name": "journey_site_inspected",
+      "kind": "event",
+      "unit": "text"
     }
   ],
   "frame_fields": {

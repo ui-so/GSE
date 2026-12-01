@@ -111,6 +111,7 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
         if (c.courier)
         {
             c.timer = 1 + float(i % 7) * .2f;
+            c.circuit = local == 14 ? 0 : 1;
             c.walkingSpeed = WorldLayout::WalkingSpeed * .75f;
         }
         if (local == 1)
@@ -324,7 +325,7 @@ void World::SetPhase(Phase phase)
         Position goal = c.home;
         if (phase >= Phase::Evacuation && c.reaction != Reaction::Stay && i != WorldLayout::StoryMother &&
             i != WorldLayout::StoryChild)
-            goal = {-68.f + float(i % 8) * 1.7f, 18.f + float((i % 20) / 8) * 1.7f};
+            goal = WorldLayout::Place(2, {-6.f + float(i % 8) * 1.7f, 18.f + float((i % 20) / 8) * 1.7f});
         Plan(c, goal);
     }
     RebuildStatistics(-1);
@@ -397,6 +398,7 @@ void World::Update(float dt, int talking)
     for (size_t i = 0; i < citizens_.size(); ++i)
     {
         auto &c = citizens_[i];
+        const float stride = RegionalLife::Get(c.homeVillage, int(i) % 20).appearance == 7 ? .648f : .9f;
         c.walking = false;
         if (!Active(c.actor))
             continue;
@@ -411,7 +413,7 @@ void World::Update(float dt, int talking)
         ExchangeRumors(c);
         if (int(i) == talking)
         {
-            c.gait.Update(dt, 0, .9f);
+            c.gait.Update(dt, 0, stride);
             continue;
         }
         auto before = GetPosition(c.actor);
@@ -441,7 +443,7 @@ void World::Update(float dt, int talking)
         if (c.rescued)
         {
             c.walking = false;
-            c.gait.Update(dt, 0, .9f);
+            c.gait.Update(dt, 0, stride);
             continue;
         }
         if (c.step < c.route.size())
@@ -468,8 +470,13 @@ void World::Update(float dt, int talking)
                 int current = WorldLayout::VillageAt(GetPosition(c.actor));
                 if (current < 0)
                     current = c.homeVillage;
-                c.destination =
-                    current == 0 ? (c.homeVillage == 0 ? 1 + (c.circuit++ % 4) : c.homeVillage) : 0;
+                int direction = (c.circuit & 1) ? -1 : 1;
+                c.destination = current + direction;
+                if (c.destination < 0 || c.destination >= WorldLayout::VillageCount)
+                {
+                    c.circuit ^= 1;
+                    c.destination = current - direction;
+                }
                 Plan(c, WorldLayout::Plaza(c.destination));
                 if (c.route.empty())
                 {
@@ -509,7 +516,7 @@ void World::Update(float dt, int talking)
             Profiler::Add("npc_distance_walked_m", distance);
         }
         c.animation += distance;
-        c.gait.Update(dt, distance, .9f);
+        c.gait.Update(dt, distance, stride);
         ExchangeRumors(c);
     }
     int budget = 4;
@@ -1127,7 +1134,7 @@ bool World::RunTests(std::string &report)
     for (const auto &r : receipts_)
         if (!check(Distance(r.position, WorldLayout::Plaza(r.village)) < 1.8f, "delivery position evidence"))
             return false;
-    for (int i = 0; i < 500; ++i)
+    for (int i = 0; i < 1600; ++i)
         Update(.1f);
     for (int village = 1; village < 5; ++village)
         if (!check((statistics_[village].rumors & 1) != 0, "connected rumor routes"))

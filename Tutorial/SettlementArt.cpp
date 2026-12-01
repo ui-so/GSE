@@ -59,6 +59,25 @@ void Disc(Mesh &m, float radius, float z, Color color)
                  {std::cos(b) * radius, std::sin(b) * radius, z}, color);
     }
 }
+void Barrel(Mesh &m, float x, float y)
+{
+    for (int i = 0; i < 12; ++i)
+    {
+        float a = i * 6.2831853f / 12, b = (i + 1) * 6.2831853f / 12;
+        Color c = i % 3 ? grain : wood;
+        Quad(m, {x + std::cos(a) * .22f, y + std::sin(a) * .22f, 1},
+             {x + std::cos(b) * .22f, y + std::sin(b) * .22f, 1},
+             {x + std::cos(b) * .25f, y + std::sin(b) * .25f, 24},
+             {x + std::cos(a) * .25f, y + std::sin(a) * .25f, 24}, c);
+        Triangle(m, {x, y, 24}, {x + std::cos(a) * .25f, y + std::sin(a) * .25f, 24},
+                 {x + std::cos(b) * .25f, y + std::sin(b) * .25f, 24}, grain);
+        for (float z : {4.f, 19.f})
+            Quad(m, {x + std::cos(a) * .255f, y + std::sin(a) * .255f, z},
+                 {x + std::cos(b) * .255f, y + std::sin(b) * .255f, z},
+                 {x + std::cos(b) * .255f, y + std::sin(b) * .255f, z + 2},
+                 {x + std::cos(a) * .255f, y + std::sin(a) * .255f, z + 2}, ink);
+    }
+}
 Mesh Generate(Prop kind, int region)
 {
     Mesh m;
@@ -268,6 +287,18 @@ Mesh Generate(Prop kind, int region)
         Box(m, 0, 0, .9f, .025f, 47, 90, region == 2 ? Color{.31f, .51f, .36f} : Color{.29f, .34f, .51f});
         Box(m, .1f, .03f, .7f, .02f, 57, 61, gold);
     }
+    if (kind == Prop::Crates || kind == Prop::Market)
+    {
+        Barrel(m, 1.1f, -.2f);
+        for (int i = 0; i < 5; ++i)
+        {
+            Box(m, -.96f + i * .40f, .62f, .025f, .025f, 2, 20, ink);
+            Box(m, -.98f + i * .40f, .65f, .05f, .02f, 4, 6, gold);
+        }
+        Box(m, -1.15f, .72f, .10f, .10f, 1, 42, wood);
+        Box(m, -1.24f, .74f, .28f, .24f, 35, 48, ink);
+        Box(m, -1.19f, .79f, .18f, .17f, 37, 45, gold);
+    }
     return m;
 }
 Mesh Cached(Prop kind, int region)
@@ -278,7 +309,7 @@ Mesh Cached(Prop kind, int region)
         std::uint32_t count = 0;
         std::array<RenderBatch::ModelVertex, capacity> vertices{};
     };
-    auto data = AssetCache::LoadOrCreate("settlement-prop-v4b-" + std::to_string(region) + "-" +
+    auto data = AssetCache::LoadOrCreate("settlement-prop-v8-" + std::to_string(region) + "-" +
                                              std::to_string(int(kind)),
                                          sizeof(Cache), [kind, region, capacity]() {
                                              auto m = Generate(kind, region);

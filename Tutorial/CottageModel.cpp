@@ -1,4 +1,4 @@
-﻿#include "CottageModel.h"
+#include "CottageModel.h"
 #include "AssetCache.h"
 #include "Isometric.h"
 #include "Profiler.h"
@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <cstdint>
+#include <set>
 
 namespace CottageModel
 {
@@ -73,9 +74,174 @@ Point Roof(float side, float across, float along, float lift = 0)
 {
     return {side * 1.52f * across, -1.43f + 2.86f * along, Ridge - 38 * across + lift};
 }
+void Block(Mesh &m, float x, float y, float width, float depth, float low, float high, Color c)
+{
+    Quad(m, {x, y + depth, low}, {x + width, y + depth, low}, {x + width, y + depth, high},
+         {x, y + depth, high}, c);
+    Quad(m, {x + width, y + depth, low}, {x + width, y, low}, {x + width, y, high},
+         {x + width, y + depth, high}, {c.r * .68f, c.g * .72f, c.b * .8f});
+    Quad(m, {x, y, high}, {x + width, y, high}, {x + width, y + depth, high}, {x, y + depth, high},
+         {c.r * 1.08f, c.g * 1.08f, c.b * 1.08f});
+}
+void Cylinder(Mesh &m, float x, float y, float radius, float low, float high, Color c)
+{
+    for (int i = 0; i < 12; ++i)
+    {
+        float a = i * 6.2831853f / 12, b = (i + 1) * 6.2831853f / 12;
+        Point p{x + std::cos(a) * radius, y + std::sin(a) * radius, low};
+        Point q{x + std::cos(b) * radius, y + std::sin(b) * radius, low};
+        float shade = .72f + .20f * std::max(0.f, std::sin(a));
+        Quad(m, p, q, {q.x, q.y, high}, {p.x, p.y, high}, {c.r * shade, c.g * shade, c.b * shade});
+        Triangle(m, {x, y, high}, {p.x, p.y, high}, {q.x, q.y, high}, c);
+    }
+}
+void Arch(Mesh &m, float x, float y, float low, Color c)
+{
+    for (int i = 0; i < 10; ++i)
+    {
+        float a = i * 3.14159265f / 10, b = (i + 1) * 3.14159265f / 10;
+        Quad(m, {x + std::cos(a) * .38f, y, low + std::sin(a) * 22},
+             {x + std::cos(b) * .38f, y, low + std::sin(b) * 22},
+             {x + std::cos(b) * .28f, y, low + std::sin(b) * 17},
+             {x + std::cos(a) * .28f, y, low + std::sin(a) * 17}, c);
+    }
+}
+void RegionalFacility(Mesh &m, int region, int role)
+{
+    if (role != 0 && role != 1 && role != 4)
+        return;
+    const Color walls[] = {
+        {.58f, .53f, .42f}, {.39f, .49f, .55f}, {.32f, .42f, .28f}, {.61f, .44f, .30f}, {.47f, .54f, .59f}};
+    Color wall = walls[region];
+    // Common stone step bevels, door lantern and projecting hand-painted timber sign.
+    for (int i = 0; i < 3; ++i)
+        Block(m, .05f, 1.42f + i * .18f, 1.25f, .20f, 0, 9 - i * 2.f, Slate);
+    Block(m, -1.11f, 1.45f, .08f, .09f, 38, 61, Timber);
+    Block(m, -1.22f, 1.49f, .27f, .25f, 35, 47, Ink);
+    Block(m, -1.18f, 1.55f, .19f, .20f, 37, 44, Amber);
+    Block(m, .86f, 1.42f, .06f, .12f, 52, 66, Timber);
+    Block(m, .30f, 1.58f, .62f, .08f, 50, 63, Ink);
+    Block(m, .34f, 1.68f, .54f, .03f, 52, 61, role == 4 ? Moss : TimberLight);
+    if (role == 0)
+    {
+        // Deep covered porch and a dormer distinguish inns from domestic houses.
+        for (float x : {-1.18f, 1.18f})
+            Block(m, x, 2.05f, .08f, .08f, 5, 47, Timber);
+        Quad(m, {-1.35f, 1.35f, 53}, {1.35f, 1.35f, 53}, {1.35f, 2.25f, 42}, {-1.35f, 2.25f, 42}, Moss);
+        for (int i = 0; i < 9; ++i)
+            Block(m, -1.20f + i * .30f, 2.13f, .045f, .05f, 11, 24, TimberLight);
+        Block(m, -1.2f, 2.13f, 2.45f, .05f, 23, 26, Timber);
+        Block(m, -.42f, 1.0f, .84f, .44f, 74, 94, wall);
+        Triangle(m, {-.50f, 1.48f, 94}, {.50f, 1.48f, 94}, {0, 1.48f, 110}, Slate);
+        Block(m, -.22f, 1.48f, .44f, .03f, 79, 91, Ink);
+        Block(m, -.17f, 1.52f, .34f, .02f, 81, 89, Amber);
+    }
+    if (role == 1)
+    {
+        // Open furnace, masonry bellows chamber, stone workbench and metal racks.
+        Block(m, -1.12f, 1.46f, .85f, .45f, 8, 35, Ink);
+        Arch(m, -.70f, 1.93f, 20, wall);
+        Block(m, -1.02f, 1.97f, .65f, .02f, 9, 22, {.80f, .31f, .12f});
+        Block(m, -.90f, 2.0f, .40f, .02f, 9, 17, Amber);
+        Block(m, .25f, 1.80f, .85f, .55f, 3, 13, Slate);
+        Block(m, .53f, 1.88f, .18f, .25f, 13, 30, Ink);
+        Block(m, .34f, 1.84f, .57f, .35f, 28, 34, TimberLight);
+        for (int i = 0; i < 3; ++i)
+            Block(m, 1.34f, -.90f + i * .32f, .08f, .08f, 10, 51, Timber);
+    }
+    if (region == 0)
+    {
+        // Lakeside timber, fish-drying rail and flower boxes.
+        for (int i = 0; i < 4; ++i)
+            Block(m, -1.32f, 1.44f, .05f, .06f, 15 + i * 9.f, 18 + i * 9.f, TimberLight);
+        Block(m, -.98f, 1.48f, .62f, .28f, 20, 25, Timber);
+        for (int i = 0; i < 4; ++i)
+            Cylinder(m, -.90f + i * .15f, 1.63f, .055f, 25, 29, Moss);
+        if (role == 4)
+        {
+            Arch(m, 0, 1.45f, 45, wall);
+            Block(m, -.09f, .20f, .18f, .15f, 144, 162, Amber);
+            Block(m, -.28f, .20f, .56f, .15f, 153, 157, Amber);
+        }
+    }
+    if (region == 1)
+    {
+        // Weatherboard harbour facades, ropes, blue glazed canopy and a lantern turret.
+        for (int i = 0; i < 6; ++i)
+            Block(m, -1.31f, 1.43f, 2.62f, .035f, 18 + i * 6.f, 19 + i * 6.f, TimberLight);
+        Cylinder(m, -1.48f, 1.62f, .19f, 0, 25, Timber);
+        for (int i = 0; i < 3; ++i)
+            Cylinder(m, -1.48f, 1.62f, .20f, 4 + i * 8.f, 6 + i * 8.f, Ink);
+        if (role == 4)
+        {
+            Cylinder(m, 0, 0, .51f, 100, 154, wall);
+            Cylinder(m, 0, 0, .61f, 153, 158, Ink);
+            Cylinder(m, 0, 0, .43f, 158, 175, Amber);
+            for (float side : {-1.f, 1.f})
+                Block(m, side * .38f, .18f, .05f, .05f, 156, 179, Timber);
+        }
+    }
+    if (region == 2)
+    {
+        // Curved root braces, moss layers and crystal-inlaid forest shrine.
+        for (float side : {-1.f, 1.f})
+            Quad(m, {side * 1.48f, 1.45f, 2}, {side * .88f, 1.45f, 5}, {side * 1.14f, 1.45f, 58},
+                 {side * 1.38f, 1.45f, 75}, Timber);
+        for (int i = 0; i < 7; ++i)
+            Cylinder(m, -1.10f + i * .31f, 1.48f, .07f, 61, 65 + float(i % 2) * 2.f, Moss);
+        if (role == 4)
+        {
+            Arch(m, 0, 1.48f, 44, TimberLight);
+            Triangle(m, {0, 1.6f, 72}, {-.16f, 1.6f, 53}, {0, 1.6f, 42}, {.39f, .69f, .73f});
+            Triangle(m, {0, 1.6f, 72}, {0, 1.6f, 42}, {.17f, 1.6f, 55}, {.40f, .41f, .64f});
+        }
+    }
+    if (region == 3)
+    {
+        // Sandstone arcade and parapets replace a generic northern cottage silhouette.
+        for (float x : {-1.05f, 0.f, 1.05f})
+        {
+            Block(m, x - .08f, 1.96f, .16f, .18f, 0, 40, wall);
+            Arch(m, x, 2.15f, 40, wall);
+        }
+        for (int i = 0; i < 7; ++i)
+            Block(m, -1.4f + i * .44f, -1.40f, .30f, .22f, 72, 82, wall);
+        for (int i = 0; i < 5; ++i)
+            Block(m, 1.28f, -1.1f + i * .5f, .22f, .32f, 72, 82, wall);
+        if (role == 4)
+            Cylinder(m, 0, 0, .52f, 95, 145, wall);
+    }
+    if (region == 4)
+    {
+        // Insulating log beams, layered snow eaves and riveted mine-work signs.
+        for (int i = 0; i < 5; ++i)
+            Block(m, -1.32f, 1.45f, 2.64f, .08f, 17 + i * 9.f, 21 + i * 9.f, TimberLight);
+        Block(m, -1.4f, 1.4f, 2.8f, .12f, 67, 72, {.76f, .84f, .88f});
+        Cylinder(m, -1.40f, 1.6f, .20f, 0, 22, Timber);
+        for (int i = 0; i < 3; ++i)
+            Cylinder(m, -1.4f, 1.6f, .21f, 4 + i * 7.f, 6 + i * 7.f, Ink);
+        if (role == 1)
+        {
+            Block(m, .5f, -.4f, .5f, .6f, 90, 160, Slate);
+            for (int i = 0; i < 5; ++i)
+                Block(m, .49f, -.41f, .52f, .62f, 104 + i * 10.f, 106 + i * 10.f, Ink);
+        }
+    }
+}
 Mesh Generate(int region = 0, int role = 6)
 {
     Mesh mesh;
+    const float ridge = region == 3 ? 74.f : region == 4 ? 113.f : 101.f;
+    auto roofPoint = [&](float side, float across, float along, float lift = 0.f) {
+        auto p = Roof(side, across, along, lift);
+        if (region == 3)
+            p.z = 74 + lift;
+        if (region == 4)
+            p.z = 113 - 49 * across + lift;
+        if (region == 2)
+            p.z = 101 - 38 * across + std::sin(across * 3.14159265f) * 3 + lift;
+        return p;
+    };
     constexpr Color walls[] = {
         {.62f, .59f, .48f}, {.45f, .55f, .59f}, {.41f, .48f, .34f}, {.66f, .45f, .31f}, {.48f, .53f, .59f}};
     constexpr Color roofs[] = {
@@ -124,16 +290,17 @@ Mesh Generate(int region = 0, int role = 6)
     Panel(mesh, true, .59f, .82f, 37, 39, Ink);
     Panel(mesh, true, .76f, .78f, 27, 29, Amber);
     // Front gable, vertical king post and diagonal roof braces.
-    Triangle(mesh, Facade(true, 0, Eaves), Facade(true, 1, Eaves), Facade(true, .5f, Ridge), Slate);
-    Beam(mesh, true, .01f, .50f, Eaves, Ridge);
-    Beam(mesh, true, .99f, .50f, Eaves, Ridge);
-    Panel(mesh, true, .48f, .52f, Eaves, Ridge, Timber);
+    Triangle(mesh, Facade(true, 0, Eaves), Facade(true, 1, Eaves), Facade(true, .5f, ridge), Slate);
+    Beam(mesh, true, .01f, .50f, Eaves, ridge);
+    Beam(mesh, true, .99f, .50f, Eaves, ridge);
+    Panel(mesh, true, .48f, .52f, Eaves, ridge, Timber);
     for (float u : {.25f, .75f})
-        Panel(mesh, true, u - .018f, u + .018f, Eaves, Ridge - 18, Timber);
+        Panel(mesh, true, u - .018f, u + .018f, Eaves, ridge - 18, Timber);
     // Tile seams and bevels are generated on the roof planes, never in screen coordinates.
     for (float side : {-1.f, 1.f})
     {
-        Quad(mesh, Roof(side, 0, 0), Roof(side, 1, 0), Roof(side, 1, 1), Roof(side, 0, 1), Ink);
+        Quad(mesh, roofPoint(side, 0, 0), roofPoint(side, 1, 0), roofPoint(side, 1, 1), roofPoint(side, 0, 1),
+             Ink);
         for (int row = 0; row < 4; ++row)
             for (int column = -1; column < 6; ++column)
             {
@@ -143,11 +310,12 @@ Mesh Generate(int region = 0, int role = 6)
                     continue;
                 float a = row / 4.f + .009f, b = (row + 1) / 4.f - .009f;
                 float shade = .80f + ((column * 3 + row + 16) % 5) * .047f;
-                Quad(mesh, Roof(side, a, along + .004f), Roof(side, b, along + .004f),
-                     Roof(side, b, end - .004f), Roof(side, a, end - .004f),
+                Quad(mesh, roofPoint(side, a, along + .004f), roofPoint(side, b, along + .004f),
+                     roofPoint(side, b, end - .004f), roofPoint(side, a, end - .004f),
                      {roof.r * shade, roof.g * shade, roof.b * shade});
-                Quad(mesh, Roof(side, b - .024f, along + .004f, .25f), Roof(side, b, along + .004f, .25f),
-                     Roof(side, b, end - .004f, .25f), Roof(side, b - .024f, end - .004f, .25f),
+                Quad(mesh, roofPoint(side, b - .024f, along + .004f, .25f),
+                     roofPoint(side, b, along + .004f, .25f), roofPoint(side, b, end - .004f, .25f),
+                     roofPoint(side, b - .024f, end - .004f, .25f),
                      region == 4 ? Color{.88f, .93f, .95f} : Moss);
             }
     }
@@ -206,6 +374,7 @@ Mesh Generate(int region = 0, int role = 6)
                  {-1.56f + u * 3.2f, 1.9f, 29}, {-1.6f + u * 3.2f, 1.9f, 29}, TimberLight);
         }
     }
+    RegionalFacility(mesh, region, role);
     return mesh;
 }
 bool Valid(const CachedMesh &cache)
@@ -236,7 +405,7 @@ bool HasEdge(const Mesh &mesh, Point from, Point to)
 std::vector<RenderBatch::ModelVertex> Load(int region, int role)
 {
     Profiler::Scope scope("cottage_model_load");
-    const auto key = "regional-cottage-v4b-" + std::to_string(region) + "-" + std::to_string(role) + "-" +
+    const auto key = "regional-cottage-v8-" + std::to_string(region) + "-" + std::to_string(role) + "-" +
                      std::to_string(Isometric::Horizontal) + "-" + std::to_string(Isometric::Depth);
     auto data = AssetCache::LoadOrCreate(key, sizeof(CachedMesh), [region, role]() {
         const auto mesh = Generate(region, role);
@@ -283,6 +452,34 @@ bool RunTests(std::string &report)
         report += "FAIL: cottage foundation, verticals or terrain projection alignment.\n";
         return false;
     }
+    std::set<std::uint64_t> silhouettes;
+    for (int region = 0; region < 5; ++region)
+        for (int role : {0, 1, 4})
+        {
+            const auto facility = Generate(region, role);
+            CachedMesh sample;
+            sample.count = static_cast<std::uint32_t>(facility.size());
+            if (facility.size() > MaximumVertices)
+                return false;
+            std::copy(facility.begin(), facility.end(), sample.vertices.begin());
+            if (!Valid(sample))
+                return false;
+            std::uint64_t hash = 1469598103934665603ull;
+            for (const auto &v : facility)
+                for (float value : {v.x, v.y})
+                {
+                    std::uint32_t bits = 0;
+                    std::memcpy(&bits, &value, sizeof(bits));
+                    hash = (hash ^ bits) * 1099511628211ull;
+                }
+            silhouettes.insert(hash);
+        }
+    if (silhouettes.size() != 15)
+    {
+        report += "FAIL: unique regional facility silhouettes.\n";
+        return false;
+    }
+    report += "PASS: 15 distinct cached facility silhouettes, three per village, bounded finite mesh data.\n";
     report +=
         "PASS: cached cottage foundation, eaves, ridge, window sill and verticals use terrain 2:1 axes.\n";
     return true;

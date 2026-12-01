@@ -6,13 +6,38 @@ namespace CharacterMotion
 {
 inline int Facing(float worldX, float worldY, int previous)
 {
-    const float x = worldX - worldY, y = worldX + worldY;
-    if (std::abs(x) + std::abs(y) < .015f)
+    constexpr float c = .70710678f;
+    constexpr float dx[] = {c, -c, c, -c, 0, 1, -1, 0}, dy[] = {c, c, -c, -c, 1, 0, 0, -1};
+    float length = std::hypot(worldX, worldY);
+    if (length < .015f)
         return previous;
-    const bool horizontal = previous == 1 || previous == 2;
-    // Hold the current axis near a diagonal rather than alternate every pathfinding step.
-    const bool useX = horizontal ? std::abs(x) * 1.22f >= std::abs(y) : std::abs(x) > std::abs(y) * 1.22f;
-    return useX ? (x < 0 ? 1 : 2) : (y < 0 ? 3 : 0);
+    worldX /= length;
+    worldY /= length;
+    int result = std::clamp(previous, 0, 7);
+    float best = worldX * dx[result] + worldY * dy[result];
+    for (int i = 0; i < 8; ++i)
+    {
+        float dot = worldX * dx[i] + worldY * dy[i];
+        if (dot > best + .06f)
+        {
+            best = dot;
+            result = i;
+        }
+    }
+    return result;
+}
+struct Foot
+{
+    float forward = 0, lift = 0;
+    bool contact = true;
+};
+inline Foot FootAt(float cycle, float stride)
+{
+    float t = cycle - std::floor(cycle);
+    if (t < .6f)
+        return {stride * (.3f - t), 0, true};
+    float u = (t - .6f) / .4f;
+    return {stride * (-.3f + .6f * u * u * (3 - 2 * u)), .12f * std::sin(3.14159265f * u), false};
 }
 struct Gait
 {
@@ -51,9 +76,19 @@ inline bool RunTests(std::string &report)
         gait.Update(1.f / 60, 0, 1.6f);
     float phase = gait.distance / 1.6f;
     if (gait.distance < before || gait.distance > before + .8f || gait.weight > .001f ||
-        std::abs(std::remainder(phase - .25f, .5f)) > .001f || Facing(1, .01f, 0) != 0 ||
-        Facing(.01f, 1, 1) != 1 || Facing(-1, 1, 0) != 1)
+        std::abs(std::remainder(phase - .25f, .5f)) > .001f || Facing(1, .99f, 0) != 0 ||
+        Facing(-.99f, 1, 1) != 1 || Facing(-1, 1, 0) != 1)
         return false;
+    for (int i = 0; i <= 50; ++i)
+    {
+        float t = i * .01f;
+        auto foot = FootAt(t, 1.6f);
+        if (!foot.contact || std::abs(foot.forward + t * 1.6f - .48f) > .0001f)
+            return false;
+    }
+    if (FootAt(.25f, 1.6f).lift != 0 || FootAt(.75f, 1.6f).lift <= 0)
+        return false;
+    report += "PASS: alternating left/right stance and swing; stance foot cancels root travel.\n";
     report += "PASS: distance-driven gait settles at a passing pose; facing hysteresis holds diagonals.\n";
     return true;
 }

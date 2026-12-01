@@ -16,7 +16,7 @@ struct Tile
     int x, y, material;
     float variation = 1;
     float red = 1, green = 1, blue = 1;
-    std::array<Blend, 2> blends{};
+    std::array<Blend, 3> blends{};
 };
 struct Lake
 {

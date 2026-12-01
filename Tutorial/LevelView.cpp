@@ -1,4 +1,4 @@
-﻿#define WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -11,6 +11,7 @@
 #include "SceneRender.h"
 #include "Visuals.h"
 #include "Isometric.h"
+#include "CharacterMotion.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -189,8 +190,7 @@ void DrawScene(const FirstLevel::World &world)
             break;
         case Scene::Kind::Player: {
             const auto &hero = world.Player();
-            float x = hero.facing.x - hero.facing.y, y = hero.facing.x + hero.facing.y;
-            int facing = std::abs(x) > std::abs(y) ? (x < 0 ? 1 : 2) : (y < 0 ? 3 : 0);
+            int facing = CharacterMotion::Facing(hero.facing.x, hero.facing.y, 0);
             if (hero.invulnerability <= 0 || int(frame.time * 14) % 2 == 0)
                 Visuals::Sprite(p.x, p.y, 0, facing,
                                 hero.attackAnimation > 0 ? 3

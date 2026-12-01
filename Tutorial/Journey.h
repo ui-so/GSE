@@ -7,17 +7,26 @@ namespace Journey
 enum class Stage
 {
     MeetBroker,
+    VisitBakery,
+    InspectDock,
     HuntRoad,
     ClaimHunt,
+    MeetFisher,
     RecordLake,
+    PackForRoad,
     NextVillage,
     MeetJeweler,
+    InspectCargo,
+    HearPortPriest,
     FindNextWork,
     HuntPort,
     ClaimGift,
     RecordHarbor,
+    GetPortPass,
     VisitForest,
     MeetChild,
+    HelpHerbalist,
+    InspectWaterwheel,
     RecordFlowers,
     CheckWarning,
     FindFamily,
@@ -25,15 +34,22 @@ enum class Stage
     VisitCleric,
     RecordStillness,
     CompareRecords,
+    HearForestKeeper,
     VisitArchive,
     MeetScholar,
+    InspectArchive,
     TraceTrade,
+    CheckGuild,
     LearnOrigin,
     RecordArchive,
+    PrepareCaravan,
     NextMine,
     MeetMiner,
+    InspectOreYard,
+    VisitMineHealer,
     RepairSword,
     RecordMine,
+    CollectLamp,
     EnterCavern,
     FindCore,
     DestroyClusters,
@@ -134,6 +150,8 @@ class Quest
     Village::Phase RequiredPhase() const;
     std::wstring Dialogue(int npc, Village::Phase phase) const;
     void Talk(int npc, bool frozen, Village::Phase phase, int totalKills = 0);
+    bool IsInspection() const;
+    std::wstring Inspect(Scene::Position player);
     int Record(Site site, Village::Phase phase);
     void Update(float dt, Scene::Position player, Village::Phase phase, int totalKills = 0,
                 bool familyResolved = false);
