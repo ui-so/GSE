@@ -39,4 +39,3 @@ review=root.parent/'outputs/FullBodyV14'
 review.mkdir(parents=True,exist_ok=True)
 preview.save(review/'ab-contacts.png')
 print('Packed 64 full-body movement drawings + 8 original idle drawings')
-

@@ -17,4 +17,3 @@ for mode,cols in [('walk',5),('run',4)]:
    assert not pic.getchannel('A').crop((0,0,2,120)).getbbox()
    assert not pic.getchannel('A').crop((94,0,96,120)).getbbox()
 print('PASS: 64 full-body cells; gutters; opposite-half selection; 8 original idle cells exact.')
-
