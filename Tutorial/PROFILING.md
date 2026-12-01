@@ -191,3 +191,7 @@ npc_visibility_prepare는 GL과 분리된 건물 알파/투영 경계 초기 준
 ## v13 플레이어 분리 파츠
 
 player_puppet_load는 초기 로딩 CPU 구간이며 loaded/load_failed 이벤트를 기록한다. player_puppet_submit은 런타임 파츠 제출 CPU 구간이다. player_puppet_parts는 실제 제출 파츠 수(탈색2패스 포함), player_walk_poses/player_run_poses는 상체 모드 제출 수다. player_run_weight는0~1, player_left/right_foot_forward는 몸 기준 m, player_left/right_foot_lift는 elevation px다. 같은 아틀라스의 인접 쿼드는 기존 배칭을 사용한다. 기존 world/characters/render_total GPU와 draw_calls/submitted_vertices/초기 upload_bytes로 비용을 확인한다. 캡처의 발 CSV는 동작 검증용이며 성능 비교는 Docs/STRIDE_BACKGROUND_V13.md를 따른다.
+
+## 전신 스프라이트 v14
+
+v13 파츠 지표를 폐기하고 player_fullbody_submit(ms), player_walk_sprites/player_run_sprites/player_idle_sprites(count), player_sprite_frame(0~3, idle4), player_support_foot(0=idle/flight,1=left,2=right)를 기록한다. support와 sprite-motion-trace.csv는 선택된 원화의 의미이며 물리 발 위치 측정값이 아니다.

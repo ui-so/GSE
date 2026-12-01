@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 // Procedural material textures, baked sprite sheets and a scene-only post process.
-namespace LocomotionRig
+namespace SpriteMotion
 {
 struct State;
 }
@@ -27,7 +27,7 @@ void Flame(float x, float y, float scale, float time, bool frozen = false);
 bool EffectsAvailable();
 void MaterialQuad(int material, const float *xy, float variation, float time);
 void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen = false,
-            float fade = 0, const LocomotionRig::State *motion = nullptr);
+            float fade = 0, const SpriteMotion::State *motion = nullptr);
 void Monster(float x, float y, int kind, float phase, bool flash, bool left = false, float scale = 1);
 void Wildlife(float x, float y, int kind, float phase, bool left, bool frozen);
 void Companion(float x, float y, int facing, float phase, bool wary, float bank = 0);

@@ -30,7 +30,7 @@
 #include "SceneModels.h"
 #include "Isometric.h"
 #include "CharacterMotion.h"
-#include "LocomotionRig.h"
+#include "SpriteMotion.h"
 #include "SurfaceTransitions.h"
 #include "SceneRender.h"
 
@@ -107,7 +107,7 @@ constexpr int NPC_COUNT = Village::CitizenCount;
 constexpr float MIN_X = Village::MinX, MAX_X = Village::MaxX, MIN_Y = Village::MinY, MAX_Y = Village::MaxY;
 int facing = 0;
 CharacterMotion::Gait heroGait;
-LocomotionRig::State heroLocomotion;
+SpriteMotion::State heroSpriteMotion;
 float actionTime = 0;
 bool moving = false, postEnabled = true;
 HDC dc;
@@ -862,7 +862,7 @@ void person(V p, C, bool hero = false, int id = 0)
         action = 1;
     if (hero && heroGait.weight > .02f && action != 2)
         action = 1;
-    if (hero && action == 1 && heroLocomotion.runWeight > .5f)
+    if (hero && action == 1 && heroSpriteMotion.runWeight > .5f)
         action = 4;
     if (hero && villageWorld.AttackTime() > 0)
         action = 3;
@@ -877,7 +877,7 @@ void person(V p, C, bool hero = false, int id = 0)
                             phase);
     Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
                     hero ? facing : villageWorld.Citizens()[id].facing, action, phase, frozen,
-                    hero ? journey.Fade() : 0, hero ? &heroLocomotion : nullptr);
+                    hero ? journey.Fade() : 0, hero ? &heroSpriteMotion : nullptr);
     if (hero)
         glow(p + V{12, -22}, 13, {.32f, .64f, .72f, .12f});
 }
@@ -1117,7 +1117,7 @@ void update(float dt)
         float traveled = std::hypot(position.x - previous.x, position.y - previous.y);
         heroStride += traveled;
         heroGait.Update(dt, traveled, 1.6f);
-        heroLocomotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
+        heroSpriteMotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
         moving = std::abs(position.x - previous.x) + std::abs(position.y - previous.y) > .0001f;
         V tracked{position.x, position.y};
         camera = camera + (tracked - camera) * std::min(1.f, dt * 5);
@@ -1153,7 +1153,7 @@ void update(float dt)
     if (!dialog.empty() || villageWorld.IsDead())
     {
         heroGait.Update(dt, 0, 1.6f);
-        heroLocomotion.Update(dt, 0, false);
+        heroSpriteMotion.Update(dt, 0, false);
         return;
     }
     if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
@@ -1179,7 +1179,7 @@ void update(float dt)
     const float traveled = length(PlayerPosition() - strideStart);
     heroStride += traveled;
     heroGait.Update(dt, traveled, 1.6f);
-    heroLocomotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
+    heroSpriteMotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
     moving = traveled > .0001f;
     camera = camera + (PlayerPosition() - camera) * std::min(1.f, dt * 5);
 }
@@ -1684,7 +1684,7 @@ void draw()
     {
         LevelView::Draw(firstWorld,
                         {width, height, worldTime, camera.x, camera.y, paused, postEnabled,
-                         (moving || heroGait.weight > .02f), heroGait.distance, heroLocomotion},
+                         (moving || heroGait.weight > .02f), heroGait.distance, heroSpriteMotion},
                         LevelText);
         return;
     }
@@ -1805,7 +1805,7 @@ void draw()
 }
 void reset()
 {
-    heroLocomotion = {};
+    heroSpriteMotion = {};
     if (firstLevelMode)
     {
         firstWorld.Generate(static_cast<std::uint32_t>(GetTickCount64()));
@@ -2172,33 +2172,31 @@ void CaptureNaturalMotion()
         draw();
         capture(entry.second);
     }
-    std::ofstream footTrace("locomotion-foot-trace.csv");
-    footTrace << "mode,phase,left_forward,left_lift,left_contact,right_forward,right_lift,right_contact\n";
+    std::ofstream frameTrace("sprite-motion-trace.csv");
+    frameTrace << "mode,phase,frame,support\n";
     for (int mode = 0; mode < 2; ++mode)
     {
         for (int sample = 0; sample < 1000; ++sample)
         {
             const float cycle = sample / 1000.f;
-            const auto left = LocomotionRig::FootAt(cycle, float(mode)),
-                       right = LocomotionRig::FootAt(cycle + .5f, float(mode));
-            footTrace << mode << ',' << cycle << ',' << left.forward << ',' << left.lift << ','
-                      << left.contact << ',' << right.forward << ',' << right.lift << ',' << right.contact
-                      << '\n';
+            const int frame = SpriteMotion::Frame(cycle);
+            const char *support = mode && (frame % 2) ? "flight" : frame < 2 ? "left" : "right";
+            frameTrace << mode << ',' << cycle << ',' << frame << ',' << support << '\n';
         }
         rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
         for (int face = 0; face < 8; ++face)
-            for (int frame = 0; frame < 8; ++frame)
+            for (int frame = 0; frame < 4; ++frame)
             {
-                const float x = 70.f + frame * 155, y = 95.f + face * 90;
+                const float x = 120.f + frame * 290, y = 95.f + face * 90;
                 line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
-                LocomotionRig::State pose;
-                pose.cycle = (frame + .5f) / 8;
+                SpriteMotion::State pose;
+                pose.cycle = (frame + .5f) / 4;
                 pose.moveWeight = 1;
                 pose.runWeight = float(mode);
                 Visuals::Sprite(x, y, 0, face, mode ? 4 : 1, 0, false, 0, &pose);
             }
         RenderBatch::Flush();
-        capture(mode ? "hero-run-64.bmp" : "hero-walk-64.bmp");
+        capture(mode ? "hero-run-32.bmp" : "hero-walk-32.bmp");
     }
     running = false;
 }
@@ -2578,7 +2576,7 @@ int tests()
     reset();
     keys['W'] = keys[GLFW_KEY_LEFT_SHIFT] = true;
     update(.1f);
-    VERIFY_TEST(length(PlayerPosition() - V{0, 2}) > straight * 1.5f && heroLocomotion.runWeight > .5f);
+    VERIFY_TEST(length(PlayerPosition() - V{0, 2}) > straight * 1.5f && heroSpriteMotion.runWeight > .5f);
 
     reset();
     openDialog(L"test", L"test");
@@ -2786,7 +2784,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         okay = Journey::Quest::RunTests(report) && okay;
         okay = WorldLayout::RunTests(report) && okay;
         okay = CharacterMotion::RunTests(report) && okay;
-        okay = LocomotionRig::RunTests(report) && okay;
+        okay = SpriteMotion::RunTests(report) && okay;
         okay = SurfaceTransitions::RunTests(report) && okay;
         okay = RegionalLife::RunTests(report) && okay;
         okay = SettlementArt::RunTests(report) && okay;

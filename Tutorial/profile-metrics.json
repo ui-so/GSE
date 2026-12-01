@@ -1049,64 +1049,39 @@
       "unit": "ms"
     },
     {
-      "name": "player_puppet_load",
+      "name": "player_fullbody_submit",
       "kind": "cpu_scope",
       "unit": "ms"
     },
     {
-      "name": "player_puppet_submit",
-      "kind": "cpu_scope",
-      "unit": "ms"
+      "name": "player_walk_sprites",
+      "kind": "counter",
+      "unit": "count_or_value"
     },
     {
-      "name": "player_puppet_loaded",
+      "name": "player_run_sprites",
+      "kind": "counter",
+      "unit": "count_or_value"
+    },
+    {
+      "name": "player_idle_sprites",
+      "kind": "counter",
+      "unit": "count_or_value"
+    },
+    {
+      "name": "player_sprite_frame",
+      "kind": "counter",
+      "unit": "count_or_value"
+    },
+    {
+      "name": "player_support_foot",
+      "kind": "counter",
+      "unit": "count_or_value"
+    },
+    {
+      "name": "player_fullbody_loaded",
       "kind": "event",
       "unit": "detail"
-    },
-    {
-      "name": "player_puppet_load_failed",
-      "kind": "event",
-      "unit": "detail"
-    },
-    {
-      "name": "player_puppet_parts",
-      "kind": "counter",
-      "unit": "count"
-    },
-    {
-      "name": "player_run_poses",
-      "kind": "counter",
-      "unit": "count"
-    },
-    {
-      "name": "player_walk_poses",
-      "kind": "counter",
-      "unit": "count"
-    },
-    {
-      "name": "player_run_weight",
-      "kind": "counter",
-      "unit": "ratio"
-    },
-    {
-      "name": "player_left_foot_forward",
-      "kind": "counter",
-      "unit": "meters"
-    },
-    {
-      "name": "player_right_foot_forward",
-      "kind": "counter",
-      "unit": "meters"
-    },
-    {
-      "name": "player_left_foot_lift",
-      "kind": "counter",
-      "unit": "pixels"
-    },
-    {
-      "name": "player_right_foot_lift",
-      "kind": "counter",
-      "unit": "pixels"
     }
   ],
   "frame_fields": {
