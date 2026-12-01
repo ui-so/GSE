@@ -30,6 +30,7 @@
 #include "SceneModels.h"
 #include "Isometric.h"
 #include "CharacterMotion.h"
+#include "LocomotionRig.h"
 #include "SurfaceTransitions.h"
 #include "SceneRender.h"
 
@@ -106,6 +107,7 @@ constexpr int NPC_COUNT = Village::CitizenCount;
 constexpr float MIN_X = Village::MinX, MAX_X = Village::MaxX, MIN_Y = Village::MinY, MAX_Y = Village::MaxY;
 int facing = 0;
 CharacterMotion::Gait heroGait;
+LocomotionRig::State heroLocomotion;
 float actionTime = 0;
 bool moving = false, postEnabled = true;
 HDC dc;
@@ -860,6 +862,8 @@ void person(V p, C, bool hero = false, int id = 0)
         action = 1;
     if (hero && heroGait.weight > .02f && action != 2)
         action = 1;
+    if (hero && action == 1 && heroLocomotion.runWeight > .5f)
+        action = 4;
     if (hero && villageWorld.AttackTime() > 0)
         action = 3;
     float phase = !hero && villageWorld.Citizens().size() > size_t(id)
@@ -873,7 +877,7 @@ void person(V p, C, bool hero = false, int id = 0)
                             phase);
     Visuals::Sprite(p.x, p.y, hero ? 0 : RegionalLife::Get(id / 20, id % 20).appearance,
                     hero ? facing : villageWorld.Citizens()[id].facing, action, phase, frozen,
-                    hero ? journey.Fade() : 0);
+                    hero ? journey.Fade() : 0, hero ? &heroLocomotion : nullptr);
     if (hero)
         glow(p + V{12, -22}, 13, {.32f, .64f, .72f, .12f});
 }
@@ -1113,6 +1117,7 @@ void update(float dt)
         float traveled = std::hypot(position.x - previous.x, position.y - previous.y);
         heroStride += traveled;
         heroGait.Update(dt, traveled, 1.6f);
+        heroLocomotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
         moving = std::abs(position.x - previous.x) + std::abs(position.y - previous.y) > .0001f;
         V tracked{position.x, position.y};
         camera = camera + (tracked - camera) * std::min(1.f, dt * 5);
@@ -1148,6 +1153,7 @@ void update(float dt)
     if (!dialog.empty() || villageWorld.IsDead())
     {
         heroGait.Update(dt, 0, 1.6f);
+        heroLocomotion.Update(dt, 0, false);
         return;
     }
     if (keys[GLFW_KEY_SPACE] && villageWorld.Attack(villageFacing))
@@ -1173,6 +1179,7 @@ void update(float dt)
     const float traveled = length(PlayerPosition() - strideStart);
     heroStride += traveled;
     heroGait.Update(dt, traveled, 1.6f);
+    heroLocomotion.Update(dt, traveled, keys[GLFW_KEY_LEFT_SHIFT] || keys[GLFW_KEY_RIGHT_SHIFT]);
     moving = traveled > .0001f;
     camera = camera + (PlayerPosition() - camera) * std::min(1.f, dt * 5);
 }
@@ -1677,7 +1684,7 @@ void draw()
     {
         LevelView::Draw(firstWorld,
                         {width, height, worldTime, camera.x, camera.y, paused, postEnabled,
-                         (moving || heroGait.weight > .02f), heroGait.distance},
+                         (moving || heroGait.weight > .02f), heroGait.distance, heroLocomotion},
                         LevelText);
         return;
     }
@@ -1721,8 +1728,8 @@ void draw()
         if (villageWorld.Familiar().wary)
             text(42, 169, L"화가 낯선 기운을 느끼고 있습니다", teal);
         rect(24, height - 66.f, width - 48.f, 42, panel);
-        text(42, height - 39.f, L"WASD 이동    E 상호작용    SPACE 검    Q 회복    J 수첩    ESC 도움말",
-             ink);
+        text(42, height - 39.f,
+             L"WASD 이동 · Shift 달리기    E 상호작용    SPACE 검    Q 회복    J 수첩    ESC 도움말", ink);
     }
     if (villageWorld.IsDead())
         text(width * .5f - 150, height * .5f, L"쓰러졌습니다 · R로 마을에서 회복", gold);
@@ -1798,6 +1805,7 @@ void draw()
 }
 void reset()
 {
+    heroLocomotion = {};
     if (firstLevelMode)
     {
         firstWorld.Generate(static_cast<std::uint32_t>(GetTickCount64()));
@@ -2140,6 +2148,7 @@ void CaptureNaturalMotion()
     trace << "tick,hero_x_m,hero_y_m,fox_x_m,fox_y_m,speed_mps,bank_deg,facing\n";
     for (int tick = 0; tick < 360; ++tick)
     {
+        keys[GLFW_KEY_LEFT_SHIFT] = tick >= 120 && tick < 240;
         keys['A'] = tick < 120;
         keys['D'] = tick >= 120 && tick < 240;
         update(1.f / 60);
@@ -2163,16 +2172,34 @@ void CaptureNaturalMotion()
         draw();
         capture(entry.second);
     }
-    rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
-    for (int face = 0; face < 8; ++face)
-        for (int frame = 0; frame < 8; ++frame)
+    std::ofstream footTrace("locomotion-foot-trace.csv");
+    footTrace << "mode,phase,left_forward,left_lift,left_contact,right_forward,right_lift,right_contact\n";
+    for (int mode = 0; mode < 2; ++mode)
+    {
+        for (int sample = 0; sample < 1000; ++sample)
         {
-            float x = 70.f + frame * 155, y = 95.f + face * 90;
-            line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
-            Visuals::Sprite(x, y, 0, face, 1, (frame + .6f) * 1.6f / 8);
+            const float cycle = sample / 1000.f;
+            const auto left = LocomotionRig::FootAt(cycle, float(mode)),
+                       right = LocomotionRig::FootAt(cycle + .5f, float(mode));
+            footTrace << mode << ',' << cycle << ',' << left.forward << ',' << left.lift << ','
+                      << left.contact << ',' << right.forward << ',' << right.lift << ',' << right.contact
+                      << '\n';
         }
-    RenderBatch::Flush();
-    capture("hero-walk-64.bmp");
+        rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
+        for (int face = 0; face < 8; ++face)
+            for (int frame = 0; frame < 8; ++frame)
+            {
+                const float x = 70.f + frame * 155, y = 95.f + face * 90;
+                line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
+                LocomotionRig::State pose;
+                pose.cycle = (frame + .5f) / 8;
+                pose.moveWeight = 1;
+                pose.runWeight = float(mode);
+                Visuals::Sprite(x, y, 0, face, mode ? 4 : 1, 0, false, 0, &pose);
+            }
+        RenderBatch::Flush();
+        capture(mode ? "hero-run-64.bmp" : "hero-walk-64.bmp");
+    }
     running = false;
 }
 void CaptureRegionalAssets()
@@ -2549,6 +2576,11 @@ int tests()
     update(.1f);
     VERIFY_TEST(fabsf(length(PlayerPosition() - V{0, 2}) - straight) < .001f);
     reset();
+    keys['W'] = keys[GLFW_KEY_LEFT_SHIFT] = true;
+    update(.1f);
+    VERIFY_TEST(length(PlayerPosition() - V{0, 2}) > straight * 1.5f && heroLocomotion.runWeight > .5f);
+
+    reset();
     openDialog(L"test", L"test");
     V stationary = PlayerPosition();
     keys['W'] = true;
@@ -2754,6 +2786,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         okay = Journey::Quest::RunTests(report) && okay;
         okay = WorldLayout::RunTests(report) && okay;
         okay = CharacterMotion::RunTests(report) && okay;
+        okay = LocomotionRig::RunTests(report) && okay;
         okay = SurfaceTransitions::RunTests(report) && okay;
         okay = RegionalLife::RunTests(report) && okay;
         okay = SettlementArt::RunTests(report) && okay;

@@ -186,3 +186,8 @@ quarterview_sprite_loaded의 registration=stable_v11은 고정 체형/머리 중
 npc_occlusion_queries는 NPC 배치/탐색/이동의 가림 검사 수, npc_occlusion_candidates는 투영된 경계가 겹쳐 알파를 검사한 건물 후보 수다. npc_visible_homes에는 시작 때 재배치한 주민 수, npc_visible_home_failed에는 실패한 NPC id를 기록한다. 알파 마스크는 settlement_art_load 초기화에서만 만들며 navigation 생성은 village_initialize에 포함된다. NPC 길찾기는 npc_pathfinding과 기존 경로 요청/노드 수를 함께 확인한다. 최종 전후 측정은 Docs/MOTION_PLACEMENT_V12.md를 따른다.
 
 npc_visibility_prepare는 GL과 분리된 건물 알파/투영 경계 초기 준비 CPU 구간이다. 건물 Actor의 활성/위치 스냅샷 갱신은 기존 collision_grid_rebuild에 포함된다. 경로 샘플마다 Actor/부모 변환을 재조회하지 않는다.
+
+
+## v13 플레이어 분리 파츠
+
+player_puppet_load는 초기 로딩 CPU 구간이며 loaded/load_failed 이벤트를 기록한다. player_puppet_submit은 런타임 파츠 제출 CPU 구간이다. player_puppet_parts는 실제 제출 파츠 수(탈색2패스 포함), player_walk_poses/player_run_poses는 상체 모드 제출 수다. player_run_weight는0~1, player_left/right_foot_forward는 몸 기준 m, player_left/right_foot_lift는 elevation px다. 같은 아틀라스의 인접 쿼드는 기존 배칭을 사용한다. 기존 world/characters/render_total GPU와 draw_calls/submitted_vertices/초기 upload_bytes로 비용을 확인한다. 캡처의 발 CSV는 동작 검증용이며 성능 비교는 Docs/STRIDE_BACKGROUND_V13.md를 따른다.

@@ -21,6 +21,7 @@
 #include "CottageModel.h"
 #include "TerrainBatch.h"
 #include "CharacterMotion.h"
+#include "LocomotionRig.h"
 #include "Isometric.h"
 namespace Visuals
 {
@@ -46,7 +47,8 @@ struct CharacterSheet
     std::array<SpriteCell, 256> cells{};
 };
 CharacterSheet hwiSheet, residentSheet, residentSheetB, attackSheet, monsterSheet, heroWalkSheet,
-    wildlifeSheet;
+    wildlifeSheet, puppetSheet;
+std::array<bool, 64> puppetMirrors{};
 struct SceneryCellSize
 {
     unsigned width = 0, height = 0;
@@ -429,6 +431,182 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
                             : "native_v10") +
             ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
+void LoadPuppet()
+{
+    Profiler::Scope scope("player_puppet_load");
+    std::vector<unsigned char> pixels;
+    unsigned width = 0, height = 0;
+    if (!EmbeddedImage::Decode(4920, pixels, width, height, 2048) || width != 1024 || height != 1024)
+    {
+        Profiler::Event("player_puppet_load_failed", "expected=1024x1024");
+        return;
+    }
+    for (int row = 0; row < 8; ++row)
+        for (int col = 0; col < 8; ++col)
+        {
+            int left = 128, top = 128, right = 0, bottom = 0;
+            for (int y = 0; y < 128; ++y)
+                for (int x = 0; x < 128; ++x)
+                    if (pixels[(size_t(row * 128 + y) * width + col * 128 + x) * 4 + 3] > 32)
+                    {
+                        left = std::min(left, x);
+                        top = std::min(top, y);
+                        right = std::max(right, x + 1);
+                        bottom = std::max(bottom, y + 1);
+                    }
+            if (right <= left || bottom <= top)
+            {
+                Profiler::Event("player_puppet_load_failed", "empty_part=" + std::to_string(row * 8 + col));
+                return;
+            }
+            auto &cell = puppetSheet.cells[size_t(row * 8 + col)];
+            cell = {float(col * 128 + left + .5f) / width, float(row * 128 + top + .5f) / height,
+                    float(right - left - 1) / width, float(bottom - top - 1) / height,
+                    float(right - left) / float(bottom - top)};
+            if (col >= 6)
+            {
+                double upper = 0, lower = 0, upperA = 0, lowerA = 0;
+                for (int y = top; y < bottom; ++y)
+                    for (int x = left; x < right; ++x)
+                    {
+                        const auto a = pixels[(size_t(row * 128 + y) * width + col * 128 + x) * 4 + 3];
+                        if (y < top + (bottom - top) * .35f)
+                        {
+                            upper += x * a;
+                            upperA += a;
+                        }
+                        if (y > bottom - (bottom - top) * .35f)
+                        {
+                            lower += x * a;
+                            lowerA += a;
+                        }
+                    }
+                float desired = (row == 1 || row == 4 || row == 6)   ? -1.f
+                                : (row == 2 || row == 5 || row == 7) ? 1.f
+                                                                     : 0;
+                if (row == 0)
+                    desired = col == 6 ? 1.f : -1.f;
+                puppetMirrors[size_t(row * 8 + col)] =
+                    upperA > 0 && lowerA > 0 && desired * (lower / lowerA - upper / upperA) < -1;
+            }
+        }
+    puppetSheet.textures[0] = upload(int(width), int(height), pixels);
+    for (size_t i = 0; i < pixels.size(); i += 4)
+        pixels[i] = pixels[i + 1] = pixels[i + 2] =
+            static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
+    puppetSheet.textures[1] = upload(int(width), int(height), pixels);
+    Profiler::Event("player_puppet_loaded", "parts=64;independent_legs=2;walk_run_torsos=2;upload_bytes=" +
+                                                std::to_string(pixels.size() * 2));
+}
+struct RigPoint
+{
+    float x, y;
+};
+void PuppetSegment(int index, RigPoint a, RigPoint b, float width, bool mirror = false)
+{
+    const auto &cell = puppetSheet.cells[size_t(index)];
+    if (index % 8 >= 2 && index % 8 <= 5)
+    {
+        const float span = std::max(.001f, std::hypot(b.x - a.x, b.y - a.y));
+        const float ex = (b.x - a.x) / span * 1.6f, ey = (b.y - a.y) / span * 1.6f;
+        a.x -= ex;
+        a.y -= ey;
+        b.x += ex;
+        b.y += ey;
+    }
+    const float length = std::max(.001f, std::hypot(b.x - a.x, b.y - a.y));
+    const float nx = (b.y - a.y) / length * width * .5f, ny = -(b.x - a.x) / length * width * .5f;
+    const float u = mirror ? cell.u + cell.w : cell.u, w = mirror ? -cell.w : cell.w;
+    RenderBatch::Begin(GL_QUADS);
+    RenderBatch::TexCoord2f(u, cell.v);
+    RenderBatch::Vertex2f(a.x - nx, a.y - ny);
+    RenderBatch::TexCoord2f(u + w, cell.v);
+    RenderBatch::Vertex2f(a.x + nx, a.y + ny);
+    RenderBatch::TexCoord2f(u + w, cell.v + cell.h);
+    RenderBatch::Vertex2f(b.x + nx, b.y + ny);
+    RenderBatch::TexCoord2f(u, cell.v + cell.h);
+    RenderBatch::Vertex2f(b.x - nx, b.y - ny);
+    RenderBatch::End();
+}
+void DrawPuppet(float x, float y, int facing, int action, float phase, float fade,
+                const LocomotionRig::State *motion)
+{
+    Profiler::Scope scope("player_puppet_submit");
+    constexpr float c = .70710678f;
+    constexpr float dx[] = {c, -c, c, -c, 0, 1, -1, 0}, dy[] = {c, c, -c, -c, 1, 0, 0, -1};
+    const int face = std::clamp(facing, 0, 7);
+    const float cycle = motion ? motion->cycle : phase / 1.6f;
+    const float run = motion ? motion->runWeight : action == 4 ? 1.f : 0.f;
+    const float weight = motion ? motion->moveWeight : (action == 1 || action == 4) ? 1.f : 0.f;
+    const float hipHeight = 27 + weight * ((1 - run) * (-.6f * std::cos(cycle * LocomotionRig::Pi * 4)) +
+                                           run * (1.2f + 2.5f * std::cos(cycle * LocomotionRig::Pi * 4)));
+    struct Leg
+    {
+        RigPoint hip, knee, ankle, sole;
+        int side;
+        bool contact;
+        float groundDepth;
+    };
+    std::array<Leg, 2> legs{};
+    auto project = [&](float forward, float side, float elevation) {
+        const auto p = Isometric::Project(dx[face] * forward - dy[face] * side,
+                                          dy[face] * forward + dx[face] * side, elevation);
+        return RigPoint{x + p.x, y + p.y};
+    };
+    for (int side = 0; side < 2; ++side)
+    {
+        auto foot = LocomotionRig::FootAt(cycle + side * .5f, run);
+        foot.forward *= weight;
+        foot.lift *= weight;
+        const float lateral = side == 0 ? -.135f : .135f;
+        // Pose the knee toward travel while pinning the independent sole to its stance trajectory.
+        // A supported leg stays nearly straight; the recovering leg folds without a rigid hinge silhouette.
+        const float flex = !foot.contact ? (.12f + .16f * run) * weight : .015f * weight;
+        const float kneeForward = foot.forward * .5f + flex;
+        const float kneeHeight = (hipHeight + foot.lift + 8) * .5f + (!foot.contact ? foot.lift * .18f : 0);
+        legs[size_t(side)] = {project(0, lateral, hipHeight),
+                              project(kneeForward, lateral, kneeHeight),
+                              project(foot.forward, lateral, foot.lift + 8),
+                              project(foot.forward, lateral, foot.lift),
+                              side,
+                              foot.contact || weight < .02f,
+                              project(foot.forward, lateral, 0).y};
+        if (foot.contact || weight < .02f)
+            SoftShadow(legs[size_t(side)].sole.x, legs[size_t(side)].sole.y + 1, 5, .28f, .28f);
+    }
+    if (legs[0].groundDepth > legs[1].groundDepth)
+        std::swap(legs[0], legs[1]);
+    RenderBatch::Enable(GL_TEXTURE_2D);
+    for (int pass = 0; pass < (fade > 0 ? 2 : 1); ++pass)
+    {
+        RenderBatch::BindTexture(GL_TEXTURE_2D, puppetSheet.textures[pass]);
+        for (size_t layer = 0; layer < legs.size(); ++layer)
+        {
+            const auto &leg = legs[layer];
+            const float shade = layer == 0 ? .84f : 1.f;
+            RenderBatch::Color4f(shade, shade, shade, pass ? std::clamp(fade, 0.f, 1.f) : 1.f);
+            PuppetSegment(face * 8 + 2 + leg.side, leg.hip, leg.knee, 11.f);
+            PuppetSegment(face * 8 + 4 + leg.side, leg.knee, leg.ankle, 9.f);
+            const int index = face * 8 + 6 + leg.side;
+            PuppetSegment(index, {leg.sole.x, leg.sole.y - 9.5f}, leg.sole,
+                          9.5f * puppetSheet.cells[size_t(index)].aspect, puppetMirrors[size_t(index)]);
+        }
+        RenderBatch::Color4f(1, 1, 1, pass ? std::clamp(fade, 0.f, 1.f) : 1.f);
+        const int torso = face * 8 + (run > .5f ? 1 : 0);
+        const auto hip = project(0, 0, hipHeight);
+        const auto lean = Isometric::Project(dx[face] * .10f * run, dy[face] * .10f * run, 0);
+        PuppetSegment(torso, {hip.x + lean.x, hip.y - 50 + lean.y}, hip,
+                      50 * puppetSheet.cells[size_t(torso)].aspect);
+    }
+    RenderBatch::Disable(GL_TEXTURE_2D);
+    Profiler::Add("player_run_weight", run);
+    Profiler::Add("player_left_foot_lift", LocomotionRig::FootAt(cycle, run).lift * weight);
+    Profiler::Add("player_right_foot_lift", LocomotionRig::FootAt(cycle + .5f, run).lift * weight);
+    Profiler::Add("player_puppet_parts", 7 * (fade > 0 ? 2 : 1));
+    Profiler::Add(run > .5f ? "player_run_poses" : "player_walk_poses");
+    Profiler::Add("player_left_foot_forward", LocomotionRig::FootAt(cycle, run).forward * weight);
+    Profiler::Add("player_right_foot_forward", LocomotionRig::FootAt(cycle + .5f, run).forward * weight);
+}
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
               bool mirror = false, float bend = 0)
@@ -498,7 +676,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "clean-cartoon-ground-v10-" + std::to_string(type), side * side * 4, [type, side] {
+            "reference-ground-v13-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -540,7 +718,7 @@ void LoadPaintedMaterials()
             materials[type + 4] = upload(side, side, pixels, true);
         }
     }
-    Profiler::Event("painted_materials_loaded", "style=v10_clean_cartoon;cached=1;side=256");
+    Profiler::Event("painted_materials_loaded", "style=v13_reference_painted;cached=1;side=256");
 }
 void DrawResident(float x, float y, int palette, int facing, int action, float distance, bool frozen)
 {
@@ -883,6 +1061,7 @@ bool Initialize()
     LoadBakedSheet(residentSheetB, 4903, 10, 16);
     LoadBakedSheet(hwiSheet, 4904, 9, 8);
     LoadBakedSheet(heroWalkSheet, 4901, 9, 8);
+    LoadPuppet();
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
@@ -1135,7 +1314,7 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: restrained textured v11 building, prop, tree, material, water and wildlife resources "
+    report += "PASS: reference painted v13 building, prop, tree, material, water and wildlife resources "
               "decode.\n";
     return CottageModel::RunTests(report);
 }
@@ -1154,10 +1333,17 @@ void MaterialQuad(int material, const float *xy, float variation, float time)
     RenderBatch::End();
     RenderBatch::Disable(GL_TEXTURE_2D);
 }
-void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen, float fade)
+void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen, float fade,
+            const LocomotionRig::State *motion)
 {
     if (palette == 0 && hwiSheet.textures[0])
     {
+        if (puppetSheet.textures[0] && action != 3)
+        {
+            DrawPuppet(x, y, facing, action, phase, frozen ? 1.f : fade, motion);
+            Profiler::Add("character_sprites_drawn");
+            return;
+        }
         const int walkFrame = action == 1 ? CharacterMotion::WalkFrame(phase, 1.6f, 8) : 8;
         if (action == 3 && attackSheet.textures[0])
         {
@@ -1230,6 +1416,8 @@ void GroundContacts(float x, float y, int palette, int facing, int action, float
     int frames = palette == 0 ? 8 : 4;
     float phase = float(CharacterMotion::WalkFrame(distance, stride, frames)) / frames;
     SoftShadow(x, y + 1, 17 * scale, .24f, .45f);
+    if (palette == 0 && puppetSheet.textures[0])
+        return;
     for (int side : {-1, 1})
     {
         auto foot = action == 1
@@ -1432,6 +1620,7 @@ void Shutdown()
     if (bloomTexture)
         glDeleteTextures(1, &bloomTexture);
     glDeleteTextures(2, hwiSheet.textures);
+    glDeleteTextures(2, puppetSheet.textures);
     glDeleteTextures(2, residentSheetB.textures);
     glDeleteTextures(2, residentSheet.textures);
     glDeleteTextures(12, materials);

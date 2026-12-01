@@ -195,9 +195,10 @@ void DrawScene(const FirstLevel::World &world)
             if (hero.invulnerability <= 0 || int(frame.time * 14) % 2 == 0)
                 Visuals::Sprite(p.x, p.y, 0, facing,
                                 hero.attackAnimation > 0 ? 3
-                                : frame.moving           ? 1
+                                : frame.moving           ? (frame.locomotion.runWeight > .5f ? 4 : 1)
                                                          : 0,
-                                hero.attackAnimation > 0 ? 1.f - hero.attackAnimation / .28f : frame.stride);
+                                hero.attackAnimation > 0 ? 1.f - hero.attackAnimation / .28f : frame.stride,
+                                false, 0, &frame.locomotion);
             break;
         }
         case Scene::Kind::Attack: {
@@ -335,7 +336,8 @@ void DrawHud(const FirstLevel::World &world)
         Text(40, y, world.Notice(), Gold);
     }
     Rectangle(22, frame.height - 66.f, frame.width - 44.f, 42, {.035f, .047f, .062f, .96f});
-    Text(40, frame.height - 39.f, L"WASD 이동   SPACE 검   E 획득   Q 회복   1·2·3 성장   ESC 도움말");
+    Text(40, frame.height - 39.f,
+         L"WASD 이동·Shift 달리기   SPACE 검   E 획득   Q 회복   1·2·3 성장   ESC 도움말");
     if (world.IsDead())
     {
         Rectangle(0, 0, float(frame.width), float(frame.height), {.04f, .025f, .025f, .76f});

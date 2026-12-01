@@ -1,0 +1,79 @@
+{
+  "version": 13,
+  "assets": {
+    "buildings.png": {
+      "columns": 5,
+      "rows": 3,
+      "cell_size": [
+        256,
+        256
+      ],
+      "sha256": "3ffe22280146919fcfe77f5885e98803015e2a7b74ea72ce67eb2978eb33b803"
+    },
+    "props.png": {
+      "columns": 6,
+      "rows": 3,
+      "cell_size": [
+        256,
+        256
+      ],
+      "sha256": "da649361059b02551aab932cf66708109a2ac14e7d264375b41da72f84f3e7d7"
+    },
+    "cave.png": {
+      "sha256": "7f1fc1b2309a8bc1baab18f45e387cd60daa044c73653c857a37709f4da04a24"
+    },
+    "grass.png": {
+      "sha256": "4d7a0ecc49c3c39686c64aad7d12d0d8dd4bf528a075e15dcf978a7c88d29fb2"
+    },
+    "path.png": {
+      "sha256": "87f3ba54abcc96f034fe85ce409165a6e57abeb818c5cd3abc5d92180beddcfe"
+    },
+    "paving.png": {
+      "sha256": "03ef7dfd469534b59ef6fbaa33e4a5f76cdfa66d01355c61b885280638324a0a"
+    },
+    "puppet.png": {
+      "sha256": "e7f1feb8cb75780717b4270f11f332fcabd3664857d710fea07597870d6c934e",
+      "columns": 8,
+      "rows": 8,
+      "cell_size": [
+        128,
+        128
+      ]
+    },
+    "sandstone.png": {
+      "sha256": "93ac0f81ef65fe50e93002ff3f59489783192c83be3d157cc7e406f638e1f204"
+    },
+    "snow.png": {
+      "sha256": "a7cfc46dee582ada1ac6082d67234e1efc93d38fe8c0dee80693f3e86bf071f9"
+    },
+    "tree.png": {
+      "sha256": "cb99893ce52e585af6334b9db15572261a5800483a5e2474a4172c0cdbadf66c"
+    },
+    "water.png": {
+      "sha256": "5461ab51d495d4e7534a80d7913bee5d097694da449281c54103bf8dd6b80c1d"
+    },
+    "wood.png": {
+      "sha256": "563f84842f7f8af2ec77071e488df83a63c67a318f57fce8e42bd13849c55508"
+    }
+  },
+  "parts": [
+    "walk_torso",
+    "run_torso",
+    "left_thigh",
+    "right_thigh",
+    "left_calf",
+    "right_calf",
+    "left_boot",
+    "right_boot"
+  ],
+  "sources": {
+    "buildings.png": "a7f9a9b80d014d0c75383b7547fe3474469844f9a9d52a62cd5607ae812fdf57",
+    "cave.png": "7778702c4747f26f8285497b54f3270b95793ae24b9447165222d2a1c8529af1",
+    "props.png": "e86572ce6dece64bfd5277422e9c8cdd81f5ccf92ded1ee5f4327134facbd0ed",
+    "puppet-cardinal.png": "7d0ff4f623a47354ef4f213bb070eeb912f88a2e340bf92632bfbaa34fe8f075",
+    "puppet-diagonal.png": "e8f74343662f51d93e3a04c6683460504da1bc051b188fd441f1ce119ed80b74",
+    "terrain.png": "0763814357c4bc36e2f559314aed378995ac25b422a420c460b1b8c3133e71ca",
+    "tree.png": "7f895151130c42858dceb12de8123dac6845edd19f3fe5145f35edaf798f7aaa",
+    "water.png": "51e8e26a137273bf5fb951eb3b071cffbba430149a369fdea6330ddc0e4e7f21"
+  }
+}

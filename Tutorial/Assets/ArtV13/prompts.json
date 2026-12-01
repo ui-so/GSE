@@ -1,0 +1,81 @@
+{
+  "mode": "built-in image_gen edit",
+  "definitions": [
+    {
+      "key": "puppet-cardinal",
+      "prompt": "Use case: precise-object-edit. Input is existing Hwi sprite design. Create a transparent 2D CUTOUT PUPPET PARTS atlas, NOT a full-body walk sheet. Preserve his white hair, navy HOOD UP, thin gold trim, ivory sleeves, brown leather belt/trousers/boots, slim attractive SD design and30-degree elevated orthographic quarter-view. Exact SIX COLUMNS and FOUR ROWS,24 isolated pieces, no grid/labels/background/ground/shadows. Every row contains six clearly separated pieces in this EXACT order: col0 WALK UPPER BODY (head, hood, torso, cape, hands/arms relaxed; CUT AT BELT, absolutely NO LEGS or feet); col1 RUN UPPER BODY (same head/hood/torso CUT AT BELT, slight forward lean, elbows bent90degree and hands in running position, cape trails; absolutely NO LEGS or feet); col2 LEFT THIGH trousers only from hip to knee, vertical neutral leg, top center hip pivot and bottom center knee; col3 RIGHT THIGH trousers only, same scale; col4 LEFT SHIN AND BOOT from knee to sole, vertical relaxed neutral shin, top center knee pivot; col5 RIGHT SHIN AND BOOT. Both anatomical left/right limbs must be real separate cutouts and clearly match same character; subtle light/dark seam difference to see which leg advances. Upper body cape sides may hang a little below belt but central area has NO painted leg. Limb pieces do not include torso. Each piece centered alone in its cell with generous transparent gutters. Match design, not 3D, not clay. Thin clean textured colored outlines. Rows front, screen-left profile, screen-right profile, back (hood worn), top to bottom.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV11/hero.png"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "puppet-diagonal",
+      "prompt": "Use case: precise-object-edit. Input is existing Hwi sprite design. Create a transparent 2D CUTOUT PUPPET PARTS atlas, NOT a full-body walk sheet. Preserve his white hair, navy HOOD UP, thin gold trim, ivory sleeves, brown leather belt/trousers/boots, slim attractive SD design and30-degree elevated orthographic quarter-view. Exact SIX COLUMNS and FOUR ROWS,24 isolated pieces, no grid/labels/background/ground/shadows. Every row contains six clearly separated pieces in this EXACT order: col0 WALK UPPER BODY (head, hood, torso, cape, hands/arms relaxed; CUT AT BELT, absolutely NO LEGS or feet); col1 RUN UPPER BODY (same head/hood/torso CUT AT BELT, slight forward lean, elbows bent90degree and hands in running position, cape trails; absolutely NO LEGS or feet); col2 LEFT THIGH trousers only from hip to knee, vertical neutral leg, top center hip pivot and bottom center knee; col3 RIGHT THIGH trousers only, same scale; col4 LEFT SHIN AND BOOT from knee to sole, vertical relaxed neutral shin, top center knee pivot; col5 RIGHT SHIN AND BOOT. Both anatomical left/right limbs must be real separate cutouts and clearly match same character; subtle light/dark seam difference to see which leg advances. Upper body cape sides may hang a little below belt but central area has NO painted leg. Limb pieces do not include torso. Each piece centered alone in its cell with generous transparent gutters. Match design, not 3D, not clay. Thin clean textured colored outlines. Rows front-left threequarter, front-right threequarter, back-left threequarter, back-right threequarter, top to bottom.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV11/hero.png"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "buildings",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. Keep exactly5 columns by3 rows,15 isolated buildings, transparent. Columns lake/harbor/forest/redcanyon/snowmine; rows inn/workshop/shrine. Keep footprints and silhouette envelopes close to input for existing collision/occlusion. Make roofs/stones/timber architectural and natural, no oversized flowers. All15 buildings fully within cells.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/buildings.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "props",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. Keep EXACT6 columns3 rows18 isolated props, same order. Row0 gate, sacredtree,windmill,dock,lighthouse,market; row1 crates,flowers,orecart,pine,cliff,bridge; row2 crystals,banner,fountain,crops,boat,wall. Transparent gutters. Thin edge lines and fine natural stone/wood/foliage material detail; modest glow only oncrystals/lamps.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/props.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "tree",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. One same broadleaf tree, same overall silhouette and root footprint, transparent isolated cutout. Natural grouped leaves, bark grain, muted teal/moss, thin broken edges instead of thick rounded cartoon bands.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/tree.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "terrain",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. Keep EXACT3 columns2 rows, six EDGE-TO-EDGE equally sized OPAQUE top-down seamless material tiles. Row0 grass / weathered irregular slate paving / earth path; row1 snow / red sandstone / old wood boards. NO gutters/grid/borders/3D blocks/objects/perspective. Small natural-scale detail, low contrast thin joints and fine material texture, no large cartoon grass clumps or black outlined rocks. Each tile should tile seamlessly.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/terrain.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": false
+    },
+    {
+      "key": "water",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. One opaque seamless TOP-DOWN water material tile. Restrained deep blue-teal clear lake, subtle short broken cyan reflections and soft depth variations, no giant cartoon wavy stripes, no shore/objects/perspective. Low contrast so shader ripple animation can add motion; no painted foam scribbles.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/water.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": false
+    },
+    {
+      "key": "cave",
+      "prompt": "Use case: style-transfer. Image1 is the EDIT TARGET. Image2 is the user's earlier moonlit-harbor art reference; image3 is the teal cavern reference. Actually use these references. Preserve exact object identities, atlas ordering and orthographic 2:1 isometric projection. Restyle toward restrained illustrated/pixel-painted medieval dark fantasy: thin delicate colored edge lines (reduce existing thick navy contour by70%), textured slate/stone/weathered wood, uneven natural edges, controlled small pixel-like pigment clusters, soft material shading, muted gray-teal/blue shadows, warm amber lights. Strongly reduce toy/cartoon/rounded inflated forms, glossy plastic, giant candy flowers and thick black contour. Keep readable at small game scale and compatible with the slim SD character. No photoreal camera perspective, no clay, no text or UI. Same isolated medieval timber mine entrance, violet tiny crystals, lantern, rail, rock arch, identicalfootprint/camera; transparent background. Natural sharp rock facets/weatheredwood, thin subtle edge lines, less rounded/toylike, no giantflowers.",
+      "targets": [
+        "C:/GSE/Tutorial/Assets/ArtV10/Source/cave.png",
+        "C:/GSE/Docs/References/ArtV9/moonlit-harbor.jpg",
+        "C:/GSE/Docs/References/ArtV9/teal-cavern.jpg"
+      ],
+      "alpha": true
+    }
+  ]
+}
