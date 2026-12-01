@@ -148,3 +148,13 @@ journey_update, journey_stage_changed, crystal_physical_hit, crystal_magic_resis
 ## 아트·생활 v4
 
 초기 character_sheet_loaded/painted_materials_loaded/settlement_art_loaded 이벤트는 CPU 소요 시간과 업로드량·변형 수를 제공합니다. 프레임의 npc_schedule_update, npc_schedule_decisions, npc_schedule_blocked_goals, npc_distance_walked_m으로 일정 비용과 실제 이동량을 비교합니다. regional_buildings_drawn, regional_props_drawn, character_sprites_drawn을 실제 DrawStats/GPU 시간과 함께 읽습니다. --capture-region의 여러 draw 누적은 성능 비교 표본으로 사용하지 않습니다. 동일 카메라·시드·해상도에서 --benchmark --tutorial --quiet-profile --validate-render를 비교합니다. 시작 구역의 인접물과 NPC 일정이 바뀌어 워크로드가 늘었음을 함께 기록합니다.
+
+## 플레이 표현 v6 (2026-12-01)
+
+NPC65명과 기존 씬그래프·배칭을 유지한다. character_sheet_load에서 연결 실루엣 추출·칸 격리·발 접점을 준비하며 character_sheet_loaded의 isolated_foot_pivots=1과 upload_bytes를 확인한다. 프레임마다 픽셀 처리를 하지 않는다.
+
+dialogue_advance(ms), monster_sprite_submit(ms)는 UI 전환과 마물 제출 CPU 구간이다. dialogue_pages_advanced, sword_attack_sprites_drawn, monster_sprites_drawn, minimap_objective_markers는 프레임별 수행 횟수다. 캐릭터 전체 제출은 기존 character_sprites_drawn에도 포함되므로 합산하지 않는다.
+
+journal_illustrations_loaded는 여섯 삽화의 시작 업로드량이다. v6의 P 기록은 framebuffer를 읽지 않으므로 위 v3 journal_capture/journal_capture_bytes 경로는 제거되었다. journal_art_submit와 journal_images_drawn은 유지한다. captures 폴더의 BMP를 만드는 검증용 glReadPixels와 실제 플레이의 기록 동작은 구분한다.
+
+비교 조건과 측정 결과는 Docs/PLAY_VISUALS_V6.md에 기록한다.

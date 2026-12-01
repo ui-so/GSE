@@ -327,8 +327,7 @@ void Initialize()
                     vertices.push_back(
                         {v.x, v.y, (v.x + v.y) / 96.f, (v.y - v.x * .5f) / 96.f, v.r, v.g, v.b, 1});
                 }
-                buildings[size_t((region * 8 + role) * 2 + gray)] =
-                    RenderBatch::CreateGeometry(vertices, Visuals::BuildingDetailTexture());
+                buildings[size_t((region * 8 + role) * 2 + gray)] = RenderBatch::CreateGeometry(vertices, 0);
             }
         }
         for (int kind = 0; kind < int(Prop::Count); ++kind)

@@ -35,14 +35,14 @@ unsigned cottageGeometryIds[2]{};
 GLuint sceneryAtlas = 0, buildingDetail = 0;
 struct SpriteCell
 {
-    float u = 0, v = 0, w = 0, h = 0, aspect = 1;
+    float u = 0, v = 0, w = 0, h = 0, aspect = 1, heightRatio = 1, footX = .5f;
 };
 struct CharacterSheet
 {
     unsigned textures[2]{};
     std::array<SpriteCell, 64> cells{};
 };
-CharacterSheet hwiSheet, residentSheet, residentSheetB;
+CharacterSheet hwiSheet, residentSheet, residentSheetB, attackSheet, monsterSheet;
 struct SceneryCellSize
 {
     unsigned width = 0, height = 0;
@@ -211,6 +211,26 @@ void LoadScenery()
             Profiler::Event("scenery_asset_load_failed", std::to_string(SceneryResourceIds[slot]));
             continue;
         }
+        unsigned left = size.width, top = size.height, right = 0, bottom = 0;
+        for (unsigned y = 0; y < size.height; ++y)
+            for (unsigned x = 0; x < size.width; ++x)
+                if (pixels[(size_t(y) * size.width + x) * 4 + 3] > 100)
+                {
+                    left = std::min(left, x);
+                    top = std::min(top, y);
+                    right = std::max(right, x);
+                    bottom = std::max(bottom, y);
+                }
+        if (right > left && bottom > top)
+        {
+            unsigned w = right - left + 1, h = bottom - top + 1;
+            std::vector<unsigned char> trimmed(size_t(w) * h * 4);
+            for (unsigned y = 0; y < h; ++y)
+                std::copy_n(pixels.data() + (size_t(y + top) * size.width + left) * 4, size_t(w) * 4,
+                            trimmed.data() + size_t(y) * w * 4);
+            pixels = std::move(trimmed);
+            size = {w, h};
+        }
         for (unsigned y = 0; y < size.height; ++y)
             for (unsigned x = 0; x < size.width; ++x)
             {
@@ -227,81 +247,156 @@ void LoadScenery()
     sceneryAtlas = upload(SceneryAtlasWidth, SceneryAtlasHeight, atlas);
     Profiler::Event("scenery_atlas_upload_bytes", std::to_string(atlas.size()));
 }
-void LoadCharacterSheet(CharacterSheet &sheet, int resource, int rows = 4)
+// Extract whole connected silhouettes before assigning cells: a source may cross its nominal row.
+// Repacking with transparent gutters removes neighbouring heads/boots and linear-filter bleeding.
+bool PrepareCharacterSheet(CharacterSheet &sheet, std::vector<unsigned char> &pixels, int resource, int rows,
+                           int columns, bool characterBlocks, int &aw, int &ah)
 {
     Profiler::Scope scope("character_sheet_load");
-    const auto loadStarted = Profiler::Clock::now();
-    std::vector<unsigned char> pixels;
+    std::vector<unsigned char> source;
     unsigned width = 0, height = 0;
-    if (!EmbeddedImage::Decode(resource, pixels, width, height, 1024))
+    if (!EmbeddedImage::Decode(resource, source, width, height, 1024))
     {
         Profiler::Event("character_sheet_load_failed", std::to_string(resource));
-        return;
+        return false;
     }
-    constexpr int columns = 8;
-    const int cw = int(width) / columns, ch = int(height) / rows;
-    for (int actor = 0; actor < rows / 2; ++actor)
+    struct Component
     {
-        int minX = cw, minY = ch, maxX = 0, maxY = 0;
-        for (int face = 0; face < 4; ++face)
-            for (int frame = 0; frame < 4; ++frame)
+        int left, top, right, bottom;
+        std::vector<int> pixels;
+    };
+    std::vector<int> labels(size_t(width) * height, -1);
+    std::vector<Component> components;
+    const int cw = int(width) / columns, ch = int(height) / rows;
+    std::array<int, 64> selected;
+    selected.fill(-1);
+    for (int y = 0; y < int(height); ++y)
+        for (int x = 0; x < int(width); ++x)
+        {
+            int seed = y * int(width) + x;
+            if (labels[size_t(seed)] >= 0 || source[size_t(seed) * 4 + 3] < 48)
+                continue;
+            int label = int(components.size());
+            Component part{x, y, x, y, {seed}};
+            labels[size_t(seed)] = label;
+            for (size_t head = 0; head < part.pixels.size(); ++head)
             {
-                int row = (actor / 2) * 4 + face, col = (actor % 2) * 4 + frame;
-                for (int y = 1; y < ch - 1; ++y)
-                    for (int x = 1; x < cw - 1; ++x)
-                        if (pixels[(size_t(row * ch + y) * width + col * cw + x) * 4 + 3] > 160)
+                int index = part.pixels[head], px = index % int(width), py = index / int(width);
+                part.left = std::min(part.left, px);
+                part.right = std::max(part.right, px);
+                part.top = std::min(part.top, py);
+                part.bottom = std::max(part.bottom, py);
+                for (int dy = -1; dy <= 1; ++dy)
+                    for (int dx = -1; dx <= 1; ++dx)
+                    {
+                        int nx = px + dx, ny = py + dy;
+                        if (nx < 0 || ny < 0 || nx >= int(width) || ny >= int(height))
+                            continue;
+                        int next = ny * int(width) + nx;
+                        if (labels[size_t(next)] < 0 && source[size_t(next) * 4 + 3] >= 48)
                         {
-                            minX = std::min(minX, x);
-                            minY = std::min(minY, y);
-                            maxX = std::max(maxX, x);
-                            maxY = std::max(maxY, y);
+                            labels[size_t(next)] = label;
+                            part.pixels.push_back(next);
                         }
+                    }
             }
-        if (maxX <= minX || maxY <= minY)
+            int col = std::clamp((part.left + part.right) / 2 / cw, 0, columns - 1);
+            int row = std::clamp((part.top + part.bottom) / 2 / ch, 0, rows - 1);
+            int &best = selected[size_t(row * columns + col)];
+            if (best < 0 || part.pixels.size() > components[size_t(best)].pixels.size())
+                best = label;
+            components.push_back(std::move(part));
+        }
+    int side = 8;
+    std::array<float, 8> reference{};
+    for (int i = 0; i < columns * rows; ++i)
+        if (selected[size_t(i)] >= 0)
+        {
+            const auto &part = components[size_t(selected[size_t(i)])];
+            side = std::max({side, part.right - part.left + 5, part.bottom - part.top + 5});
+            int actor = characterBlocks ? (i / columns / 4) * 2 + (i % columns / 4) : 0;
+            reference[size_t(actor)] = std::max(reference[size_t(actor)], float(part.bottom - part.top + 1));
+        }
+    aw = side * columns;
+    ah = side * rows;
+    pixels.assign(size_t(aw) * ah * 4, 0);
+    for (int i = 0; i < columns * rows; ++i)
+    {
+        if (selected[size_t(i)] < 0)
             continue;
-        for (int face = 0; face < 4; ++face)
-            for (int frame = 0; frame < 4; ++frame)
+        const auto &part = components[size_t(selected[size_t(i)])];
+        const int fw = part.right - part.left + 1, fh = part.bottom - part.top + 1;
+        const int ox = (i % columns) * side + 2, oy = (i / columns) * side + 2;
+        double footSum = 0;
+        int footSamples = 0;
+        for (int sy = part.top; sy <= part.bottom; ++sy)
+            for (int sx = part.left; sx <= part.right; ++sx)
             {
-                const int row = (actor / 2) * 4 + face, col = (actor % 2) * 4 + frame;
-                sheet.cells[size_t(row * 8 + col)] = {float(col * cw + minX + .5f) / width,
-                                                      float(row * ch + minY + .5f) / height,
-                                                      float(maxX - minX) / width, float(maxY - minY) / height,
-                                                      float(maxX - minX) / float(maxY - minY)};
+                size_t index = size_t(sy) * width + sx;
+                // Interior detached details are allowed; components outside the silhouette bounds are not.
+                if (labels[index] != selected[size_t(i)] && source[index * 4 + 3] < 160)
+                    continue;
+                size_t out = (size_t(oy + sy - part.top) * aw + ox + sx - part.left) * 4;
+                std::copy_n(source.data() + index * 4, 4, pixels.data() + out);
+                if (sy >= part.bottom - 2 && labels[index] == selected[size_t(i)])
+                {
+                    footSum += sx - part.left + .5;
+                    ++footSamples;
+                }
             }
+        int actor = characterBlocks ? (i / columns / 4) * 2 + (i % columns / 4) : 0;
+        sheet.cells[size_t(i)] = {float(ox) / aw,
+                                  float(oy) / ah,
+                                  float(fw) / aw,
+                                  float(fh) / ah,
+                                  float(fw) / fh,
+                                  fh / std::max(1.f, reference[size_t(actor)]),
+                                  footSamples ? float(footSum / footSamples / fw) : .5f};
     }
-    sheet.textures[0] = upload(int(width), int(height), pixels);
+    return true;
+}
+void LoadCharacterSheet(CharacterSheet &sheet, int resource, int rows = 4, int columns = 8,
+                        bool characterBlocks = true)
+{
+    std::vector<unsigned char> pixels;
+    int aw = 0, ah = 0;
+    if (!PrepareCharacterSheet(sheet, pixels, resource, rows, columns, characterBlocks, aw, ah))
+        return;
+    sheet.textures[0] = upload(aw, ah, pixels);
     for (size_t i = 0; i < pixels.size(); i += 4)
     {
         auto gray =
             static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
-    sheet.textures[1] = upload(int(width), int(height), pixels);
-    Profiler::Event(
-        "character_sheet_loaded",
-        "resource=" + std::to_string(resource) +
-            ";fixed_actor_bounds=1;upload_bytes=" + std::to_string(pixels.size() * 2) + ";cpu_ms=" +
-            std::to_string(
-                std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
+    sheet.textures[1] = upload(aw, ah, pixels);
+    Profiler::Event("character_sheet_loaded",
+                    "resource=" + std::to_string(resource) +
+                        ";isolated_foot_pivots=1;upload_bytes=" + std::to_string(pixels.size() * 2));
+}
+void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
+              bool mirror = false)
+{
+    const auto &cell = sheet.cells[size_t(index)];
+    height *= cell.heightRatio;
+    const float width = height * cell.aspect;
+    const float foot = mirror ? 1 - cell.footX : cell.footX;
+    const float u = mirror ? cell.u + cell.w : cell.u, uw = mirror ? -cell.w : cell.w;
+    RenderBatch::Enable(GL_TEXTURE_2D);
+    for (int pass = 0; pass < (fade > 0 ? 2 : 1); ++pass)
+    {
+        RenderBatch::BindTexture(GL_TEXTURE_2D, sheet.textures[pass]);
+        RenderBatch::Color4f(1, 1, 1, pass ? std::clamp(fade, 0.f, 1.f) : 1.f);
+        quad(x - width * foot, y - height + .5f, width, height, u, cell.v, uw, cell.h);
+    }
+    RenderBatch::Disable(GL_TEXTURE_2D);
+    Profiler::Add("character_sprites_drawn");
 }
 void DrawCharacter(const CharacterSheet &sheet, float x, float y, float height, int face, int frame,
                    float fade, int actor = 0)
 {
     const int row = (actor / 2) * 4 + std::clamp(face, 0, 3), col = (actor % 2) * 4 + frame % 4;
-    const auto &cell = sheet.cells[size_t(row * 8 + col)];
-    const float width = height * cell.aspect;
-    RenderBatch::Enable(GL_TEXTURE_2D);
-    RenderBatch::BindTexture(GL_TEXTURE_2D, sheet.textures[0]);
-    RenderBatch::Color4f(1, 1, 1, 1);
-    quad(x - width * .5f, y - height, width, height, cell.u, cell.v, cell.w, cell.h);
-    if (fade > 0)
-    {
-        RenderBatch::BindTexture(GL_TEXTURE_2D, sheet.textures[1]);
-        RenderBatch::Color4f(1, 1, 1, std::clamp(fade, 0.f, 1.f));
-        quad(x - width * .5f, y - height, width, height, cell.u, cell.v, cell.w, cell.h);
-    }
-    RenderBatch::Disable(GL_TEXTURE_2D);
-    Profiler::Add("character_sprites_drawn");
+    DrawCell(sheet, row * 8 + col, x, y, height, fade);
 }
 void LoadPaintedMaterials()
 {
@@ -322,6 +417,21 @@ void LoadPaintedMaterials()
         for (int y = 0; y < side; ++y)
             std::copy_n(atlas.data() + (size_t(y + (slot / 2) * side) * w + (slot % 2) * side) * 4, side * 4,
                         pixels.data() + size_t(y) * side * 4);
+        for (int y = 0; y < side; ++y)
+            for (int x = 0; x < side; ++x)
+            {
+                int sx = std::clamp(x, 3, side - 4), sy = std::clamp(y, 3, side - 4);
+                for (int channel = 0; channel < 3; ++channel)
+                    pixels[(size_t(y) * side + x) * 4 + channel] =
+                        atlas[(size_t(sy + (slot / 2) * side) * w + (slot % 2) * side + sx) * 4 + channel];
+            }
+        if (slot == 0)
+            for (size_t i = 0; i < pixels.size(); i += 4)
+            {
+                pixels[i] = static_cast<unsigned char>(pixels[i] * .15f + 52 * .85f);
+                pixels[i + 1] = static_cast<unsigned char>(pixels[i + 1] * .15f + 83 * .85f);
+                pixels[i + 2] = static_cast<unsigned char>(pixels[i + 2] * .15f + 72 * .85f);
+            }
         if (slot == 1)
         {
             auto detail = pixels;
@@ -640,15 +750,15 @@ void main(){
    float radius=length((position-lakeCenter)/lakeRadii);
    rim=smoothstep(0.48,0.98,radius);
   }
-  vec3 c=mix(base,vec3(0.11,0.52,0.46),rim*0.78);
+  vec3 c=mix(vec3(0.10,0.27,0.36),vec3(0.18,0.46,0.46),step(0.55,rim));
   vec2 cell=floor(p/vec2(27.0,12.0));
   float random=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
   float phase=fract(clock*0.15+random);
   float stripe=step(0.78,fract((p.y+floor(clock*2.0))/12.0));
-  float fragment=step(0.76,random)*step(0.14,fract(p.x/27.0+phase*0.15));
+  float fragment=step(0.86,random)*step(0.14,fract(p.x/27.0+phase*0.15));
   float reflection=stripe*fragment*(0.3+rim*0.35);
   c+=vec3(0.18,0.43,0.36)*reflection;
-  float glint=step(0.985,random)*step(0.91,sin(clock*1.6+random*20.0));
+  float glint=step(0.995,random)*step(0.91,sin(clock*1.6+random*20.0));
   c+=vec3(0.34,0.62,0.49)*glint*stripe;
   gl_FragColor=vec4(c*tint.rgb,1.0);
  }else{
@@ -718,6 +828,8 @@ bool Initialize()
     LoadCharacterSheet(residentSheet, 4502, 8);
     LoadCharacterSheet(residentSheetB, 4503, 8);
     LoadCharacterSheet(hwiSheet, 4501);
+    LoadCharacterSheet(attackSheet, 4504, 4, 4, false);
+    LoadCharacterSheet(monsterSheet, 4505, 4, 4, false);
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -839,7 +951,7 @@ bool DrawScenery(Scenery kind, float x, float y, float scale, float opacity, boo
         return false;
     const float h = 126.f * scale;
     const float w = h * size.width / size.height;
-    const float foot = 8.f * scale;
+    const float foot = 0;
     const float u = (slot * SceneryCell + 1.5f) / SceneryAtlasWidth;
     const float v = ((frozen ? SceneryCell : 0) + 1.5f) / SceneryAtlasHeight;
     RenderBatch::Enable(GL_TEXTURE_2D);
@@ -900,6 +1012,37 @@ bool RunTests(std::string &report)
                 }
             }
     }
+    for (int resource : {4501, 4502, 4503, 4504, 4505})
+    {
+        CharacterSheet sheet;
+        std::vector<unsigned char> pixels;
+        int aw = 0, ah = 0;
+        int rows = resource == 4502 || resource == 4503 ? 8 : 4;
+        int columns = resource >= 4504 ? 4 : 8;
+        if (!PrepareCharacterSheet(sheet, pixels, resource, rows, columns, columns == 8, aw, ah))
+            return false;
+        int side = aw / columns;
+        for (int i = 0; i < rows * columns; ++i)
+        {
+            const auto &cell = sheet.cells[size_t(i)];
+            if (cell.w <= 0 || cell.h <= 0 || cell.heightRatio <= 0 || cell.heightRatio > 1 ||
+                cell.footX < 0 || cell.footX > 1)
+            {
+                report += "FAIL: isolated animation frame or foot pivot.\n";
+                return false;
+            }
+            for (int y = 0; y < side; ++y)
+                for (int x = 0; x < side; ++x)
+                    if ((x < 2 || y < 2 || x >= side - 2 || y >= side - 2) &&
+                        pixels[(size_t(i / columns * side + y) * aw + i % columns * side + x) * 4 + 3])
+                    {
+                        report += "FAIL: sprite frame gutter contamination.\n";
+                        return false;
+                    }
+        }
+    }
+    report += "PASS: isolated silhouettes, transparent gutters and grounded foot pivots for every walk, "
+              "sword and monster frame.\n";
     report += "PASS: embedded Hwi, Hwa and resident animation cells decode with transparent corners.\n";
     return CottageModel::RunTests(report);
 }
@@ -923,17 +1066,14 @@ void Sprite(float x, float y, int palette, int facing, int action, float phase, 
     if (palette == 0 && hwiSheet.textures[0])
     {
         const int walkFrame = action == 1 ? int(phase * 4 / 1.6f) % 4 : 1;
-        DrawCharacter(hwiSheet, x + (action == 3 ? 2.f : 0.f), y, 72, facing, walkFrame, frozen ? 1 : fade);
-        if (action == 3)
+        if (action == 3 && attackSheet.textures[0])
         {
-            const float side = facing == 1 ? -1.f : 1.f;
-            RenderBatch::Color4f(.78f, .87f, .87f, .88f);
-            RenderBatch::Begin(GL_TRIANGLES);
-            RenderBatch::Vertex2f(x + side * 10, y - 35);
-            RenderBatch::Vertex2f(x + side * 57, y - 46);
-            RenderBatch::Vertex2f(x + side * 20, y - 28);
-            RenderBatch::End();
+            const int frame = std::clamp(int(phase * 4), 0, 3);
+            DrawCell(attackSheet, std::clamp(facing, 0, 3) * 4 + frame, x, y, 72, frozen ? 1 : fade);
+            Profiler::Add("sword_attack_sprites_drawn");
         }
+        else
+            DrawCharacter(hwiSheet, x, y, 72, facing, walkFrame, frozen ? 1 : fade);
         return;
     }
     if (palette > 0 && residentSheet.textures[0])
@@ -957,6 +1097,13 @@ void Sprite(float x, float y, int palette, int facing, int action, float phase, 
              1 / 32.f, 1 / 32.f);
     }
     RenderBatch::Disable(GL_TEXTURE_2D);
+}
+void Monster(float x, float y, int kind, float phase, bool flash, bool left, float scale)
+{
+    Profiler::Scope scope("monster_sprite_submit");
+    int row = std::clamp(kind, 0, 3), frame = int(phase * 6) % 4;
+    DrawCell(monsterSheet, row * 4 + frame, x, y, (row == 1 ? 56.f : 42.f) * scale, flash ? .7f : 0.f, left);
+    Profiler::Add("monster_sprites_drawn");
 }
 void Companion(float x, float y, int facing, float phase, bool wary)
 {
@@ -1139,6 +1286,8 @@ void Flame(float x, float y, float scale, float time, bool frozen)
 }
 void Shutdown()
 {
+    glDeleteTextures(2, attackSheet.textures);
+    glDeleteTextures(2, monsterSheet.textures);
     if (sceneFbo)
         deleteFramebuffers(1, &sceneFbo);
     if (bloomFbo)

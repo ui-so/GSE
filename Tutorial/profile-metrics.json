@@ -903,6 +903,41 @@
       "name": "npc_nameplates_drawn",
       "kind": "counter",
       "unit": "count"
+    },
+    {
+      "name": "sword_attack_sprites_drawn",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "monster_sprites_drawn",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "dialogue_pages_advanced",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "minimap_objective_markers",
+      "kind": "counter",
+      "unit": "count"
+    },
+    {
+      "name": "dialogue_advance",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "monster_sprite_submit",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "journal_illustrations_loaded",
+      "kind": "event",
+      "unit": "text"
     }
   ],
   "frame_fields": {

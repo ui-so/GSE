@@ -1,13 +1,17 @@
 ﻿4201 RCDATA "Assets/Journal/lakeside-v2.png"
 4202 RCDATA "Assets/Journal/blue-flowers-v2.png"
 4203 RCDATA "Assets/Journal/stillness-v2.png"
-4210 RCDATA "Assets/Scenery/oldwood.png"
+4210 RCDATA "Assets/Scenery/oldwood-v6.png"
 
 4301 RCDATA "Assets/Ending/last-companion-v4.png"
 
 
-4410 RCDATA "Assets/Materials/painted-terrain-v4.png"
+4410 RCDATA "Assets/Materials/terrain-v6.png"
 
-4501 RCDATA "Assets/Characters/lead-directions-v5.png"
+4501 RCDATA "Assets/Characters/lead-directions-v6.png"
 4502 RCDATA "Assets/Characters/folk-a-directions-v5.png"
 4503 RCDATA "Assets/Characters/folk-b-directions-v5.png"
+
+4504 RCDATA "Assets/Characters/hwi-attack-v6.png"
+4505 RCDATA "Assets/Characters/bestiary-v6.png"
+4601 RCDATA "Assets/Journal/illustrations-v6.png"

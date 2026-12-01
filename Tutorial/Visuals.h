@@ -22,6 +22,7 @@ bool EffectsAvailable();
 void MaterialQuad(int material, const float *xy, float variation, float time);
 void Sprite(float x, float y, int palette, int facing, int action, float phase, bool frozen = false,
             float fade = 0);
+void Monster(float x, float y, int kind, float phase, bool flash, bool left = false, float scale = 1);
 void Companion(float x, float y, int facing, float phase, bool wary);
 void SoftShadow(float x, float y, float radius, float stretch, float opacity);
 void LightPool(float x, float y, float radius, float stretch, float r, float g, float b, float opacity);

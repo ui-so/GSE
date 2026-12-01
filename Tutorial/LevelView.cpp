@@ -122,8 +122,8 @@ void DrawScene(const FirstLevel::World &world)
             if (actor->GetKind() == Scene::Kind::Flame || actor->GetKind() == Scene::Kind::Attack)
                 continue;
             SceneRender::Push(*actor, p.x, p.y);
-            Visuals::SoftShadow(p.x + 10, p.y + 4, actor->GetKind() == Scene::Kind::Tree ? 32.f : 24.f, .4f,
-                                .8f);
+            Visuals::SoftShadow(p.x, p.y + 1, actor->GetKind() == Scene::Kind::Tree ? 32.f : 17.f, .24f,
+                                .86f);
             SceneRender::Pop();
         }
         RenderBatch::Flush();
@@ -153,7 +153,7 @@ void DrawScene(const FirstLevel::World &world)
                 RenderBatch::Enable(GL_POLYGON_STIPPLE);
                 glPolygonStipple(mask);
             }
-            SceneModels::Draw(SceneModels::Kind::Tree, p.x, p.y, .85f);
+            Visuals::DrawScenery(Visuals::Scenery::Oldwood, p.x, p.y, .85f, occluding ? .42f : 1.f, false);
             RenderBatch::Disable(GL_POLYGON_STIPPLE);
             break;
         }
@@ -162,8 +162,8 @@ void DrawScene(const FirstLevel::World &world)
             break;
         case Scene::Kind::Enemy: {
             auto &enemy = world.Enemies()[actor->GetDataIndex()];
-            SceneModels::Draw(enemy.kind == 0 ? SceneModels::Kind::Boar : SceneModels::Kind::Wraith, p.x, p.y,
-                              1, frame.time, enemy.hitFlash > 0);
+            Visuals::Monster(p.x, p.y, enemy.kind, frame.time, enemy.hitFlash > 0,
+                             world.GetPosition(enemy.actor).x > world.GetPosition(world.Player().actor).x);
             int maximum = actor->GetDataIndex() % 3 == 2 ? 36 : 28;
             Rectangle(p.x - 20, p.y - 72, 40, 5, {.09f, .05f, .045f});
             Rectangle(p.x - 20, p.y - 72, 40 * std::clamp(float(enemy.health) / maximum, 0.f, 1.f), 5,
@@ -196,7 +196,7 @@ void DrawScene(const FirstLevel::World &world)
                                 hero.attackAnimation > 0 ? 3
                                 : frame.moving           ? 1
                                                          : 0,
-                                frame.stride);
+                                hero.attackAnimation > 0 ? 1.f - hero.attackAnimation / .28f : frame.stride);
             break;
         }
         case Scene::Kind::Attack: {
@@ -256,26 +256,33 @@ void Minimap(const FirstLevel::World &world)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 64, 64, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
     }
+    const auto playerPosition = world.GetPosition(world.Player().actor);
+    const float left = std::clamp(playerPosition.x + 32 - 12, 0.f, 40.f);
+    const float top = std::clamp(playerPosition.y + 32 - 12, 0.f, 40.f);
     RenderBatch::Enable(GL_TEXTURE_2D);
     RenderBatch::BindTexture(GL_TEXTURE_2D, minimapTexture);
     RenderBatch::Color4f(1, 1, 1, 1);
     RenderBatch::Begin(GL_QUADS);
-    RenderBatch::TexCoord2f(0, 0);
+    RenderBatch::TexCoord2f(left / 64, top / 64);
     RenderBatch::Vertex2f(x, y);
-    RenderBatch::TexCoord2f(1, 0);
+    RenderBatch::TexCoord2f((left + 24) / 64, top / 64);
     RenderBatch::Vertex2f(x + 128, y);
-    RenderBatch::TexCoord2f(1, 1);
+    RenderBatch::TexCoord2f((left + 24) / 64, (top + 24) / 64);
     RenderBatch::Vertex2f(x + 128, y + 128);
-    RenderBatch::TexCoord2f(0, 1);
+    RenderBatch::TexCoord2f(left / 64, (top + 24) / 64);
     RenderBatch::Vertex2f(x, y + 128);
     RenderBatch::End();
     RenderBatch::Disable(GL_TEXTURE_2D);
     for (auto &enemy : world.Enemies())
         if (enemy.alive && world.IsActive(enemy.actor))
-            Rectangle(x + (world.GetPosition(enemy.actor).x + 32) * 2 - 1,
-                      y + (world.GetPosition(enemy.actor).y + 32) * 2 - 1, 3, 3, {.9f, .36f, .24f});
-    Rectangle(x + (world.GetPosition(world.Player().actor).x + 32) * 2 - 2,
-              y + (world.GetPosition(world.Player().actor).y + 32) * 2 - 2, 4, 4, Mint);
+        {
+            auto p = world.GetPosition(enemy.actor);
+            float mx = (p.x + 32 - left) * (128.f / 24), my = (p.y + 32 - top) * (128.f / 24);
+            if (mx > 2 && mx < 126 && my > 2 && my < 126)
+                Rectangle(x + mx - 1, y + my - 1, 3, 3, {.9f, .36f, .24f});
+        }
+    Rectangle(x + (playerPosition.x + 32 - left) * (128.f / 24) - 2,
+              y + (playerPosition.y + 32 - top) * (128.f / 24) - 2, 4, 4, Mint);
     Text(x, y + 147, L"나", Mint);
     Text(x + 60, y + 147, L"적", {.9f, .36f, .24f});
 }

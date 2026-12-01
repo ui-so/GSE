@@ -53,6 +53,25 @@ bool Initialize()
         return false;
     }
     Upload(ending, int(endingWidth), int(endingHeight), pixels.data());
+    unsigned width = 0, height = 0;
+    if (!EmbeddedImage::Decode(4601, pixels, width, height, 1536))
+    {
+        Profiler::Event("journal_art_load_failed", "illustrations_v6");
+        return false;
+    }
+    const unsigned pw = width / 2, ph = height / 3;
+    constexpr int panels[] = {0, 3, 1, 2, 4, 5};
+    std::vector<unsigned char> panel(size_t(pw) * ph * 4);
+    for (int page = 0; page < Pages; ++page)
+    {
+        const int slot = panels[page];
+        for (unsigned y = 0; y < ph; ++y)
+            std::copy_n(pixels.data() + (size_t(y + (slot / 2) * ph) * width + (slot % 2) * pw) * 4,
+                        size_t(pw) * 4, panel.data() + size_t(y) * pw * 4);
+        Upload(textures[page], int(pw), int(ph), panel.data());
+    }
+    Profiler::Event("journal_illustrations_loaded",
+                    "pages=6;upload_bytes=" + std::to_string(panel.size() * Pages));
     return true;
 }
 void Shutdown()
@@ -63,24 +82,13 @@ void Shutdown()
         texture = 0;
     ending = 0;
 }
-void Capture(int page, int width, int height)
-{
-    if (page < 0 || page >= Pages || width <= 0 || height <= 0)
-        return;
-    Profiler::Scope scope("journal_capture");
-    RenderBatch::Flush();
-    std::vector<unsigned char> pixels(size_t(width) * height * 4);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-    Upload(textures[page], width, height, pixels.data());
-    Profiler::Add("journal_capture_bytes", double(pixels.size()));
-}
 bool Draw(int page, float x, float y, float width, float height)
 {
     if (page < 0 || page >= Pages || !textures[page])
         return false;
     Profiler::Scope scope("journal_art_submit");
     Profiler::Add("journal_images_drawn");
-    Quad(textures[page], x, y, width, height, true, 1);
+    Quad(textures[page], x, y, width, height, false, 1);
     return true;
 }
 void DrawEnding(int width, int height, float opacity)
@@ -101,7 +109,13 @@ bool RunTests(std::string &report)
         report += "FAIL: v3 ending resource decode.\n";
         return false;
     }
-    report += "PASS: v3 final still illustration is embedded and decodes offline.\n";
+    if (!EmbeddedImage::Decode(4601, pixels, width, height) || width < 1000 || height < 1000)
+    {
+        report += "FAIL: sketchbook illustration atlas decode.\n";
+        return false;
+    }
+    report += "PASS: final still and six distinct offline sketchbook illustrations decode without "
+              "framebuffer capture.\n";
     return true;
 }
 } // namespace JournalArt

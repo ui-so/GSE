@@ -102,6 +102,8 @@ bool moving = false, postEnabled = true;
 HDC dc;
 bool iconified = false;
 std::wstring speaker, dialog;
+std::vector<std::wstring> dialogPages;
+size_t dialogPage = 0;
 FirstLevel::World firstWorld;
 bool firstLevelMode = false;
 Village::World villageWorld;
@@ -567,6 +569,7 @@ void animal(V p, const Beast &a)
              p + V{x + sinf(a.phase * 9 + j * 3) * 3, powf(-1.f, float(j)) * gait * .2f}, {.17f, .15f, .13f},
              3 * scale);
     }
+    ellipse(p + V{0, -16 * scale}, 19.5f * scale, 11.5f * scale, {.09f, .13f, .20f});
     ellipse(p + V{0, -16 * scale}, 18 * scale, 10 * scale, coat);
     ellipse(p + V{-3, -20 * scale}, 12 * scale, 6 * scale, {coat.r * 1.18f, coat.g * 1.18f, coat.b * 1.18f});
     V head = p + V{d * 17 * scale, -25 * scale};
@@ -585,6 +588,7 @@ void animal(V p, const Beast &a)
     {
         poly({head + V{-6, 0}, head + V{-5, -12}, head + V{1, -4}}, coat);
     }
+    ellipse(head, 9.5f * scale, 7.5f * scale, {.09f, .13f, .20f});
     ellipse(head, 8 * scale, 6 * scale, coat);
     ellipse(head + V{d * 4, -2}, 1.2f, 1.2f, {.04f, .04f, .025f});
     if (a.kind == 2)
@@ -803,7 +807,7 @@ void house(V p)
 }
 void person(V p, C, bool hero = false, int id = 0)
 {
-    Visuals::SoftShadow(p.x + 6, p.y + 3, 24, .36f, .82f);
+    Visuals::SoftShadow(p.x, p.y + 1, 17, .24f, .86f);
     int action = hero ? (actionTime > 0 ? 2 : moving ? 1 : 0) : (!dialog.empty() && talkingNpc == id ? 2 : 0);
     bool frozen = !hero && villageWorld.Citizens().size() > size_t(id) && villageWorld.Citizens()[id].frozen;
     if (!hero && villageWorld.Citizens().size() > size_t(id) && villageWorld.Citizens()[id].walking)
@@ -812,6 +816,8 @@ void person(V p, C, bool hero = false, int id = 0)
         action = 3;
     float phase = !hero && villageWorld.Citizens().size() > size_t(id) ? villageWorld.Citizens()[id].animation
                                                                        : heroStride;
+    if (hero && action == 3)
+        phase = 1.f - villageWorld.AttackTime() / .25f;
     if (!hero)
         phase *= .9f / std::max(.9f, villageWorld.Citizens()[size_t(id)].walkingSpeed * .65f);
 
@@ -841,11 +847,56 @@ std::wstring objective()
 {
     return journey.Objective();
 }
+std::vector<std::wstring> PaginateDialogue(const std::wstring &message)
+{
+    std::vector<std::wstring> pages;
+    size_t start = 0;
+    for (size_t i = 0; i < message.size(); ++i)
+    {
+        bool turn = message[i] == L'/';
+        bool sentence = i - start >= 55 && (message[i] == L'.' || message[i] == L'?' || message[i] == L'!');
+        bool limit = i - start >= 100;
+        if (!turn && !sentence && !limit)
+            continue;
+        auto part = message.substr(start, i - start + (turn ? 0 : 1));
+        if (part.find_first_not_of(L" \n\r") != std::wstring::npos)
+            pages.push_back(part.substr(part.find_first_not_of(L" \n\r")));
+        start = i + 1;
+    }
+    auto part = message.substr(start);
+    if (part.find_first_not_of(L" \n\r") != std::wstring::npos)
+        pages.push_back(part.substr(part.find_first_not_of(L" \n\r")));
+    if (pages.empty())
+        pages.push_back(message);
+    return pages;
+}
 void openDialog(const wchar_t *name, const wchar_t *msg)
 {
     actionTime = 1.2f;
     speaker = name;
-    dialog = msg;
+    dialogPages = PaginateDialogue(msg);
+    dialogPage = 0;
+    dialog = dialogPages.front();
+    moving = false;
+    std::fill(keys, std::end(keys), false);
+}
+void AdvanceDialogue()
+{
+    Profiler::Scope scope("dialogue_advance");
+    if (dialog.empty())
+        return;
+    if (++dialogPage < dialogPages.size())
+        dialog = dialogPages[dialogPage];
+    else
+    {
+        dialog.clear();
+        dialogPages.clear();
+        dialogPage = 0;
+        talkingNpc = -1;
+    }
+    moving = false;
+    std::fill(keys, std::end(keys), false);
+    Profiler::Add("dialogue_pages_advanced");
 }
 void CloseJournal()
 {
@@ -902,13 +953,7 @@ void RecordLandscape()
     if (page >= 0)
     {
         villageWorld.Sketch({p.x, p.y});
-        if (graphicsReady)
-        {
-            captureSketch = true;
-            draw();
-            captureSketch = false;
-            JournalArt::Capture(page, width, height);
-        }
+        // Recording unlocks a pre-painted illustration; never read the live framebuffer.
         OpenJournal(page);
     }
     else
@@ -948,8 +993,7 @@ void interact()
     }
     if (!dialog.empty())
     {
-        dialog.clear();
-        talkingNpc = -1;
+        AdvanceDialogue();
         return;
     }
     int npc = nearest();
@@ -1237,8 +1281,8 @@ void drawWorld()
                 continue;
             SceneRender::Push(*actor, p.x, p.y);
             Visuals::SoftShadow(p.x, p.y, 22, .4f, .8f);
-            SceneModels::Draw(m.kind ? SceneModels::Kind::Wraith : SceneModels::Kind::Boar, p.x, p.y, 1,
-                              worldTime, m.flash > 0);
+            Visuals::Monster(p.x, p.y, m.kind, worldTime, m.flash > 0,
+                             ActorPosition(m.actor).x > PlayerPosition().x);
             rect(p.x - 18, p.y - 68, 36, 4, {.15f, .07f, .06f});
             rect(p.x - 18, p.y - 68, float(m.health), 4, {.8f, .3f, .2f});
             if (m.weakened > 0)
@@ -1384,38 +1428,79 @@ void drawWorld()
 void minimap()
 {
     Profiler::Scope scope("minimap_cpu");
-    float x = width - 212.f, y = 32;
-    rect(x, y, 184, 166, {.035f, .07f, .067f, .92f});
-    text(x + 14, y + 23, L"주변 지도", gold);
-    auto m = [&](V p) { return V{x + 90 + p.x * .78f, y + 83 + p.y * .67f}; };
+    const float x = width - 212.f, y = 32;
+    const V center{x + 92, y + 83};
+    const V player = PlayerPosition();
+    rect(x, y, 184, 178, {.035f, .06f, .085f, .96f});
+    text(x + 12, y + 23, L"주변 지도 · 약 24m", gold);
+    auto map = [&](V p) {
+        p = p - player;
+        return center + V{(p.x - p.y) * 2.2f, (p.x + p.y) * 1.1f};
+    };
+    auto inside = [&](V p) { return p.x > x + 8 && p.x < x + 176 && p.y > y + 33 && p.y < y + 133; };
+    // Only nearby terrain is submitted. Projection matches the view's isometric axes.
+    for (int dx = -30; dx <= 30; dx += 3)
+        for (int dy = -30; dy <= 30; dy += 3)
+        {
+            V world{std::floor(player.x / 3) * 3 + dx, std::floor(player.y / 3) * 3 + dy};
+            V p = map(world);
+            if (inside(p))
+            {
+                C color = lake(world) ? C{.16f, .39f, .45f} : C{.16f, .25f, .24f};
+                poly({map(world + V{-1.5f, -1.5f}), map(world + V{1.5f, -1.5f}), map(world + V{1.5f, 1.5f}),
+                      map(world + V{-1.5f, 1.5f})},
+                     color);
+            }
+        }
     for (int village = 1; village < WorldLayout::VillageCount; ++village)
     {
         auto a = WorldLayout::Plaza(0), b = WorldLayout::Plaza(village);
-        line(m({a.x, a.y}), m({b.x, b.y}), {.42f, .36f, .24f}, 2);
-    }
-    for (int village = 0; village < WorldLayout::VillageCount; ++village)
-    {
-        auto base = WorldLayout::Settlements()[village].center;
-        V p = m({base.x, base.y});
-        text(p.x - 6, p.y - 9, std::to_wstring(village + 1), gold);
-    }
-    ellipse(m({16, -7}), 10, 12, {.15f, .35f, .38f});
-    for (auto &o : objects)
-        if (o.type == 1 && ActorVisible(o.actor))
+        for (int step = 0; step < 124; ++step)
         {
-            V p = m(ActorPosition(o.actor));
-            rect(p.x - 3, p.y - 3, 6, 6, {.55f, .48f, .34f});
+            float t = step / 124.f;
+            V p = map({a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t});
+            if (inside(p))
+                rect(p.x - 2, p.y - 1, 4, 2, {.45f, .44f, .35f});
         }
-    if (journey.HasObjective())
-        ellipse(m(target()), 3, 3, gold);
+    }
+    for (auto &o : objects)
+        if (o.type == 1 && ActorActive(o.actor))
+        {
+            V p = map(ActorPosition(o.actor));
+            if (inside(p))
+                rect(p.x - 2, p.y - 2, 4, 4, {.58f, .53f, .40f});
+        }
     for (auto id : npcActors)
-        if (ActorVisible(id))
-            ellipse(m(ActorPosition(id)), 1.5f, 1.5f, gold);
+        if (ActorActive(id))
+        {
+            V p = map(ActorPosition(id));
+            if (inside(p))
+                ellipse(p, 1.4f, 1.4f, {.65f, .69f, .64f});
+        }
     for (auto &monster : villageWorld.Monsters())
-        if (monster.health > 0)
-            ellipse(m(ActorPosition(monster.actor)), 1.5f, 1.5f, {.8f, .3f, .2f});
-    ellipse(m(PlayerPosition()), 3, 3, teal);
-    text(x + 11, y + 154, L"● 나   ·   ◆ 목적지");
+        if (monster.health > 0 && ActorActive(monster.actor))
+        {
+            V p = map(ActorPosition(monster.actor));
+            if (inside(p))
+                ellipse(p, 1.6f, 1.6f, {.8f, .3f, .2f});
+        }
+    ellipse(center, 3, 3, teal);
+    if (journey.HasObjective())
+    {
+        V goal = target(), delta = map(goal) - center;
+        const float edge = std::max({1.f, std::abs(delta.x) / 75, std::abs(delta.y) / 43});
+        V p = center + delta * (1 / edge);
+        if (edge > 1)
+            line(p - delta * (9 / std::max(1.f, length(delta))), p, gold, 2);
+        poly({p + V{0, -6}, p + V{6, 0}, p + V{0, 6}, p + V{-6, 0}}, {.05f, .07f, .09f});
+        poly({p + V{0, -4}, p + V{4, 0}, p + V{0, 4}, p + V{-4, 0}}, gold);
+        text(x + 10, y + 153, L"◆ 목적지 " + std::to_wstring(int(std::ceil(length(goal - player)))) + L"m",
+             gold);
+        Profiler::Add("minimap_objective_markers");
+    }
+    else
+        text(x + 10, y + 153, L"현재 목표 없음");
+    text(x + 10, y + 172, L"● 나   ◆ 목표 방향", teal);
 }
 void DrawNearbyNames()
 {
@@ -1624,9 +1709,16 @@ void draw()
         float x = width * .12f, y = height - 280.f;
         rect(x, y, width * .76f, 202, {.025f, .043f, .041f, .98f});
         rect(x, y, 3, 202, gold);
-        text(x + 23, y + 30, speaker, gold);
-        wrapped(x + 23, y + 63, dialog, std::max(20, int((width * .76f - 46) / 18)));
-        text(x + 23, y + 181, L"[E] 닫기   상인 [1] 구입   성직자 [2] 치료", teal);
+        auto colon = dialog.find(L':');
+        bool namedTurn = colon != std::wstring::npos && colon < 14;
+        text(x + 23, y + 30, namedTurn ? dialog.substr(0, colon) : speaker, gold);
+        wrapped(x + 23, y + 63, namedTurn ? dialog.substr(colon + 1) : dialog,
+                std::max(20, int((width * .76f - 46) / 18)));
+        text(x + 23, y + 181,
+             (dialogPage + 1 < dialogPages.size() ? L"[SPACE / E] 다음 대화" : L"[SPACE / E] 대화 마치기") +
+                 std::wstring(L"   ") + std::to_wstring(dialogPage + 1) + L"/" +
+                 std::to_wstring(dialogPages.size()) + L"   상인 [1] 구입 · 성직자 [2] 치료",
+             teal);
     }
     if (finished && !journey.HasObjective() && dialog.empty())
     {
@@ -1673,6 +1765,8 @@ void reset()
     finished = false;
     paused = false;
     dialog.clear();
+    dialogPages.clear();
+    dialogPage = 0;
     talkingNpc = -1;
     std::fill(keys, std::end(keys), false);
 }
@@ -1723,7 +1817,8 @@ bool RunStoryScenario(bool captureFrames)
         SetPlayerPosition(ActorPosition(npcActors[npc]));
         camera = PlayerPosition();
         interact();
-        interact();
+        while (!dialog.empty())
+            AdvanceDialogue();
         SyncJourneyPhase();
     };
     auto hunt = [&]() {
@@ -1879,6 +1974,7 @@ bool RunStoryScenario(bool captureFrames)
     return check(okay, "five regions, six records, irreversible loss, living Hwa, final close");
 }
 
+void OnKey(GLFWwindow *, int w, int, int action, int);
 void CaptureMotion()
 {
     reset();
@@ -1908,6 +2004,62 @@ void CaptureMotion()
     draw();
     capture("npc-names.bmp");
     report << "active_residents=65;name_radius_m=3.5;fixed_quest_residents=12\n";
+    openDialog(L"마렌", L"마렌: 검을 챙겼나요? / 휘: 검도 수첩도 준비됐습니다. / 마렌: 조심해서 다녀와요.");
+    for (int page = 0; page < 3; ++page)
+    {
+        draw();
+        capture(("dialogue-space-" + std::to_string(page) + ".bmp").c_str());
+        OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
+        OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
+    }
+    if (!dialog.empty() || keys[GLFW_KEY_SPACE] || villageWorld.AttackTime() > 0)
+        validationExit = 6;
+    SetPlayerPosition({0, 18});
+    camera = PlayerPosition();
+    for (int direction = 0; direction < 4; ++direction)
+    {
+        for (int tick = 0; tick < 12; ++tick)
+            villageWorld.Update(.05f);
+        facing = direction;
+        if (!villageWorld.Attack({1, 0}))
+            validationExit = 7;
+        for (int frame = 0; frame < 4; ++frame)
+        {
+            draw();
+            capture(("attack-" + std::to_string(direction) + "-" + std::to_string(frame) + ".bmp").c_str());
+            villageWorld.Update(.065f);
+        }
+    }
+    SetPlayerPosition({0, 40});
+    camera = PlayerPosition();
+    draw();
+    capture("minimap-distant-objective.bmp");
+    // Show every resident frame, with a visible floor line for foot-contact inspection.
+    rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
+    for (int actor = 0; actor < 8; ++actor)
+        for (int direction = 0; direction < 4; ++direction)
+            for (int frame = 0; frame < 4; ++frame)
+            {
+                float x = 40.f + (direction * 4 + frame) * (width - 80.f) / 16;
+                float y = 91.f + actor * 87;
+                line({x - 25, y}, {x + 25, y}, {.35f, .52f, .48f});
+                Visuals::Sprite(x, y, actor + 1, direction, 1, (frame + .1f) * .9f / 4);
+            }
+    RenderBatch::Flush();
+    capture("resident-frames.bmp");
+    rect(0, 0, float(width), float(height), {.11f, .15f, .19f});
+    text(40, 40, L"검 공격 · 준비 / 베기 / 후속 동작 / 회수", gold);
+    for (int direction = 0; direction < 4; ++direction)
+        for (int frame = 0; frame < 4; ++frame)
+        {
+            float x = 180.f + frame * 290, y = 160.f + direction * 170;
+            line({x - 50, y}, {x + 50, y}, {.35f, .52f, .48f});
+            Visuals::SoftShadow(x, y + 1, 17, .24f, .86f);
+            Visuals::Sprite(x, y, 0, direction, 3, (frame + .1f) / 4);
+        }
+    RenderBatch::Flush();
+    capture("hero-attack-frames.bmp");
+    report << "space_pages=3;space_closes_without_attack=1;attack_directions=4;attack_frames=4\n";
     running = false;
 }
 void CaptureStory()
@@ -2002,6 +2154,8 @@ void OnKey(GLFWwindow *, int w, int, int action, int)
         villageWorld.Respawn();
         camera = PlayerPosition();
     }
+    else if (w == GLFW_KEY_SPACE && !paused && !dialog.empty())
+        AdvanceDialogue();
     else if (w == 'F' && !paused && dialog.empty())
     {
         if (journey.Cavern())
@@ -2234,6 +2388,21 @@ int tests()
     keys['W'] = true;
     update(.1f);
     assert(length(PlayerPosition() - stationary) < .001f && elapsed > .09f);
+    openDialog(L"test", L"마렌: 첫 번째 말. / 휘: 두 번째 답. / 마렌: 마지막 말.");
+    assert(dialogPages.size() == 3 && dialogPage == 0);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
+    assert(dialogPage == 1 && !dialog.empty());
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_REPEAT, 0);
+    assert(dialogPage == 1);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
+    assert(dialogPage == 2);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_PRESS, 0);
+    update(.016f);
+    assert(dialog.empty() && !keys[GLFW_KEY_SPACE] && villageWorld.AttackTime() == 0);
+    OnKey(nullptr, GLFW_KEY_SPACE, 0, GLFW_RELEASE, 0);
+    assert(PaginateDialogue(std::wstring(250, L'가')).size() == 3);
     reset();
     // Exercise the actual WASD update at normal speed along all four road edges.
     for (int village = 1; village < WorldLayout::VillageCount; ++village)
