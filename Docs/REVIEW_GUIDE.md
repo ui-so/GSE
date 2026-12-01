@@ -37,7 +37,7 @@ Windows와 Visual Studio 2022의 C++ 데스크톱 개발 도구, MSVC x64 및 Wi
 
 1. [README](../README.md)와 [작업 파일 안내](../WORK_MAP.md): 원본/추가 작업물과 파일별 역할을 먼저 확인합니다.
 2. [게임 개발 지침](../GAME_GUIDELINES.md): 확정된 방향과 변경 이력을 확인합니다.
-3. [최신 아트 기록](ART_RESTORE_V9.md): 실제 화면, 원본 아트와 제작 프롬프트, 검증·성능 한계를 확인합니다.
+3. [최신 아트 기록](CLEAN_CARTOON_ART_V10.md): 실제 화면, 원본 아트와 제작 프롬프트, 검증·성능 한계를 확인합니다.
 4. [마을 배치와 퀘스트](FORWARD_JOURNEY_V8.md), [스토리 원문](openworld_rpg_story_v3.md): 현재 콘텐츠와 의도를 확인합니다.
 5. `Tutorial/` 소스를 검토합니다. `SimpleGame/`은 원본 학습 샘플이며 현재 실행 타깃과 구분합니다.
 

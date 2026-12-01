@@ -3,7 +3,7 @@
 4203 RCDATA "Assets/Journal/stillness-v2.png"
 4210 RCDATA "Assets/Scenery/oldwood-v6.png"
 
-4301 RCDATA "Assets/Ending/last-companion-v4.png"
+4301 RCDATA "Assets/ArtV10/ending.png"
 
 
 4410 RCDATA "Assets/Materials/terrain-v6.png"
@@ -14,7 +14,7 @@
 
 4504 RCDATA "Assets/Characters/hwi-attack-v6.png"
 4505 RCDATA "Assets/Characters/bestiary-v6.png"
-4601 RCDATA "Assets/Journal/illustrations-v6.png"
+4601 RCDATA "Assets/ArtV10/journal.png"
 
 4701 RCDATA "Assets/Characters/hwi-walk-v7.png"
 
@@ -25,24 +25,24 @@
 4805 RCDATA "Assets/Characters/V8/hwi-attack-v8.png"
 4806 RCDATA "Assets/Characters/V8/monsters-v8.png"
 
-4901 RCDATA "Assets/ArtV9/hero.png"
-4902 RCDATA "Assets/ArtV9/npca.png"
-4903 RCDATA "Assets/ArtV9/npcb.png"
-4904 RCDATA "Assets/ArtV9/hwa.png"
-4905 RCDATA "Assets/ArtV9/attack.png"
-4906 RCDATA "Assets/ArtV9/monsters.png"
-4907 RCDATA "Assets/ArtV9/buildings.png"
-4908 RCDATA "Assets/ArtV9/props.png"
-4909 RCDATA "Assets/ArtV9/tree.png"
-4910 RCDATA "Assets/ArtV9/grass.png"
-4911 RCDATA "Assets/ArtV9/paving.png"
-4912 RCDATA "Assets/ArtV9/path.png"
-4913 RCDATA "Assets/ArtV9/snow.png"
-4914 RCDATA "Assets/ArtV9/sandstone.png"
-4915 RCDATA "Assets/ArtV9/wood.png"
+4901 RCDATA "Assets/ArtV10/hero.png"
+4902 RCDATA "Assets/ArtV10/npca.png"
+4903 RCDATA "Assets/ArtV10/npcb.png"
+4904 RCDATA "Assets/ArtV10/hwa.png"
+4905 RCDATA "Assets/ArtV10/attack.png"
+4906 RCDATA "Assets/ArtV10/monsters.png"
+4907 RCDATA "Assets/ArtV10/buildings.png"
+4908 RCDATA "Assets/ArtV10/props.png"
+4909 RCDATA "Assets/ArtV10/tree.png"
+4910 RCDATA "Assets/ArtV10/grass.png"
+4911 RCDATA "Assets/ArtV10/paving.png"
+4912 RCDATA "Assets/ArtV10/path.png"
+4913 RCDATA "Assets/ArtV10/snow.png"
+4914 RCDATA "Assets/ArtV10/sandstone.png"
+4915 RCDATA "Assets/ArtV10/wood.png"
 
-4916 RCDATA "Assets/ArtV9/wildlife.png"
+4916 RCDATA "Assets/ArtV10/wildlife.png"
 
-4917 RCDATA "Assets/ArtV9/water.png"
+4917 RCDATA "Assets/ArtV10/water.png"
 
-4918 RCDATA "Assets/ArtV9/cave.png"
+4918 RCDATA "Assets/ArtV10/cave.png"

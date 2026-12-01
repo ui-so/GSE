@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -49,14 +49,14 @@ bool Initialize()
     std::vector<unsigned char> pixels;
     if (!EmbeddedImage::Decode(4301, pixels, endingWidth, endingHeight))
     {
-        Profiler::Event("journal_art_load_failed", "v3_ending");
+        Profiler::Event("journal_art_load_failed", "v3_ending_cartoon_v10");
         return false;
     }
     Upload(ending, int(endingWidth), int(endingHeight), pixels.data());
     unsigned width = 0, height = 0;
     if (!EmbeddedImage::Decode(4601, pixels, width, height, 1536))
     {
-        Profiler::Event("journal_art_load_failed", "illustrations_v6");
+        Profiler::Event("journal_art_load_failed", "illustrations_v10");
         return false;
     }
     const unsigned pw = width / 2, ph = height / 3;

@@ -416,7 +416,7 @@ void Initialize()
     }
     Profiler::Event(
         "settlement_art_loaded",
-        "style=painted_v9;building_variants=40;prop_variants=90;gpu_variants=260;cpu_ms=" +
+        "style=clean_cartoon_v10;building_variants=40;prop_variants=90;gpu_variants=260;cpu_ms=" +
             std::to_string(
                 std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
 }

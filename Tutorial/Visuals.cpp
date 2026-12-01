@@ -494,7 +494,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "painted-ground-v9-" + std::to_string(type), side * side * 4, [type, side] {
+            "clean-cartoon-ground-v10-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -536,7 +536,7 @@ void LoadPaintedMaterials()
             materials[type + 4] = upload(side, side, pixels, true);
         }
     }
-    Profiler::Event("painted_materials_loaded", "style=v9_painted;cached=1;side=256");
+    Profiler::Event("painted_materials_loaded", "style=v10_clean_cartoon;cached=1;side=256");
 }
 void DrawResident(float x, float y, int palette, int facing, int action, float distance, bool frozen)
 {
@@ -1127,7 +1127,8 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: painted v9 building, prop, tree, material, water and wildlife resources decode.\n";
+    report +=
+        "PASS: clean cartoon v10 building, prop, tree, material, water and wildlife resources decode.\n";
     return CottageModel::RunTests(report);
 }
 void MaterialQuad(int material, const float *xy, float variation, float time)

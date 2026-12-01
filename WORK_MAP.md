@@ -9,7 +9,7 @@
 | 원본 학습 샘플 | `SimpleGame/`, `SimpleGame.sln` | 원본 기준 커밋 `d48cc10` 대비 변경 없음 |
 | 추가한 게임 구현 | `Tutorial/`의 C++ 소스·헤더, `Tutorial.sln` | 원본에는 없던 별도 실행 타깃 |
 | 추가한 모니터 | `Monitor/` | Python 수신 서버·HTML/JS 화면·검사 |
-| 최신 게임 아트 | `Tutorial/Assets/ArtV9/` | 내장 image_gen 제작 결과, 원본·패킹 결과·프롬프트·매니페스트 포함 |
+| 최신 게임 아트 | `Tutorial/Assets/ArtV10/` | 내장 image_gen 제작 결과, 원본·패킹 결과·프롬프트·매니페스트 포함 |
 | 이전 버전 아트 | `Tutorial/Assets/Characters/` 등 | 이전 작업/기준 포즈/호환·검사용 자산. 현재 주력 아트와 구분 |
 | 사용자 제공 입력·레퍼런스 | `Docs/References/`, 스토리 원문 | 구현의 기준 자료이며 자체 작성 코드가 아님 |
 | 외부 라이브러리 | `ThirdParty/` | 가져와 빌드에 포함한 외부 소스이며 자체 구현 코드가 아님 |
@@ -58,7 +58,7 @@
 | 빌드 명령 | [build.cmd](Tutorial/build.cmd) |
 | 실행 파일에 내장할 이미지 연결 | [JournalAssets.rc](Tutorial/JournalAssets.rc) |
 | 프로파일 지표 목록 | [profile-metrics.json](Tutorial/profile-metrics.json) |
-| 최신 아트 임포터와 검사 | [import_painted_v9.py](Tutorial/tools/art/import_painted_v9.py), [test_painted_v9.py](Tutorial/tools/art/test_painted_v9.py) |
+| 최신 아트 임포터와 검사 | [import_cartoon_v10.py](Tutorial/tools/art/import_cartoon_v10.py), [test_cartoon_v10.py](Tutorial/tools/art/test_cartoon_v10.py) |
 | 보행 기준 리그/검사와 이전 베이크 | [CharacterMotion.h](Tutorial/CharacterMotion.h), [test_quarterview.py](Tutorial/tools/art/test_quarterview.py), [bake_quarterview.py](Tutorial/tools/art/bake_quarterview.py) |
 | 성능 분석·비교·검사 도구 | [Tutorial/tools](Tutorial/tools) |
 | 모니터 수신 서버 | [server.py](Monitor/server.py) |
@@ -67,20 +67,22 @@
 
 ## 최신 아트에서 실제로 볼 파일
 
-- 휘: [hero.png](Tutorial/Assets/ArtV9/hero.png), [attack.png](Tutorial/Assets/ArtV9/attack.png).
-- 화: [hwa.png](Tutorial/Assets/ArtV9/hwa.png).
-- NPC: [npca.png](Tutorial/Assets/ArtV9/npca.png), [npcb.png](Tutorial/Assets/ArtV9/npcb.png).
-- 몬스터/야생 동물: [monsters.png](Tutorial/Assets/ArtV9/monsters.png), [wildlife.png](Tutorial/Assets/ArtV9/wildlife.png).
-- 건물/소품: [buildings.png](Tutorial/Assets/ArtV9/buildings.png), [props.png](Tutorial/Assets/ArtV9/props.png).
-- 나무·광산·바닥·물: 같은 ArtV9 폴더의 `tree.png`, `cave.png`, `grass.png`, `paving.png`, `path.png`, `snow.png`, `sandstone.png`, `water.png` 등.
-- 제작 원본은 [Source](Tutorial/Assets/ArtV9/Source), 제작 지시는 [PROMPTS.md](Tutorial/Assets/ArtV9/PROMPTS.md), 파일 해시/셀 정보는 [manifest.json](Tutorial/Assets/ArtV9/manifest.json).
+- 휘: [hero.png](Tutorial/Assets/ArtV10/hero.png), [attack.png](Tutorial/Assets/ArtV10/attack.png).
+- 화: [hwa.png](Tutorial/Assets/ArtV10/hwa.png).
+- NPC: [npca.png](Tutorial/Assets/ArtV10/npca.png), [npcb.png](Tutorial/Assets/ArtV10/npcb.png).
+- 몬스터/야생 동물: [monsters.png](Tutorial/Assets/ArtV10/monsters.png), [wildlife.png](Tutorial/Assets/ArtV10/wildlife.png).
+- 건물/소품: [buildings.png](Tutorial/Assets/ArtV10/buildings.png), [props.png](Tutorial/Assets/ArtV10/props.png).
+- 나무·광산·바닥·물: 같은 ArtV10 폴더의 `tree.png`, `cave.png`, `grass.png`, `paving.png`, `path.png`, `snow.png`, `sandstone.png`, `water.png` 등.
+- 제작 원본은 [Source](Tutorial/Assets/ArtV10/Source), 제작 지시는 [PROMPTS.md](Tutorial/Assets/ArtV10/PROMPTS.md), 파일 해시/셀 정보는 [manifest.json](Tutorial/Assets/ArtV10/manifest.json).
 
 리소스에 포함된 파일과 실제 표시 경로는 구분해야 합니다. 예를 들어 `wood.png`는 포함된 재질 중 하나이며, 주요 부두 표면은 소품 아틀라스 자체의 그림으로 표현합니다. 이전 아트도 일부 내장/검사 경로에 남아 있으므로 파일 날짜만으로 현재 사용 여부를 판단하지 않습니다.
 
 ## 최근 작업과 전체 개발 범위를 나눠 보는 방법
 
+최신 SD 화풍 작업의 상세 내용은 [v10 안내](Docs/CLEAN_CARTOON_ART_V10.md)를 참고하세요.
+
 - [원본 기준 d48cc10 이후 전체 변경](https://github.com/ui-so/GSE/compare/d48cc10...master)
-- [최근 아트 교체 55200f4: 정확한 변경 파일과 diff](https://github.com/ui-so/GSE/commit/55200f44953fcee963d07191bcdabe4247a3c401)
+- [이전 v9 아트 교체 55200f4: 정확한 변경 파일과 diff](https://github.com/ui-so/GSE/commit/55200f44953fcee963d07191bcdabe4247a3c401)
 - [마을 동선·확장 퀘스트 a1433b7](https://github.com/ui-so/GSE/commit/a1433b7af35efd7ca762d1611bb880fd2f34656d)
 - [제출 안내 문서 정리 fd83e7d](https://github.com/ui-so/GSE/commit/fd83e7d2ea352117d49c505c2aed211442299e37): README와 검토 안내만 변경했으며 게임 기능 작업과 구분합니다.
 
