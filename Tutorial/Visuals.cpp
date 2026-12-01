@@ -31,10 +31,11 @@ constexpr unsigned ScenerySide = 384;
 constexpr unsigned SceneryCell = ScenerySide + 2;
 constexpr unsigned SceneryAtlasWidth = SceneryCell;
 constexpr unsigned SceneryAtlasHeight = 2 * SceneryCell;
-constexpr int SceneryResourceIds[] = {4210};
+constexpr int SceneryResourceIds[] = {4909};
 std::vector<RenderBatch::ModelVertex> cottageVertices;
 unsigned cottageGeometryIds[2]{};
 GLuint sceneryAtlas = 0, buildingDetail = 0;
+unsigned paintedTextures[6]{};
 struct SpriteCell
 {
     float u = 0, v = 0, w = 0, h = 0, aspect = 1, heightRatio = 1, footX = .5f, footY = 1;
@@ -44,7 +45,8 @@ struct CharacterSheet
     unsigned textures[2]{};
     std::array<SpriteCell, 256> cells{};
 };
-CharacterSheet hwiSheet, residentSheet, residentSheetB, attackSheet, monsterSheet, heroWalkSheet;
+CharacterSheet hwiSheet, residentSheet, residentSheetB, attackSheet, monsterSheet, heroWalkSheet,
+    wildlifeSheet;
 struct SceneryCellSize
 {
     unsigned width = 0, height = 0;
@@ -464,15 +466,48 @@ void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float he
     const int row = (actor / 2) * 8 + std::clamp(face, 0, 7), col = (actor % 2) * 4 + frame % 4;
     DrawCell(sheet, row * 8 + col, x, y, height, fade, false, bend);
 }
+void LoadWorldPaintings()
+{
+    Profiler::Scope scope("painted_world_load");
+    for (int atlas = 0; atlas < 3; ++atlas)
+    {
+        std::vector<unsigned char> pixels;
+        unsigned width = 0, height = 0;
+        if (!EmbeddedImage::Decode(atlas == 2 ? 4918 : 4907 + atlas, pixels, width, height, 2048))
+        {
+            Profiler::Event("painted_art_failed", "atlas=" + std::to_string(atlas));
+            continue;
+        }
+        paintedTextures[atlas * 2] = upload(int(width), int(height), pixels);
+        for (size_t i = 0; i < pixels.size(); i += 4)
+            pixels[i] = pixels[i + 1] = pixels[i + 2] =
+                static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
+        paintedTextures[atlas * 2 + 1] = upload(int(width), int(height), pixels);
+        Profiler::Event("painted_world_atlas_loaded", "atlas=" + std::to_string(atlas) + ";upload_bytes=" +
+                                                          std::to_string(pixels.size() * 2));
+    }
+}
 void LoadPaintedMaterials()
 {
     Profiler::Scope scope("painted_material_load");
     constexpr int side = 256;
-    for (int type : {0, 1, 2, 8, 9})
+    for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "regional-ground-v8b-" + std::to_string(type), side * side * 4, [type, side] {
-                AssetCache::Bytes data(side * side * 4);
+            "painted-ground-v9-" + std::to_string(type), side * side * 4, [type, side] {
+                AssetCache::Bytes data;
+                unsigned imageWidth = 0, imageHeight = 0;
+                const int resource = type == 0   ? 4910
+                                     : type == 1 ? 4911
+                                     : type == 2 ? 4912
+                                     : type == 3 ? 4917
+                                     : type == 8 ? 4913
+                                                 : 4914;
+                if (EmbeddedImage::Decode(resource, data, imageWidth, imageHeight, side) &&
+                    imageWidth == unsigned(side) && imageHeight == unsigned(side))
+                    return data;
+                Profiler::Event("painted_art_failed", "terrain_resource=" + std::to_string(resource));
+                data.resize(side * side * 4);
                 for (int y = 0; y < side; ++y)
                     for (int x = 0; x < side; ++x)
                     {
@@ -501,7 +536,7 @@ void LoadPaintedMaterials()
             materials[type + 4] = upload(side, side, pixels, true);
         }
     }
-    Profiler::Event("painted_materials_loaded", "style=v8_cobbles;cached=1;side=256");
+    Profiler::Event("painted_materials_loaded", "style=v9_painted;cached=1;side=256");
 }
 void DrawResident(float x, float y, int palette, int facing, int action, float distance, bool frozen)
 {
@@ -759,7 +794,8 @@ void main(){
    float radius=length((position-lakeCenter)/lakeRadii);
    rim=smoothstep(0.48,0.98,radius);
   }
-  vec3 c=mix(vec3(0.10,0.27,0.36),vec3(0.18,0.46,0.46),step(0.55,rim));
+  vec3 c=base*1.25+vec3(0.015,0.04,0.05);
+  c=mix(c,base*0.55+vec3(0.045,0.24,0.25),smoothstep(0.5,0.98,rim)*0.55);
   vec2 cell=floor(p/vec2(27.0,12.0));
   float random=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
   float phase=fract(clock*0.15+random);
@@ -807,6 +843,7 @@ void main(){
 bool Initialize()
 {
     LoadScenery();
+    LoadWorldPaintings();
     for (int type = 0; type < 4; type++)
     {
         auto data =
@@ -834,12 +871,13 @@ bool Initialize()
         materials[type + 4] = upload(128, 128, data, true);
     }
     LoadPaintedMaterials();
-    LoadBakedSheet(residentSheet, 4802, 10, 16);
-    LoadBakedSheet(residentSheetB, 4803, 10, 16);
-    LoadBakedSheet(hwiSheet, 4804, 9, 8);
-    LoadBakedSheet(heroWalkSheet, 4801, 9, 8);
-    LoadBakedSheet(attackSheet, 4805);
-    LoadBakedSheet(monsterSheet, 4806, 4, 4);
+    LoadBakedSheet(residentSheet, 4902, 10, 16);
+    LoadBakedSheet(residentSheetB, 4903, 10, 16);
+    LoadBakedSheet(hwiSheet, 4904, 9, 8);
+    LoadBakedSheet(heroWalkSheet, 4901, 9, 8);
+    LoadBakedSheet(attackSheet, 4905);
+    LoadBakedSheet(monsterSheet, 4906, 4, 4);
+    LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -922,6 +960,18 @@ unsigned MaterialTexture(int material)
 unsigned BuildingDetailTexture()
 {
     return buildingDetail;
+}
+void Cave(float x, float y)
+{
+    RenderBatch::Enable(GL_TEXTURE_2D);
+    RenderBatch::BindTexture(GL_TEXTURE_2D, paintedTextures[4]);
+    RenderBatch::Color4f(1, 1, 1, 1);
+    quad(x - 70, y - 90, 140, 90, 0, 0, 1, 1);
+    RenderBatch::Disable(GL_TEXTURE_2D);
+}
+unsigned PaintedTexture(bool buildings, bool frozen)
+{
+    return paintedTextures[(buildings ? 0 : 2) + (frozen ? 1 : 0)];
 }
 unsigned SolidTexture()
 {
@@ -1055,7 +1105,7 @@ bool RunTests(std::string &report)
     report += "PASS: isolated silhouettes, transparent gutters and grounded foot pivots for every walk, "
               "sword and monster frame.\n";
     report += "PASS: embedded Hwi, Hwa and resident animation cells decode with transparent corners.\n";
-    for (int resource : {4801, 4802, 4803, 4804, 4805, 4806})
+    for (int resource : {4901, 4902, 4903, 4904, 4905, 4906})
     {
         std::vector<unsigned char> pixels;
         unsigned w = 0, h = 0;
@@ -1067,6 +1117,17 @@ bool RunTests(std::string &report)
     }
     report +=
         "PASS: fixed-root 30 degree quarterview atlases for player, residents, companion and monsters.\n";
+    for (int resource = 4907; resource <= 4918; ++resource)
+    {
+        std::vector<unsigned char> pixels;
+        unsigned w = 0, h = 0;
+        if (!EmbeddedImage::Decode(resource, pixels, w, h) || pixels.size() != size_t(w) * h * 4)
+        {
+            report += "FAIL: painted world material, prop or wildlife decode.\n";
+            return false;
+        }
+    }
+    report += "PASS: painted v9 building, prop, tree, material, water and wildlife resources decode.\n";
     return CottageModel::RunTests(report);
 }
 void MaterialQuad(int material, const float *xy, float variation, float time)
@@ -1128,6 +1189,13 @@ void Monster(float x, float y, int kind, float phase, bool flash, bool left, flo
     int row = std::clamp(kind, 0, 3), frame = int(phase * 6) % 4;
     DrawCell(monsterSheet, row * 4 + frame, x, y, BakedHeight * scale, flash ? .7f : 0.f, left);
     Profiler::Add("monster_sprites_drawn");
+}
+void Wildlife(float x, float y, int kind, float phase, bool left, bool frozen)
+{
+    constexpr int rows[] = {0, 2, 1};
+    int row = rows[std::clamp(kind, 0, 2)], frame = int(phase) % 4;
+    DrawCell(wildlifeSheet, row * 4 + frame, x, y, BakedHeight, frozen ? 1.f : 0.f, left);
+    Profiler::Add("wildlife_sprites_drawn");
 }
 void Companion(float x, float y, int facing, float phase, bool wary, float bank)
 {
@@ -1343,6 +1411,8 @@ void Flame(float x, float y, float scale, float time, bool frozen)
 }
 void Shutdown()
 {
+    glDeleteTextures(2, wildlifeSheet.textures);
+    glDeleteTextures(6, paintedTextures);
     glDeleteTextures(2, heroWalkSheet.textures);
     glDeleteTextures(2, attackSheet.textures);
     glDeleteTextures(2, monsterSheet.textures);

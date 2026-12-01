@@ -169,3 +169,8 @@ terrain_blend_tiles_built(count)는 초기 지형 생성 시 제출된 혼합 �
 ## v8 스프라이트와 현장 조사
 
 `quarterview_sprite_load`는 내장 베이크 시트 로딩 CPU ms다. `quarterview_sprite_loaded`에 resource/camera_elevation_deg/fixed_root/upload_bytes를 기록하며 `quarterview_sprite_failed`는 로딩 실패다. `journey_site_inspected`는 현재 영문 단계 키를 기록한다. 오프라인 베이크는 런타임 프로파일에 포함하지 않는다. 재현 가능한 v7/v8 시작 구간3회 비교는 Docs/FORWARD_JOURNEY_V8.md와 outputs/ForwardJourneyV8/perf에 보관한다.
+
+
+## v9 일러스트 아트
+
+painted_world_load는 초기 공유 아틀라스 로딩 CPU ms, painted_world_atlas_loaded는 atlas/upload_bytes 이벤트, painted_art_failed는 내장 아트 디코딩 실패다. wildlife_sprites_drawn은 야생 동물 스프라이트 제출 횟수다. 기존 quarterview_sprite_load와 terrain/cache/characters/GPU/draw_calls 계측을 유지한다. 아트 원본 생성/패킹은 오프라인이며 게임 프레임 비용에 포함하지 않는다. 실제 화면 검증과 동일 시작 구간3회 비교는 Docs/ART_RESTORE_V9.md 및 outputs/ArtRestoreV9에 기록한다.

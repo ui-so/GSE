@@ -1,4 +1,4 @@
-﻿#include "SettlementArt.h"
+#include "SettlementArt.h"
 #include "CottageModel.h"
 #include "Visuals.h"
 #include "Isometric.h"
@@ -28,6 +28,11 @@ constexpr Color ink{.075f, .12f, .19f}, wood{.24f, .25f, .25f}, grain{.42f, .40f
     stone{.39f, .47f, .49f}, gold{.87f, .65f, .29f}, teal{.24f, .67f, .65f};
 std::array<unsigned, 80> buildings{};
 std::array<unsigned, size_t(Prop::Count) * 10> props{};
+struct PaintedBounds
+{
+    float left = 1e9f, top = 1e9f, right = -1e9f, bottom = -1e9f;
+};
+std::array<PaintedBounds, size_t(Prop::Count) * 5> propBounds{};
 void Triangle(Mesh &mesh, Point a, Point b, Point c, Color color)
 {
     for (auto p : {a, b, c})
@@ -331,6 +336,27 @@ Mesh Cached(Prop kind, int region)
     }
     return Generate(kind, region);
 }
+template <class Vertex>
+unsigned PaintedGeometry(const std::vector<Vertex> &shape, int columns, int rows, int index, unsigned texture)
+{
+    float left = 1e9f, top = 1e9f, right = -1e9f, bottom = -1e9f;
+    for (const auto &v : shape)
+    {
+        left = std::min(left, v.x);
+        top = std::min(top, v.y);
+        right = std::max(right, v.x);
+        bottom = std::max(bottom, v.y);
+    }
+    float u = (index % columns + 2.f / 256) / columns, v = (index / columns + 2.f / 256) / rows;
+    float w = 252.f / (columns * 256), h = 252.f / (rows * 256);
+    return RenderBatch::CreateGeometry({{left, top, u, v},
+                                        {right, top, u + w, v},
+                                        {right, bottom, u + w, v + h},
+                                        {left, top, u, v},
+                                        {right, bottom, u + w, v + h},
+                                        {left, bottom, u, v + h}},
+                                       texture);
+}
 unsigned Upload(Mesh m, bool gray)
 {
     if (gray)
@@ -350,6 +376,14 @@ void Initialize()
             auto m = CottageModel::Load(region, role);
             for (int gray = 0; gray < 2; ++gray)
             {
+                auto texture = Visuals::PaintedTexture(true, gray != 0);
+                if (texture)
+                {
+                    const int type = role == 1 || role == 2 ? 1 : role == 4 ? 2 : 0;
+                    buildings[size_t((region * 8 + role) * 2 + gray)] =
+                        PaintedGeometry(m, 5, 3, type * 5 + region, texture);
+                    continue;
+                }
                 std::vector<RenderBatch::Vertex> vertices;
                 for (auto v : m)
                 {
@@ -364,13 +398,25 @@ void Initialize()
         for (int kind = 0; kind < int(Prop::Count); ++kind)
         {
             auto m = Cached(Prop(kind), region);
+            auto &bounds = propBounds[size_t(region * int(Prop::Count) + kind)];
+            for (const auto &v : m)
+            {
+                bounds.left = std::min(bounds.left, v.x);
+                bounds.top = std::min(bounds.top, v.y);
+                bounds.right = std::max(bounds.right, v.x);
+                bounds.bottom = std::max(bounds.bottom, v.y);
+            }
             for (int gray = 0; gray < 2; ++gray)
-                props[size_t((region * int(Prop::Count) + kind) * 2 + gray)] = Upload(m, gray != 0);
+            {
+                auto texture = Visuals::PaintedTexture(false, gray != 0);
+                props[size_t((region * int(Prop::Count) + kind) * 2 + gray)] =
+                    texture ? PaintedGeometry(m, 6, 3, kind, texture) : Upload(m, gray != 0);
+            }
         }
     }
     Profiler::Event(
         "settlement_art_loaded",
-        "building_variants=40;prop_variants=90;gpu_mesh_variants=260;cpu_ms=" +
+        "style=painted_v9;building_variants=40;prop_variants=90;gpu_variants=260;cpu_ms=" +
             std::to_string(
                 std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
 }
@@ -383,9 +429,41 @@ void Building(int region, int role, float x, float y, bool frozen)
         buildings[size_t((std::clamp(region, 0, 4) * 8 + std::clamp(role, 0, 7)) * 2 + (frozen ? 1 : 0))]);
     RenderBatch::PopMatrix();
 }
-void Decoration(Prop prop, int region, float x, float y, float scale, float time, bool frozen)
+void Decoration(Prop prop, int region, float x, float y, float scale, float time, bool frozen, float opacity)
 {
     Profiler::Add("regional_props_drawn");
+    if (Visuals::PaintedTexture(false, frozen))
+    {
+        RenderBatch::PushMatrix();
+        RenderBatch::Translatef(x, y, 0);
+        RenderBatch::Scalef(scale, scale, 1);
+        if (opacity < .999f)
+        {
+            constexpr unsigned Texture2D = 0x0DE1, Quads = 0x0007;
+            const auto &b = propBounds[size_t(std::clamp(region, 0, 4) * int(Prop::Count) + int(prop))];
+            int index = int(prop);
+            float u = (index % 6 + 2.f / 256) / 6, v = (index / 6 + 2.f / 256) / 3;
+            float w = 252.f / (6 * 256), h = 252.f / (3 * 256);
+            RenderBatch::Enable(Texture2D);
+            RenderBatch::BindTexture(Texture2D, Visuals::PaintedTexture(false, frozen));
+            RenderBatch::Color4f(1, 1, 1, std::clamp(opacity, 0.f, 1.f));
+            RenderBatch::Begin(Quads);
+            for (int corner = 0; corner < 4; ++corner)
+            {
+                bool right = corner == 1 || corner == 2, bottom = corner >= 2;
+                RenderBatch::TexCoord2f(u + (right ? w : 0), v + (bottom ? h : 0));
+                RenderBatch::Vertex2f(right ? b.right : b.left, bottom ? b.bottom : b.top);
+            }
+            RenderBatch::End();
+            RenderBatch::Disable(Texture2D);
+            Profiler::Add("painted_occluders_faded");
+        }
+        else
+            RenderBatch::Geometry(props[size_t((std::clamp(region, 0, 4) * int(Prop::Count) + int(prop)) * 2 +
+                                               (frozen ? 1 : 0))]);
+        RenderBatch::PopMatrix();
+        return;
+    }
     RenderBatch::Mesh(
         props[size_t((std::clamp(region, 0, 4) * int(Prop::Count) + int(prop)) * 2 + (frozen ? 1 : 0))], x, y,
         scale, time, false);

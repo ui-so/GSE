@@ -30,6 +30,21 @@ std::uint64_t frameId = 0;
 Clock::time_point frameStart, sessionStart, previousFrameStart;
 double previousEmitMs = 0, frameIntervalMs = 0;
 std::map<std::string, double> counters, times;
+std::string ExecutableBuildId()
+{
+    std::wstring module(32768, L'\0');
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetModuleFileNameW(nullptr, module.data(), DWORD(module.size())) ||
+        !GetFileAttributesExW(module.c_str(), GetFileExInfoStandard, &data))
+        return std::string(__DATE__ " " __TIME__);
+    ULARGE_INTEGER stamp{}, bytes{};
+    stamp.LowPart = data.ftLastWriteTime.dwLowDateTime;
+    stamp.HighPart = data.ftLastWriteTime.dwHighDateTime;
+    bytes.LowPart = data.nFileSizeLow;
+    bytes.HighPart = data.nFileSizeHigh;
+    return "exe_mtime_" + std::to_string(stamp.QuadPart) + "_bytes_" + std::to_string(bytes.QuadPart);
+}
+
 std::deque<std::string> queue;
 std::mutex mutex;
 std::condition_variable wake;
@@ -208,7 +223,7 @@ void Initialize(bool on, bool console, const std::string &scenario, unsigned see
             Escape(renderer ? reinterpret_cast<const char *>(renderer) : "unknown") +
             "\",\"opengl_version\":\"" +
             Escape(version ? reinterpret_cast<const char *>(version) : "unknown") + "\",\"build_id\":\"" +
-            std::string(__DATE__ " " __TIME__) +
+            ExecutableBuildId() +
             "\",\"logical_cpu_count\":" + std::to_string(std::thread::hardware_concurrency()) +
             ",\"gpu_timestamps_available\":" + (queryCounter ? "true" : "false") +
             ",\"frame_budget_ms\":16.6667,\"warmup_frames\":20}");
@@ -306,6 +321,8 @@ void BeginFrame()
                              "npc_rescues_completed",
                              "contract_rewards_claimed",
                              "desaturation_overlay_tiles",
+                             "wildlife_sprites_drawn",
+                             "painted_occluders_faded",
                              "opengl_errors"})
         counters[name] = 0;
     times.clear();

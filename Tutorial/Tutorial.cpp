@@ -565,42 +565,9 @@ void fire(V p, float size)
 }
 void animal(V p, const Beast &a)
 {
-    float d = a.velocity.x - a.velocity.y < 0 ? -1.f : 1.f;
-    float gait = sinf(a.phase * (a.fleeing ? 18 : 7)) * 4;
-    C coat = a.kind == 0 ? C{.48f, .31f, .18f} : a.kind == 1 ? C{.62f, .59f, .48f} : C{.26f, .24f, .22f};
-    float scale = a.kind == 1 ? .7f : 1.f;
-    Visuals::SoftShadow(p.x + 7, p.y + 2, 26 * scale, .35f, .8f);
-    for (int j = 0; j < 4; j++)
-    {
-        float x = (j - 1.5f) * 7 * scale;
-        line(p + V{x, -14 * scale},
-             p + V{x + sinf(a.phase * 9 + j * 3) * 3, powf(-1.f, float(j)) * gait * .2f}, {.17f, .15f, .13f},
-             3 * scale);
-    }
-    ellipse(p + V{0, -16 * scale}, 19.5f * scale, 11.5f * scale, {.09f, .13f, .20f});
-    ellipse(p + V{0, -16 * scale}, 18 * scale, 10 * scale, coat);
-    ellipse(p + V{-3, -20 * scale}, 12 * scale, 6 * scale, {coat.r * 1.18f, coat.g * 1.18f, coat.b * 1.18f});
-    V head = p + V{d * 17 * scale, -25 * scale};
-    if (a.kind == 0)
-    {
-        line(head + V{-d * 3, 2}, p + V{d * 10, -18}, coat, 8);
-        line(head, head + V{-d * 4, -19}, {.52f, .45f, .33f}, 2);
-        line(head + V{-d * 2, -10}, head + V{d * 5, -17}, {.52f, .45f, .33f}, 2);
-    }
-    else if (a.kind == 1)
-    {
-        ellipse(head + V{-3, -10}, 3, 12, coat);
-        ellipse(head + V{3, -9}, 3, 11, coat);
-    }
-    else
-    {
-        poly({head + V{-6, 0}, head + V{-5, -12}, head + V{1, -4}}, coat);
-    }
-    ellipse(head, 9.5f * scale, 7.5f * scale, {.09f, .13f, .20f});
-    ellipse(head, 8 * scale, 6 * scale, coat);
-    ellipse(head + V{d * 4, -2}, 1.2f, 1.2f, {.04f, .04f, .025f});
-    if (a.kind == 2)
-        line(head + V{d * 6, 4}, head + V{d * 10, 0}, {.8f, .75f, .61f}, 2);
+    Visuals::SoftShadow(p.x, p.y + 2, a.kind == 1 ? 14.f : 24.f, .35f, .65f);
+    Visuals::Wildlife(p.x, p.y, a.kind, a.phase * (a.fleeing ? 12 : 6), a.velocity.x - a.velocity.y < 0,
+                      desaturatedGeometry);
 }
 void initWorld()
 {
@@ -1243,7 +1210,10 @@ void drawWorld()
             V p = project(ActorPosition(actor->GetId()));
             SceneRender::Push(*actor, p.x, p.y);
             Visuals::LightPool(p.x, p.y, index == 3 ? 105.f : 44.f, .45f, .25f, .70f, .85f, .4f);
-            SceneModels::Draw(SceneModels::Kind::Crystal, p.x, p.y, index == 3 ? 1.8f : .8f);
+            const float opacity =
+                length(PlayerPosition() - ActorPosition(actor->GetId())) < 2.5f ? .52f : 1.f;
+            SettlementArt::Decoration(SettlementArt::Prop::CrystalRing, 4, p.x, p.y, index == 3 ? 1.2f : .5f,
+                                      worldTime, false, opacity);
             rect(p.x - 30, p.y - (index == 3 ? 139.f : 68.f), 60, 4, {.10f, .12f, .17f});
             rect(p.x - 30, p.y - (index == 3 ? 139.f : 68.f),
                  60 * journey.CrystalHealth(index) / (index == 3 ? 96.f : 24.f), 4, teal);
@@ -1253,11 +1223,7 @@ void drawWorld()
         if (actor->GetKind() == Scene::Kind::Cave)
         {
             V p = project(ActorPosition(actor->GetId()));
-            poly({p + V{-55, 0}, p + V{-48, -47}, p + V{-16, -79}, p + V{23, -78}, p + V{52, -43},
-                  p + V{58, 0}},
-                 {.15f, .22f, .28f});
-            poly({p + V{-29, 0}, p + V{-26, -41}, p + V{0, -59}, p + V{28, -38}, p + V{30, 0}},
-                 {.025f, .04f, .065f});
+            Visuals::Cave(p.x, p.y);
             text(p.x - 42, p.y - 88, L"지하 수정 공동", teal);
             continue;
         }
@@ -1355,33 +1321,19 @@ void drawWorld()
             person(p, npcs[o.id].color, false, o.id);
             break;
         case 3:
-            Visuals::SoftShadow(p.x + 8, p.y + 6, 41, .45f, .9f);
-            ellipse(p, 26, 12, {.14f, .23f, .31f});
-            ellipse(p + V{0, -10}, 26, 13, {.35f, .455f, .46f});
-            ellipse(p + V{0, -10}, 19, 9, {.07f, .17f, .20f});
-            ellipse(p + V{0, -8}, 14, 5, {.15f, .39f, .40f});
-            for (int block = 0; block < 6; ++block)
-            {
-                float angle = (block + .5f) * .523599f;
-                V joint{cosf(angle) * 25, -10 + sinf(angle) * 12};
-                line(p + joint, p + V{joint.x * .78f, joint.y - 3}, {.23f, .28f, .27f});
-            }
+            Visuals::SoftShadow(p.x, p.y + 6, 41, .45f, .7f);
+            SettlementArt::Decoration(SettlementArt::Prop::Fountain, 0, p.x, p.y, .75f, worldTime,
+                                      desaturatedGeometry);
             break;
         case 4:
-            Visuals::SoftShadow(p.x + 9, p.y + 6, 45, .43f, .82f);
-            poly({p + V{-31, 3}, p + V{2, -12}, p + V{31, 1}, p + V{0, 17}}, {.14f, .23f, .31f});
-            poly({p + V{-26, -2}, p + V{1, -16}, p + V{27, -3}, p + V{0, 11}}, {.35f, .455f, .46f});
-            poly({p + V{-14, -3}, p + V{-12, -38}, p + V{0, -52}, p + V{10, -42}, p + V{6, 4}},
-                 {.285f, .39f, .43f});
-            poly({p + V{10, -42}, p + V{18, -36}, p + V{16, -3}, p + V{6, 4}}, {.14f, .23f, .31f});
-            poly({p + V{-12, -38}, p + V{0, -52}, p + V{10, -42}, p + V{-1, -40}}, {.40f, .51f, .50f});
-            glow(p + V{-2, -27}, 28, {.20f, .76f, .69f, .62f});
-            poly({p + V{-1, -35}, p + V{3, -27}, p + V{-3, -20}, p + V{-6, -27}}, {.52f, .90f, .78f});
+            Visuals::SoftShadow(p.x, p.y + 6, 45, .43f, .7f);
+            SettlementArt::Decoration(SettlementArt::Prop::CrystalRing, 0, p.x, p.y, .36f, worldTime,
+                                      desaturatedGeometry);
+            glow(p + V{-2, -27}, 28, {.20f, .76f, .69f, .45f});
             break;
         case 5:
-            line(p, p + V{0, -24}, {.3f, .24f, .15f}, 3);
-            ellipse(p + V{-6, -18}, 8, 4, {.28f, .45f, .28f});
-            ellipse(p + V{6, -24}, 8, 4, {.35f, .5f, .28f});
+            SettlementArt::Decoration(SettlementArt::Prop::Flowers, 0, p.x, p.y, .35f, worldTime,
+                                      desaturatedGeometry);
             break;
         case 7:
             fire(p, o.scale);

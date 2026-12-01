@@ -12,6 +12,7 @@
 #include "Visuals.h"
 #include "Isometric.h"
 #include "CharacterMotion.h"
+#include "SettlementArt.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -159,7 +160,7 @@ void DrawScene(const FirstLevel::World &world)
             break;
         }
         case Scene::Kind::Rock:
-            SceneModels::Draw(SceneModels::Kind::Rock, p.x, p.y, .85f);
+            SettlementArt::Decoration(SettlementArt::Prop::Cliff, 0, p.x, p.y - 20, .4f, frame.time, false);
             break;
         case Scene::Kind::Enemy: {
             auto &enemy = world.Enemies()[actor->GetDataIndex()];

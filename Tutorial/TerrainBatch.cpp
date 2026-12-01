@@ -248,8 +248,31 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
         int material = entry.first[3];
         unsigned texture =
             material == ShoreMaterial ? Visuals::SolidTexture() : Visuals::MaterialTexture(material);
-        chunks_.push_back({material, RenderBatch::CreateGeometry(entry.second, texture), left, top, right,
-                           bottom, entry.first[2]});
+        if (material == ShoreMaterial)
+        {
+            std::vector<RenderBatch::Vertex> stone, foam;
+            for (auto v : entry.second)
+                if (v.a < .99f)
+                    foam.push_back(v);
+                else
+                {
+                    v.u = (v.x / 62 + v.y / 31) * .125f;
+                    v.v = (v.y / 31 - v.x / 62) * .125f;
+                    v.r = std::min(1.f, v.r * 2.2f + .15f);
+                    v.g = std::min(1.f, v.g * 2.2f + .15f);
+                    v.b = std::min(1.f, v.b * 2.2f + .15f);
+                    stone.push_back(v);
+                }
+            if (!stone.empty())
+                chunks_.push_back({material, RenderBatch::CreateGeometry(stone, Visuals::MaterialTexture(1)),
+                                   left, top, right, bottom, 0});
+            if (!foam.empty())
+                chunks_.push_back(
+                    {material, RenderBatch::CreateGeometry(foam, texture), left, top, right, bottom, 0});
+        }
+        else
+            chunks_.push_back({material, RenderBatch::CreateGeometry(entry.second, texture), left, top, right,
+                               bottom, entry.first[2]});
     }
     Profiler::Add("terrain_shore_edges_built", double(shoreEdges));
 }

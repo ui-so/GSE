@@ -993,6 +993,31 @@
       "name": "journey_site_inspected",
       "kind": "event",
       "unit": "text"
+    },
+    {
+      "name": "painted_world_load",
+      "kind": "cpu_scope",
+      "unit": "ms"
+    },
+    {
+      "name": "painted_world_atlas_loaded",
+      "kind": "event",
+      "unit": "text"
+    },
+    {
+      "name": "painted_art_failed",
+      "kind": "event",
+      "unit": "text"
+    },
+    {
+      "name": "wildlife_sprites_drawn",
+      "kind": "counter",
+      "unit": "count_or_value"
+    },
+    {
+      "name": "painted_occluders_faded",
+      "kind": "counter",
+      "unit": "count_or_value"
     }
   ],
   "frame_fields": {
