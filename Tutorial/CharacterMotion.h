@@ -26,6 +26,17 @@ inline int Facing(float worldX, float worldY, int previous)
     }
     return result;
 }
+// Contact poses hold slightly longer; passing poses flow through without a repeated end frame.
+inline int WalkFrame(float distance, float stride, int frames)
+{
+    const float cycle = distance / stride - std::floor(distance / stride);
+    constexpr float eight[] = {.16f, .28f, .39f, .50f, .66f, .78f, .89f, 1.f};
+    constexpr float four[] = {.30f, .50f, .80f, 1.f};
+    for (int frame = 0; frame < frames; ++frame)
+        if (cycle < (frames == 8 ? eight[frame] : four[frame]))
+            return frame;
+    return frames - 1;
+}
 struct Foot
 {
     float forward = 0, lift = 0;
@@ -66,6 +77,12 @@ struct Gait
 };
 inline bool RunTests(std::string &report)
 {
+    if (WalkFrame(0, 1.6f, 8) != 0 || WalkFrame(.8f, 1.6f, 8) != 4 || WalkFrame(1.6f, 1.6f, 8) != 0 ||
+        WalkFrame(.45f, .9f, 4) != 2)
+        return false;
+    for (int frame = 0; frame < 8; ++frame)
+        if (WalkFrame((frame + .6f) * 1.6f / 8, 1.6f, 8) != frame)
+            return false;
     Gait gait;
     for (int i = 0; i < 60; ++i)
         gait.Update(1.f / 60, 3.1f / 60, 1.6f);

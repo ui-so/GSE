@@ -35,13 +35,19 @@ bool World::Active(Scene::ActorId id) const
     auto actor = scene_->Find(id);
     return actor && actor->IsActiveInHierarchy();
 }
+bool World::NpcBlocked(Position p) const
+{
+    return blocked_(p) || (hidden_ && hidden_(p));
+}
 void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorId> &actors,
-                       Scene::ActorId player, std::function<bool(Position)> blocked)
+                       Scene::ActorId player, std::function<bool(Position)> blocked,
+                       std::function<bool(Position)> hidden)
 {
     Profiler::Scope scope("village_initialize");
     scene_ = &scene;
     player_ = player;
     blocked_ = std::move(blocked);
+    hidden_ = std::move(hidden);
     citizens_.clear();
     monsters_.clear();
     loot_.clear();
@@ -70,7 +76,7 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
     spawnCursor_ = 0;
     navigation_.assign(Width * Height, 0);
     for (int i = 0; i < Width * Height; ++i)
-        navigation_[i] = !blocked_(Center(i));
+        navigation_[i] = !NpcBlocked(Center(i));
     // Validate edges, not just cells: thin tree trunks can lie between walkable centers.
     edges_.assign(Width * Height, 0);
     for (int id = 0; id < Width * Height; ++id)
@@ -83,7 +89,7 @@ void World::Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorI
             auto p = Center(id);
             bool clear = true;
             for (int step = 1; step <= 4; ++step)
-                if (blocked_({p.x + d.x * step * .25f, p.y + d.y * step * .25f}))
+                if (NpcBlocked({p.x + d.x * step * .25f, p.y + d.y * step * .25f}))
                     clear = false;
             if (clear)
                 edges_[id] |= static_cast<unsigned char>(1 << direction);
@@ -240,7 +246,8 @@ void World::Plan(Citizen &c, Position target)
                 float nx = -dy / std::max(.01f, distance) * .12f;
                 float ny = dx / std::max(.01f, distance) * .12f;
                 Profiler::Add("npc_path_smoothing_samples", 3);
-                clear = !blocked_(p) && !blocked_({p.x + nx, p.y + ny}) && !blocked_({p.x - nx, p.y - ny});
+                clear =
+                    !NpcBlocked(p) && !NpcBlocked({p.x + nx, p.y + ny}) && !NpcBlocked({p.x - nx, p.y - ny});
             }
             if (clear)
             {
@@ -264,7 +271,10 @@ void World::Move(Scene::ActorId id, Position goal, float amount, bool wilderness
         return;
     float scale = std::min(1.f, amount / d);
     Position q{p.x + (goal.x - p.x) * scale, p.y + (goal.y - p.y) * scale};
-    auto blocked = [&](Position p) { return blocked_(p) || (wilderness && WorldLayout::VillageAt(p) >= 0); };
+    auto blocked = [&](Position p) {
+        return blocked_(p) || (!wilderness && hidden_ && hidden_(p)) ||
+               (wilderness && WorldLayout::VillageAt(p) >= 0);
+    };
     if (!blocked(q))
         scene_->Find(id)->SetWorldPosition(q);
     else
@@ -312,7 +322,8 @@ void World::SetPhase(Phase phase)
         c.timer = 0;
         if (i == WorldLayout::StoryMother && phase >= Phase::Evacuation)
         {
-            scene_->Find(c.actor)->SetWorldPosition(WorldLayout::DisasterCenter());
+            // Keep the mother at her visible, story-safe home instead of teleporting behind a roof.
+            scene_->Find(c.actor)->SetWorldPosition(c.home);
             c.frozen = true;
             c.route.clear();
             continue;
@@ -497,7 +508,7 @@ void World::Update(float dt, int talking)
                 c.timer = profile.patience + float((visit * 7 + int(i) * 3) % 9) * .37f;
                 auto goal = RegionalLife::Destination(c.homeVillage, localId, c.home, visit);
                 Profiler::Add("npc_schedule_decisions");
-                if (blocked_(goal))
+                if (NpcBlocked(goal))
                 {
                     goal = c.home;
                     Profiler::Add("npc_schedule_blocked_goals");
@@ -1167,6 +1178,13 @@ bool World::RunTests(std::string &report)
                    "quest NPC stable home"))
             return false;
     scene_->Find(player_)->SetWorldPosition(GetPosition(citizens_[WorldLayout::Cleric].actor));
+    for (const auto &citizen : citizens_)
+        if (Active(citizen.actor) && hidden_ && hidden_(GetPosition(citizen.actor)))
+        {
+            report += "FAIL: resident hidden by building after daily movement; actor=" +
+                      std::to_string(citizen.actor) + "\n";
+            return false;
+        }
     health_ = 60;
     if (!check(Heal(WorldLayout::Cleric) && health_ == 100, "cleric healing"))
         return false;

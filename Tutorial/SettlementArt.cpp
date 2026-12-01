@@ -5,6 +5,7 @@
 #include "RenderBatch.h"
 #include "AssetCache.h"
 #include "Profiler.h"
+#include "EmbeddedImage.h"
 #include <array>
 #include <algorithm>
 #include <cmath>
@@ -33,6 +34,9 @@ struct PaintedBounds
     float left = 1e9f, top = 1e9f, right = -1e9f, bottom = -1e9f;
 };
 std::array<PaintedBounds, size_t(Prop::Count) * 5> propBounds{};
+std::array<PaintedBounds, 40> buildingBounds{};
+std::array<std::array<unsigned char, 64 * 64>, 15> buildingAlpha{};
+bool visibilityReady = false;
 void Triangle(Mesh &mesh, Point a, Point b, Point c, Color color)
 {
     for (auto p : {a, b, c})
@@ -365,10 +369,44 @@ unsigned Upload(Mesh m, bool gray)
     return RenderBatch::CreateMesh(m);
 }
 } // namespace
+static void PrepareVisibility()
+{
+    if (visibilityReady)
+        return;
+    Profiler::Scope scope("npc_visibility_prepare");
+    std::vector<unsigned char> pixels;
+    unsigned imageWidth = 0, imageHeight = 0;
+    if (EmbeddedImage::Decode(4907, pixels, imageWidth, imageHeight, 2048) && imageWidth == 1280 &&
+        imageHeight == 768)
+        for (int index = 0; index < 15; ++index)
+            for (int y = 0; y < 64; ++y)
+                for (int x = 0; x < 64; ++x)
+                {
+                    const unsigned sx = unsigned(index % 5 * 256 + 2 + x * 251 / 63);
+                    const unsigned sy = unsigned(index / 5 * 256 + 2 + y * 251 / 63);
+                    buildingAlpha[size_t(index)][size_t(y * 64 + x)] =
+                        pixels[(size_t(sy) * imageWidth + sx) * 4 + 3];
+                }
+    for (int region = 0; region < 5; ++region)
+        for (int role = 0; role < 8; ++role)
+        {
+            const auto m = CottageModel::Load(region, role);
+            auto &bounds = buildingBounds[size_t(region * 8 + role)];
+            for (const auto &v : m)
+            {
+                bounds.left = std::min(bounds.left, v.x);
+                bounds.top = std::min(bounds.top, v.y);
+                bounds.right = std::max(bounds.right, v.x);
+                bounds.bottom = std::max(bounds.bottom, v.y);
+            }
+        }
+    visibilityReady = true;
+}
 void Initialize()
 {
     Profiler::Scope scope("settlement_art_load");
     const auto loadStarted = Profiler::Clock::now();
+    PrepareVisibility();
     for (int region = 0; region < 5; ++region)
     {
         for (int role = 0; role < 8; ++role)
@@ -420,6 +458,33 @@ void Initialize()
             std::to_string(
                 std::chrono::duration<double, std::milli>(Profiler::Clock::now() - loadStarted).count()));
 }
+bool BuildingHidesNpc(int region, int role, float offsetX, float offsetY)
+{
+    PrepareVisibility();
+    // A foreground resident is drawn after the building, so it cannot be hidden by its roof.
+    if (offsetY > 0)
+        return false;
+    const auto &bounds = buildingBounds[size_t(std::clamp(region, 0, 4) * 8 + std::clamp(role, 0, 7))];
+    if (offsetX + 17 < bounds.left || offsetX - 17 > bounds.right || offsetY < bounds.top ||
+        offsetY - 80 > bounds.bottom)
+        return false;
+    Profiler::Add("npc_occlusion_candidates");
+    const int type = role == 1 || role == 2 ? 1 : role == 4 ? 2 : 0;
+    const auto &alpha = buildingAlpha[size_t(type * 5 + std::clamp(region, 0, 4))];
+    // Sample the head, shoulders and legs against the same atlas alpha and projected bounds as rendering.
+    for (int y = 0; y <= 8; ++y)
+        for (int x = -1; x <= 1; ++x)
+        {
+            const float px = offsetX + x * 15, py = offsetY - 4 - y * 9;
+            if (px < bounds.left || px > bounds.right || py < bounds.top || py > bounds.bottom)
+                continue;
+            const int sx = std::clamp(int((px - bounds.left) / (bounds.right - bounds.left) * 63), 0, 63);
+            const int sy = std::clamp(int((py - bounds.top) / (bounds.bottom - bounds.top) * 63), 0, 63);
+            if (alpha[size_t(sy * 64 + sx)] > 48)
+                return true;
+        }
+    return false;
+}
 void Building(int region, int role, float x, float y, bool frozen)
 {
     Profiler::Add("regional_buildings_drawn");
@@ -470,6 +535,15 @@ void Decoration(Prop prop, int region, float x, float y, float scale, float time
 }
 bool RunTests(std::string &report)
 {
+    PrepareVisibility();
+    for (const auto &mask : buildingAlpha)
+        if (std::none_of(mask.begin(), mask.end(), [](unsigned char alpha) { return alpha > 48; }))
+        {
+            report += "FAIL: building alpha visibility mask missing.\n";
+            return false;
+        }
+    if (BuildingHidesNpc(0, 0, 0, 10))
+        return false;
     for (int r = 0; r < 5; ++r)
         for (int k = 0; k < int(Prop::Count); ++k)
         {

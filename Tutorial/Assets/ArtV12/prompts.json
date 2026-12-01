@@ -1,0 +1,32 @@
+{
+  "mode": "built-in image_gen edit",
+  "definitions": [
+    {
+      "key": "hero_cardinal",
+      "prompt": "Use case: precise-object-edit. Create a production walk-cycle atlas for this EXACT existing white-haired male Hwi in navy HOODED cape, thin gold trim, ivory sleeves, brown belt/boots. Image1 is character design/edit target; image2 is MOVEMENT reference only, never copy the blue character's design. Preserve v11 slim SD proportions and quarter-view camera (orthographic elevated30degrees), existing clean lightly textured illustration style, no clay/3D. Exactly EIGHT EQUAL COLUMNS and FOUR EQUAL ROWS,32 full-body isolated sprites, ample transparent gutters, NO labels/grid/text/ground/shadow. Each row one LOCKED direction for all8frames. Each row is one chronological biomechanically correct eight-frame WALK loop: col0 left foot forward contact/right behind;1 left stance down/right toe lifts;2 right foot passes under hip, left supports;3 right knee forward/up;4 right forward contact/left behind;5 right stance down/left toe lifts;6 left foot passes under hip;7 left knee forward/up flowing back into0. Left and right legs visibly alternate in every direction including front/back. Opposite arms counter-swing, cape follows slightly; calm stable head, steady anatomical proportions, tiny natural1px body bob not rigid duplicated poses or extreme running. Both boots complete, grounded supporting foot, no leaning/shifting sprite center between frames. Same scale, head center, baseline across all32cells. Keep hood on in back views. Rows top to bottom: 0 facing camera/front;1 screen-left profile;2 screen-right profile;3 away/back. Render eight distinct chronological poses per row.",
+      "refs": [
+        "C:/GSE/Tutorial/Assets/ArtV11/hero.png",
+        "C:/GSE/Docs/References/ArtV12/walk-cycle-reference.png"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "hero_diagonal",
+      "prompt": "Use case: precise-object-edit. Create a production walk-cycle atlas for this EXACT existing white-haired male Hwi in navy HOODED cape, thin gold trim, ivory sleeves, brown belt/boots. Image1 is character design/edit target; image2 is MOVEMENT reference only, never copy the blue character's design. Preserve v11 slim SD proportions and quarter-view camera (orthographic elevated30degrees), existing clean lightly textured illustration style, no clay/3D. Exactly EIGHT EQUAL COLUMNS and FOUR EQUAL ROWS,32 full-body isolated sprites, ample transparent gutters, NO labels/grid/text/ground/shadow. Each row one LOCKED direction for all8frames. Each row is one chronological biomechanically correct eight-frame WALK loop: col0 left foot forward contact/right behind;1 left stance down/right toe lifts;2 right foot passes under hip, left supports;3 right knee forward/up;4 right forward contact/left behind;5 right stance down/left toe lifts;6 left foot passes under hip;7 left knee forward/up flowing back into0. Left and right legs visibly alternate in every direction including front/back. Opposite arms counter-swing, cape follows slightly; calm stable head, steady anatomical proportions, tiny natural1px body bob not rigid duplicated poses or extreme running. Both boots complete, grounded supporting foot, no leaning/shifting sprite center between frames. Same scale, head center, baseline across all32cells. Keep hood on in back views. Rows top to bottom:0 front-left threequarter;1 front-right threequarter;2 back-left threequarter;3 back-right threequarter. Render eight distinct chronological poses per row.",
+      "refs": [
+        "C:/GSE/Tutorial/Assets/ArtV11/hero.png",
+        "C:/GSE/Docs/References/ArtV12/walk-cycle-reference.png"
+      ],
+      "alpha": true
+    },
+    {
+      "key": "journal",
+      "prompt": "Use case: precise-object-edit. Image1 edit target existing painterly travel journal six-panel2column3row atlas. Image2 Hwa design reference ONLY (living white fox with blue eyes, pale ice-blue/lavender tail tips, small blue crystal pendant). User says Hwa must be in the journal illustrations and ONLY Hwa as character. Preserve all six landscapes/compositions, equal2x3 edge-to-edge layout, painterly quality/soft light from image1. REMOVE the human traveler entirely from top-right flower path panel and place Hwa walking alone there. Include EXACTLY ONE clearly recognizable living Hwa fox in EACH of all six panels, naturally integrated at medium-small readable foreground scale: lakeside dock; flowerpath; grayscale still forest; harbor; archive desk/canyon overlook; snowy mine. No other characters: NO humans, human silhouettes, portraits, additional animals or duplicate foxes anywhere. Hwa is alive, white with blue/pale lavender accents and crystal pendant, not ordinary brown fox. Grayscale forest environment remains gray but living Hwa retains her small blue accents. Keep environment scenery dominant and unchanged otherwise, no UI/text/borders. Six beautiful painterly journal scenes with Hwa the only depicted character. Output opaque square atlas.",
+      "refs": [
+        "C:/GSE/Tutorial/Assets/ArtV11/journal.png",
+        "C:/GSE/Tutorial/Assets/ArtV10/hwa.png"
+      ],
+      "alpha": false
+    }
+  ]
+}

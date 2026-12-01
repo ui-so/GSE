@@ -1018,6 +1018,35 @@
       "name": "painted_occluders_faded",
       "kind": "counter",
       "unit": "count_or_value"
+    },
+    {
+      "name": "npc_occlusion_queries",
+      "unit": "count_or_value",
+      "description": "Projected building visibility queries for NPC homes/navigation/movement.",
+      "kind": "counter"
+    },
+    {
+      "name": "npc_occlusion_candidates",
+      "unit": "count_or_value",
+      "description": "Building-alpha overlap candidates sampled for NPC visibility.",
+      "kind": "counter"
+    },
+    {
+      "name": "npc_visible_homes",
+      "unit": "detail",
+      "description": "Startup relocated resident count after collision, alpha occlusion and resident separation checks.",
+      "kind": "event"
+    },
+    {
+      "name": "npc_visible_home_failed",
+      "unit": "detail",
+      "description": "No collision-free visible home candidate found; should never occur.",
+      "kind": "event"
+    },
+    {
+      "name": "npc_visibility_prepare",
+      "kind": "cpu_scope",
+      "unit": "ms"
     }
   ],
   "frame_fields": {

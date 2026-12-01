@@ -546,7 +546,7 @@ void DrawResident(float x, float y, int palette, int facing, int action, float d
 {
     int actor = std::clamp(palette - 1, 0, 7);
     float stride = actor == 6 ? .648f : .9f;
-    int frame = action == 1 ? int(distance * 4 / stride) % 4 : 4;
+    int frame = action == 1 ? CharacterMotion::WalkFrame(distance, stride, 4) : 4;
     int row = (actor % 4 / 2) * 8 + std::clamp(facing, 0, 7), col = (actor % 2) * 5 + frame;
     DrawCell(actor < 4 ? residentSheet : residentSheetB, row * 10 + col, x, y,
              actor == 6 ? BakedHeight * .72f : BakedHeight, frozen ? 1.f : 0.f);
@@ -1158,7 +1158,7 @@ void Sprite(float x, float y, int palette, int facing, int action, float phase, 
 {
     if (palette == 0 && hwiSheet.textures[0])
     {
-        const int walkFrame = action == 1 ? int(phase * 8 / 1.6f) % 8 : 8;
+        const int walkFrame = action == 1 ? CharacterMotion::WalkFrame(phase, 1.6f, 8) : 8;
         if (action == 3 && attackSheet.textures[0])
         {
             const int frame = std::clamp(int(phase * 8), 0, 7);
@@ -1228,7 +1228,7 @@ void GroundContacts(float x, float y, int palette, int facing, int action, float
     float scale = palette == 7 ? .72f : 1.f;
     float stride = palette == 0 ? 1.6f : palette == 7 ? .648f : .9f;
     int frames = palette == 0 ? 8 : 4;
-    float phase = std::floor(distance / stride * frames) / frames;
+    float phase = float(CharacterMotion::WalkFrame(distance, stride, frames)) / frames;
     SoftShadow(x, y + 1, 17 * scale, .24f, .45f);
     for (int side : {-1, 1})
     {

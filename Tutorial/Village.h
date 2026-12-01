@@ -95,7 +95,8 @@ class World
 {
   public:
     void Initialize(Scene::SceneGraph &scene, const std::vector<Scene::ActorId> &citizens,
-                    Scene::ActorId player, std::function<bool(Position)> blocked);
+                    Scene::ActorId player, std::function<bool(Position)> blocked,
+                    std::function<bool(Position)> hidden = {});
     void Update(float dt, int talking = -1);
     void AdvanceEvent();
     float DesaturationRadius() const;
@@ -201,7 +202,8 @@ class World
   private:
     Scene::SceneGraph *scene_ = nullptr;
     Scene::ActorId player_ = 0, monstersGroup_ = 0;
-    std::function<bool(Position)> blocked_;
+    std::function<bool(Position)> blocked_, hidden_;
+    bool NpcBlocked(Position p) const;
     std::vector<Citizen> citizens_;
     std::vector<Monster> monsters_;
     std::vector<Loot> loot_;

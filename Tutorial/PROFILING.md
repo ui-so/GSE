@@ -179,3 +179,10 @@ painted_world_load는 초기 공유 아틀라스 로딩 CPU ms, painted_world_at
 ## v11 정렬과 미세 질감
 
 quarterview_sprite_loaded의 registration=stable_v11은 고정 체형/머리 중심/발 접점의 인물 자원을 뜻한다. native_v10은 화/몬스터/야생 동물의 기존 시트다. 오프라인 정렬 비용은 런타임에 발생하지 않는다. 후처리 안료 질감은 기존 GPU postprocess에 포함하며 UI는 이후에 그려진다. 대화 페이지와 UI는 기존 dialogue_advance/ui_cpu/ui 및 드로우콜로 비교한다. 검증과 동일 조건 전후 비교는 Docs/VISUAL_POLISH_V11.md를 따른다.
+
+
+## v12 NPC 건물 가림 회피
+
+npc_occlusion_queries는 NPC 배치/탐색/이동의 가림 검사 수, npc_occlusion_candidates는 투영된 경계가 겹쳐 알파를 검사한 건물 후보 수다. npc_visible_homes에는 시작 때 재배치한 주민 수, npc_visible_home_failed에는 실패한 NPC id를 기록한다. 알파 마스크는 settlement_art_load 초기화에서만 만들며 navigation 생성은 village_initialize에 포함된다. NPC 길찾기는 npc_pathfinding과 기존 경로 요청/노드 수를 함께 확인한다. 최종 전후 측정은 Docs/MOTION_PLACEMENT_V12.md를 따른다.
+
+npc_visibility_prepare는 GL과 분리된 건물 알파/투영 경계 초기 준비 CPU 구간이다. 건물 Actor의 활성/위치 스냅샷 갱신은 기존 collision_grid_rebuild에 포함된다. 경로 샘플마다 Actor/부모 변환을 재조회하지 않는다.

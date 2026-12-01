@@ -150,6 +150,14 @@ struct Object
     Object(V position, int objectType, float objectScale, int dataIndex);
 };
 std::vector<Object> objects;
+struct NpcBuilding
+{
+    Scene::ActorId actor;
+    int region, role;
+    V position;
+    bool active = true;
+};
+std::vector<NpcBuilding> npcBuildings;
 std::map<std::pair<int, int>, Scene::ActorId> tutorialChunks;
 Object::Object(V position, int objectType, float objectScale, int dataIndex)
     : type(objectType), scale(objectScale), id(dataIndex)
@@ -171,6 +179,9 @@ Object::Object(V position, int objectType, float objectScale, int dataIndex)
     actor = node.GetId();
     node.SetWorldPosition({position.x, position.y});
     node.SetDataIndex(int(objects.size()));
+    if (type == 1)
+        npcBuildings.push_back(
+            {actor, std::max(0, WorldLayout::VillageAt({position.x, position.y})), id, position, true});
     if (type == 2)
         npcActors[id] = actor;
     if (type == 4)
@@ -439,6 +450,13 @@ bool collisionGridReady = false;
 void RebuildCollisionGrid()
 {
     Profiler::Scope scope("collision_grid_rebuild");
+    // Same Actor snapshot cadence as physical collision: no scene/parent traversal per path sample.
+    for (auto &building : npcBuildings)
+    {
+        building.active = ActorActive(building.actor);
+        if (building.active)
+            building.position = ActorPosition(building.actor);
+    }
     collisionGrid.clear();
     for (const auto &object : objects)
     {
@@ -462,6 +480,22 @@ void RebuildCollisionGrid()
             {p, shapeType, object.scale});
     }
     collisionGridReady = true;
+}
+bool npcHidden(V p)
+{
+    Profiler::Add("npc_occlusion_queries");
+    for (const auto &building : npcBuildings)
+    {
+        if (!building.active)
+            continue;
+        const V origin = building.position;
+        if (std::abs(p.x - origin.x) > 14 || std::abs(p.y - origin.y) > 14)
+            continue;
+        const auto delta = Isometric::Project(p.x - origin.x, p.y - origin.y);
+        if (SettlementArt::BuildingHidesNpc(building.region, building.role, delta.x, delta.y))
+            return true;
+    }
+    return false;
 }
 bool blocked(V p)
 {
@@ -593,6 +627,7 @@ void initWorld()
     std::fill(std::begin(npcActors), std::end(npcActors), Scene::InvalidActor);
     tutorialChunks.clear();
     objects.clear();
+    npcBuildings.clear();
     sceneryGroup = tutorialScene.Create("Scenery", Scene::Kind::Group).GetId();
     characterGroup = tutorialScene.Create("Characters", Scene::Kind::Group).GetId();
     auto &terrain = tutorialScene.Create("TerrainAndShore", Scene::Kind::Terrain, sceneryGroup);
@@ -742,26 +777,47 @@ void initWorld()
         crystal.SetEnabled(false);
     }
     RebuildCollisionGrid();
+    int relocated = 0;
     for (int i = 0; i < NPC_COUNT; ++i)
-        if (ActorActive(npcActors[i]) && blocked(ActorPosition(npcActors[i])))
+        if (ActorActive(npcActors[i]))
         {
             const V origin = ActorPosition(npcActors[i]);
-            bool found = false;
-            for (int radius = 1; radius < 16 && !found; ++radius)
-                for (int direction = 0; direction < 8 && !found; ++direction)
+            auto available = [&](V candidate) {
+                const auto disaster = WorldLayout::DisasterCenter();
+                const float disasterDistance = length(candidate - V{disaster.x, disaster.y});
+                if ((i == 57 && disasterDistance > 5.f) || (i == 58 && disasterDistance < 6.5f))
+                    return false;
+                if (blocked(candidate) || npcHidden(candidate))
+                    return false;
+                for (int other = 0; other < i; ++other)
+                    if (ActorActive(npcActors[other]) &&
+                        length(candidate - ActorPosition(npcActors[other])) < .9f)
+                        return false;
+                return true;
+            };
+            bool found = available(origin);
+            for (int radius = 1; radius <= 32 && !found; ++radius)
+                for (int direction = 0; direction < 24 && !found; ++direction)
                 {
-                    float angle = direction * .7853982f;
-                    V candidate = origin + V{std::cos(angle) * radius * .3f, std::sin(angle) * radius * .3f};
-                    if (!blocked(candidate))
+                    const float angle = direction * .2617994f;
+                    const V candidate =
+                        origin + V{std::cos(angle) * radius * .35f, std::sin(angle) * radius * .35f};
+                    if (available(candidate))
                     {
                         tutorialScene.Find(npcActors[i])->SetWorldPosition({candidate.x, candidate.y});
                         found = true;
+                        ++relocated;
                     }
                 }
+            if (!found)
+                Profiler::Event("npc_visible_home_failed", std::to_string(i));
         }
+    Profiler::Event("npc_visible_homes", "relocated=" + std::to_string(relocated));
     initWildlife();
-    villageWorld.Initialize(tutorialScene, std::vector<Scene::ActorId>(npcActors, npcActors + NPC_COUNT),
-                            tutorialPlayer, [](Scene::Position p) { return blocked({p.x, p.y}); });
+    villageWorld.Initialize(
+        tutorialScene, std::vector<Scene::ActorId>(npcActors, npcActors + NPC_COUNT), tutorialPlayer,
+        [](Scene::Position p) { return blocked({p.x, p.y}); },
+        [](Scene::Position p) { return npcHidden({p.x, p.y}); });
 }
 void treeGeometry(V p, float s)
 {
@@ -1653,14 +1709,14 @@ void draw()
     minimap();
     if (dialog.empty() && !journalOpen)
     {
-        const float cardX = width - 352.f;
-        rect(cardX, 226, 328, 222, panel);
-        rect(cardX, 226, 3, 222, gold);
-        text(cardX + 18, 255, L"지금 할 일", gold);
-        wrapped(cardX + 18, 286, objective(), 18);
-        wrapped(cardX + 18, 370, journey.Hint(), 18);
+        const float cardX = 24.f;
+        rect(cardX, 186, 328, 222, panel);
+        rect(cardX, 186, 3, 222, gold);
+        text(cardX + 18, 215, L"지금 할 일", gold);
+        wrapped(cardX + 18, 246, objective(), 18);
+        wrapped(cardX + 18, 330, journey.Hint(), 18);
         if (journey.HasObjective())
-            text(cardX + 18, 428,
+            text(cardX + 18, 388,
                  L"목적지까지 " + std::to_wstring(int(length(target() - PlayerPosition()))) + L" m", muted);
         if (villageWorld.Familiar().wary)
             text(42, 169, L"화가 낯선 기운을 느끼고 있습니다", teal);
@@ -2113,7 +2169,7 @@ void CaptureNaturalMotion()
         {
             float x = 70.f + frame * 155, y = 95.f + face * 90;
             line({x - 35, y}, {x + 35, y}, {.35f, .52f, .48f});
-            Visuals::Sprite(x, y, 0, face, 1, (frame + .1f) * 1.6f / 8);
+            Visuals::Sprite(x, y, 0, face, 1, (frame + .6f) * 1.6f / 8);
         }
     RenderBatch::Flush();
     capture("hero-walk-64.bmp");
@@ -2404,6 +2460,7 @@ int tests()
         if (!WorldLayout::ResidentPresent(i))
             continue;
         VERIFY_TEST(!blocked(ActorPosition(npcActors[i])));
+        VERIFY_TEST(!npcHidden(ActorPosition(npcActors[i])));
         VERIFY_TEST(routeDistance(PlayerPosition(), ActorPosition(npcActors[i])) >= 0);
         SetPlayerPosition(ActorPosition(npcActors[i]));
         VERIFY_TEST(nearest() == i);
