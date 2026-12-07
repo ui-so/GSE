@@ -199,3 +199,7 @@ v13 파츠 지표를 폐기하고 player_fullbody_submit(ms), player_walk_sprite
 ## 회화풍 아트 v15
 
 painterly_art_loaded 이벤트는 새 자원의 로딩 시도 완료 시 아트 버전·기존 레이아웃·전신 프레임 정책을 기록한다. quarterview_sprite_loaded의 registration=painterly_v15 및 기존 upload_bytes/로딩 CPU 구간을 사용한다. 바닥 캐시 키는 painterly-ground-v15이며 이전 재질 캐시를 재사용하지 않는다. 아틀라스 해상도·컬러/무채색 텍스처 수는 동일하다. 프레임마다 이미지 디코딩·생성 작업을 추가하지 않았다. 월드 후처리/수면은 기존 패스에서 동작한다. 전후 수치는 Docs/PAINTERLY_GRAPHICS_V15.md와 outputs/PainterlyV15의 요약/원본 JSONL을 참고한다.
+
+## 카툰 3D 아트 v16
+
+cartoon3d_art_loaded 이벤트의 version=16, full_body=1, prerendered_cartoon3d=1로 아트 표현을 구분한다. quarterview_sprite_loaded의 registration=cartoon3d_v16 및 기존 로딩 CPU/업로드량/프레임 제출 구간을 사용한다. 재질 캐시 키는 cartoon3d-ground-v16이다. 아틀라스 해상도·컬러/무채색 텍스처 수·렌더 패스 수는 동일하며 원화 생성·알파 분리/등록은 오프라인 작업이다. 프레임별 셰이더/캐릭터/지형/render_total GPU와 draw_calls를 동일 장면에서 비교한다. 측정 방법과 결과는 Docs/CARTOON3D_GRAPHICS_V16.md, 원본은 outputs/Cartoon3DV16에 보관한다.

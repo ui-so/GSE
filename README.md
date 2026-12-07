@@ -9,7 +9,7 @@
 | 확인할 대상 | 위치 |
 | --- | --- |
 | 게임 진입점·기능별 코드 | [Tutorial.cpp](Tutorial/Tutorial.cpp), [Tutorial/](Tutorial/) |
-| 최신 플레이어·배경 아트 | [회화풍 ArtV15](Tutorial/Assets/ArtV15/) · 캐릭터·배경·생물은 ArtV15, 수첩은 ArtV12 |
+| 최신 플레이어·배경 아트 | [카툰 3D ArtV16](Tutorial/Assets/ArtV16/) · 캐릭터·배경·생물은 ArtV16, 수첩은 ArtV12 |
 | 별도 모니터 구현 | [Monitor/](Monitor/) |
 | 원본·추가 파일·외부 라이브러리 구분과 파일별 역할 | **[작업 파일 안내](WORK_MAP.md)** |
 
@@ -42,12 +42,12 @@
 - Actor / SceneGraph, GLFW / OpenGL, 스프라이트 애니메이션, 정적 캐시·컬링·배칭, 수면·불꽃 셰이더와 후처리.
 - 실제 NPC 이동으로 전달되는 소문, 지역 분위기 통계, 로컬 HTML/JSON 모니터와 성능 프로파일링.
 
-스토리 v3를 유지하며 최신 전신 캐릭터·배경·생물은 회화풍 v15, NPC 가시성·UI·수첩은 v12, 마을 배치·확장 퀘스트는 v8 기준입니다. 과거 문서의 주민 수·단계 수는 해당 버전의 기록입니다.
+스토리 v3를 유지하며 최신 전신 캐릭터·배경·생물은 승인한 카툰3D v16, NPC 가시성·UI·수첩은 v12, 마을 배치·확장 퀘스트는 v8 기준입니다. 과거 문서의 주민 수·단계 수는 해당 버전의 기록입니다.
 
 ## 검토할 문서
 
 - [게임 개발 기본 지침](GAME_GUIDELINES.md)
-- [최신 회화풍 그래픽·실제 화면·검증](Docs/PAINTERLY_GRAPHICS_V15.md)
+- [최신 카툰3D 그래픽·실제 화면·검증](Docs/CARTOON3D_GRAPHICS_V16.md)
 - [전진하는 마을 배치·51단계 퀘스트](Docs/FORWARD_JOURNEY_V8.md)
 - [스토리 기준 원문](Docs/openworld_rpg_story_v3.md)
 - [첫 사냥터의 전투·성장 기능](FIRST_LEVEL.md)

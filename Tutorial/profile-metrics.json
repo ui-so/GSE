@@ -1084,7 +1084,7 @@
       "unit": "detail"
     },
     {
-      "name": "painterly_art_loaded",
+      "name": "cartoon3d_art_loaded",
       "kind": "event",
       "unit": "detail"
     }

@@ -9,7 +9,7 @@
 | 원본 학습 샘플 | `SimpleGame/`, `SimpleGame.sln` | 원본 기준 커밋 `d48cc10` 대비 변경 없음 |
 | 추가한 게임 구현 | `Tutorial/`의 C++ 소스·헤더, `Tutorial.sln` | 원본에는 없던 별도 실행 타깃 |
 | 추가한 모니터 | `Monitor/` | Python 수신 서버·HTML/JS 화면·검사 |
-| 최신 게임 아트 | `Tutorial/Assets/ArtV15/`, `ArtV12/` | v15 전신 캐릭터·배경·생물, v12 수첩. 원본·프롬프트·매니페스트 보관 |
+| 최신 게임 아트 | `Tutorial/Assets/ArtV16/`, `ArtV12/` | v16 카툰3D 전신 캐릭터·배경·생물, v12 수첩. 원본·프롬프트·매니페스트 보관 |
 | 이전 버전 아트 | `Tutorial/Assets/Characters/` 등 | 이전 작업/기준 포즈/호환·검사용 자산. 현재 주력 아트와 구분 |
 | 사용자 제공 입력·레퍼런스 | `Docs/References/`, 스토리 원문 | 구현의 기준 자료이며 자체 작성 코드가 아님 |
 | 외부 라이브러리 | `ThirdParty/` | 가져와 빌드에 포함한 외부 소스이며 자체 구현 코드가 아님 |
@@ -105,3 +105,5 @@ git diff d48cc10..master -- SimpleGame SimpleGame.sln
 최신 전신 보행·Shift 달리기는 [v14 작업 기록](Docs/FULLBODY_SPRITES_V14.md), SpriteMotion.h·Visuals.cpp·Assets/ArtV14를 따른다. 배경은 ArtV13이다. v13 파츠 리그는 폐기했다.
 
 최신 그래픽은 [절제된 회화풍 v15](Docs/PAINTERLY_GRAPHICS_V15.md), Tutorial/Assets/ArtV15와 Visuals.cpp·TerrainBatch.cpp를 따른다. v14의 전신 방식과 이동 타이밍을 유지하며 아트 표면을 갱신했다.
+
+최신 그래픽은 [승인한 카툰3D v16](Docs/CARTOON3D_GRAPHICS_V16.md), Tutorial/Assets/ArtV16, Visuals.cpp와 import_cartoon3d_v16.py를 따른다. 기존 전신 구조를 유지하며 원화의 입체 명암과 알파 등록을 갱신했다.

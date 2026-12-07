@@ -424,7 +424,7 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
     sheet.textures[1] = upload(int(width), int(height), pixels);
     Profiler::Event("quarterview_sprite_loaded",
                     "resource=" + std::to_string(resource) +
-                        ";camera_elevation_deg=30;fixed_root=1;registration=" + std::string("painterly_v15") +
+                        ";camera_elevation_deg=30;fixed_root=1;registration=" + std::string("cartoon3d_v16") +
                         ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
@@ -496,7 +496,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "painterly-ground-v15-" + std::to_string(type), side * side * 4, [type, side] {
+            "cartoon3d-ground-v16-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -746,15 +746,12 @@ void main(){vec3 c=texture2D(scene,uv).rgb;
  if(pass==1){gl_FragColor=vec4(bloom,1);return;}
  if(bloomReady==1)bloom=texture2D(bloomImage,uv).rgb;
  float light=dot(c,vec3(0.299,0.587,0.114));
- c=mix(vec3(light),c,0.96);
+ c=mix(vec3(light),c,1.02);
  float chroma=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
- c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.012,0.004,0.031);
+ c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.006,0.003,0.018);
  c=(c+bloom*0.18)*(1.10-c*0.10);
- vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.50*dot(d,d);
- // Fine stable pigment: no cel-like quantization or enlarged pixel clusters; HUD is separate.
- vec2 pigment=floor(gl_FragCoord.xy);
- float grain=fract(dot(pigment,vec2(0.06711056,0.00583715)))-0.5;
- c+=grain*0.003;
+ vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.42*dot(d,d);
+ // Clean toon materials retain their broad color areas; no pigment grain over the world.
  gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);})GLSL";
     GLuint a = shader(0x8B31, vs), b = shader(0x8B30, fs);
     if (!a || !b)
@@ -881,7 +878,7 @@ bool Initialize()
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
-    Profiler::Event("painterly_art_loaded", "version=15;layout=original;full_body=1;runtime_paint=0");
+    Profiler::Event("cartoon3d_art_loaded", "version=16;layout=original;full_body=1;prerendered_cartoon3d=1");
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -1124,7 +1121,7 @@ bool RunTests(std::string &report)
         if (!EmbeddedImage::Decode(layout[0], pixels, w, h, 2048) || w != unsigned(columns * 96) ||
             h != unsigned(rows * 120))
         {
-            report += "FAIL: painterly runtime atlas layout.\n";
+            report += "FAIL: cartoon3d runtime atlas layout.\n";
             return false;
         }
         for (int row = 0; row < rows; ++row)
@@ -1138,18 +1135,18 @@ bool RunTests(std::string &report)
                         solid += alpha > 160;
                         if ((x < 2 || x >= 94 || y < 2 || y >= 118) && alpha)
                         {
-                            report += "FAIL: painterly runtime atlas gutter.\n";
+                            report += "FAIL: cartoon3d runtime atlas gutter.\n";
                             return false;
                         }
                     }
                 if (solid < 30)
                 {
-                    report += "FAIL: painterly empty runtime sprite.\n";
+                    report += "FAIL: cartoon3d empty runtime sprite.\n";
                     return false;
                 }
             }
     }
-    report += "PASS: painterly full-body walk/run and all resident/creature/sword cells are isolated.\n";
+    report += "PASS: cartoon3d full-body walk/run and all resident/creature/sword cells are isolated.\n";
     for (int resource : {4901, 4902, 4903, 4904, 4905, 4906})
     {
         std::vector<unsigned char> pixels;
@@ -1172,7 +1169,7 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: painterly v15 building, prop, tree, material, water and wildlife resources "
+    report += "PASS: cartoon3d v16 building, prop, tree, material, water and wildlife resources "
               "decode.\n";
     return CottageModel::RunTests(report);
 }
