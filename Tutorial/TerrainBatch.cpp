@@ -96,8 +96,10 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
     };
     auto bank = [&lake](int step) {
         float angle = Turn * step / LakeSegments;
-        return Project(lake.x + std::cos(angle) * lake.radiusX * 1.012f,
-                       lake.y + std::sin(angle) * lake.radiusY * 1.012f);
+        const float radius =
+            std::max(1.005f, 1.018f + std::sin(angle * 5) * .012f + std::cos(angle * 9) * .008f);
+        return Project(lake.x + std::cos(angle) * lake.radiusX * radius,
+                       lake.y + std::sin(angle) * lake.radiusY * radius);
     };
     for (int i = 0; i < LakeSegments; ++i)
     {
@@ -111,9 +113,11 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
         float facet = float((bits >> 25) & 15) / 15;
         Point a = bank(i), b = bank(i + 1);
         Point c = edge(i + 1, .966f), d = edge(i, .966f);
-        const float cliff = 5 + facet * 7;
-        Point footA{d[0], d[1] + cliff}, footB{c[0], c[1] + cliff};
-        const float light = .76f + facet * .30f;
+        // Adjacent facets share submerged vertices; per-facet heights left dark radial cracks.
+        const float depthA = 4.5f + std::sin(Turn * i / LakeSegments * 5) * 1.2f;
+        const float depthB = 4.5f + std::sin(Turn * (i + 1) / LakeSegments * 5) * 1.2f;
+        Point footA{d[0], d[1] + depthA}, footB{c[0], c[1] + depthB};
+        const float light = .92f + facet * .08f;
         // Slate wall and dark contact edge, with a mossy cap shared with the paving.
         AddQuad(shore, {a, b, footB, footA}, {.12f * light, .20f * light, .29f * light, 1});
         AddQuad(shore, {a, b, c, d}, {.30f * light, .405f * light, .43f * light, 1});
@@ -123,8 +127,7 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
             Point lipB{b[0] + (c[0] - b[0]) * .30f, b[1] + (c[1] - b[1]) * .30f};
             AddQuad(shore, {a, b, lipB, lipA}, {.28f, .43f, .39f, 1});
         }
-        Point joint{a[0] + (b[0] - a[0]) * .08f, a[1] + (b[1] - a[1]) * .08f};
-        AddQuad(shore, {a, joint, {footA[0] + 1.5f, footA[1]}, footA}, {.075f, .125f, .20f, 1});
+        // Let the painted stone texture supply fine joints; radial ink wedges read as spokes.
         if (i % 3 != 0)
         {
             Point foam = edge(i, .925f);
@@ -134,7 +137,7 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
                      {foam[0] + length, foam[1] + 6},
                      {foam[0] + length - 3, foam[1] + 7.5f},
                      {foam[0] - length + 2, foam[1] + 7.5f}},
-                    {.43f, .84f, .72f, .30f});
+                    {.35f, .61f, .58f, .22f});
         }
         if (i % 8 == 0)
         {

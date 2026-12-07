@@ -1,0 +1,6122 @@
+{
+  "version": 15,
+  "style": "restrained_painterly",
+  "assets": {
+    "walk.png": {
+      "base": "Assets/ArtV14/walk.png",
+      "columns": 5,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            21,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            25,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            27,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            82,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            25,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            27,
+            4,
+            84,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            25,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            82,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        }
+      ],
+      "sha256": "634eb6d443d6ca9246e3d3e983dd357a1746b9765277a0a5be38f9de11871d84",
+      "size": [
+        480,
+        960
+      ]
+    },
+    "run.png": {
+      "base": "Assets/ArtV14/run.png",
+      "columns": 4,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            15,
+            8,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            12,
+            7,
+            80,
+            92
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            8,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            15,
+            7,
+            83,
+            92
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            16,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            3,
+            8,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            77,
+            92
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            8,
+            8,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            5,
+            7,
+            74,
+            92
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            27,
+            8,
+            92,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            25,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            8,
+            8,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            7,
+            7,
+            72,
+            92
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            8,
+            89,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            17,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            12,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            3,
+            8,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            82,
+            92
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            8,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            7,
+            75,
+            92
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            8,
+            88,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            8,
+            90,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            7,
+            8,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            75,
+            92
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            10,
+            8,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            3,
+            7,
+            72,
+            92
+          ]
+        }
+      ],
+      "sha256": "a8fc636bdea4cd5e73f85d6afe24b664b3d3b55bee29989e53b5477491d9c671",
+      "size": [
+        384,
+        960
+      ]
+    },
+    "attack.png": {
+      "base": "Assets/ArtV11/attack.png",
+      "columns": 8,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            2,
+            76,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            2,
+            74,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            16,
+            2,
+            76,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "reference_bounds": [
+            15,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "reference_bounds": [
+            14,
+            2,
+            74,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            17,
+            3,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            8,
+            3,
+            79,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            3,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "reference_bounds": [
+            4,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "reference_bounds": [
+            7,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            3,
+            80,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            3,
+            87,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            3,
+            92,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            3,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            3,
+            82,
+            104
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            3,
+            72,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            3,
+            71,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            3,
+            73,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            3,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "reference_bounds": [
+            23,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "reference_bounds": [
+            23,
+            3,
+            79,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            3,
+            79,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            2,
+            78,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            8,
+            2,
+            77,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            2,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            73,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            3,
+            2,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "reference_bounds": [
+            6,
+            2,
+            77,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "reference_bounds": [
+            6,
+            2,
+            81,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "reference_bounds": [
+            6,
+            2,
+            79,
+            103
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            105
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            105
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "reference_bounds": [
+            17,
+            2,
+            80,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            17,
+            3,
+            78,
+            103
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            18,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 5,
+          "reference_bounds": [
+            16,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 6,
+          "reference_bounds": [
+            16,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 7,
+          "reference_bounds": [
+            18,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            2,
+            87,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            2,
+            94,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            2,
+            94,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            2,
+            91,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            2,
+            85,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            2,
+            86,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            2,
+            85,
+            100
+          ]
+        }
+      ],
+      "sha256": "215ee1a23e225ac76cfe5c45ef1b312cfc6f72e64dd9e0e22c5381fa82966651",
+      "size": [
+        768,
+        960
+      ]
+    },
+    "monsters.png": {
+      "base": "Assets/ArtV10/monsters.png",
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            55,
+            86,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            55,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            25,
+            55,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            55,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            28,
+            32,
+            68,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            25,
+            32,
+            71,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            32,
+            73,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            26,
+            32,
+            70,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            25,
+            53,
+            84,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            53,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            53,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            53,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            16,
+            32,
+            81,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            16,
+            32,
+            79,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            16,
+            32,
+            80,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            16,
+            32,
+            79,
+            100
+          ]
+        }
+      ],
+      "sha256": "a3071f14856c0ced92f48d4f9bfc7f120c64d2d896d8758c40ad342241b2e80f",
+      "size": [
+        384,
+        480
+      ]
+    },
+    "wildlife.png": {
+      "base": "Assets/ArtV10/wildlife.png",
+      "columns": 4,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            17,
+            34,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            34,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            17,
+            34,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            34,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            27,
+            58,
+            68,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            28,
+            58,
+            67,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            27,
+            58,
+            68,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            28,
+            58,
+            67,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            33,
+            70,
+            62,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            35,
+            70,
+            60,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            33,
+            70,
+            62,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            35,
+            70,
+            61,
+            98
+          ]
+        }
+      ],
+      "sha256": "9712148056d57df1b8f7c4ab08214407dd2ebfbaaf26af728e8f7c9a7dace877",
+      "size": [
+        384,
+        360
+      ]
+    },
+    "buildings.png": {
+      "base": "Assets/ArtV13/buildings.png",
+      "columns": 5,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "269a3228f24cd223cef69b76a883d4b362f219118359d9c95825747026390d70",
+      "size": [
+        1280,
+        768
+      ]
+    },
+    "props.png": {
+      "base": "Assets/ArtV13/props.png",
+      "columns": 6,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            3,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "ebd813fa0bca23bdcac29a58841f0ce3a11691f25a6ec697f75436aaed537658",
+      "size": [
+        1536,
+        768
+      ]
+    },
+    "npca.png": {
+      "base": "Assets/ArtV11/npca.png",
+      "columns": 10,
+      "rows": 16,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            25,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            17,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 9,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            24,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "reference_bounds": [
+            24,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 8,
+          "reference_bounds": [
+            24,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 8,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "reference_bounds": [
+            19,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 9,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "reference_bounds": [
+            24,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 8,
+          "reference_bounds": [
+            24,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 5,
+          "reference_bounds": [
+            25,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 6,
+          "reference_bounds": [
+            24,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 8,
+          "reference_bounds": [
+            25,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 9,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 1,
+          "reference_bounds": [
+            21,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 5,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 6,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 9,
+          "reference_bounds": [
+            19,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 9,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 5,
+          "reference_bounds": [
+            19,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 6,
+          "reference_bounds": [
+            17,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 7,
+          "reference_bounds": [
+            18,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 8,
+          "reference_bounds": [
+            18,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 9,
+          "reference_bounds": [
+            18,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 7,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 6,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 7,
+          "reference_bounds": [
+            21,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        }
+      ],
+      "sha256": "d04aef657fa9198ee1d082a244bb315d1cc96c0a0468ecba7ee418d0f2cb8627",
+      "size": [
+        960,
+        1920
+      ]
+    },
+    "npcb.png": {
+      "base": "Assets/ArtV11/npcb.png",
+      "columns": 10,
+      "rows": 16,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            21,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            17,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            14,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            14,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            15,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            16,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            18,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "reference_bounds": [
+            17,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "reference_bounds": [
+            16,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 8,
+          "reference_bounds": [
+            17,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 9,
+          "reference_bounds": [
+            17,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "reference_bounds": [
+            18,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "reference_bounds": [
+            17,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 9,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 8,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 6,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 5,
+          "reference_bounds": [
+            18,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 6,
+          "reference_bounds": [
+            18,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 9,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 3,
+          "reference_bounds": [
+            25,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 3,
+          "reference_bounds": [
+            23,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 2,
+          "reference_bounds": [
+            17,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 1,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 3,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 4,
+          "reference_bounds": [
+            20,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 6,
+          "reference_bounds": [
+            18,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 7,
+          "reference_bounds": [
+            17,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 8,
+          "column": 9,
+          "reference_bounds": [
+            19,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 7,
+          "reference_bounds": [
+            20,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 8,
+          "reference_bounds": [
+            23,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 9,
+          "column": 9,
+          "reference_bounds": [
+            20,
+            4,
+            76,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 5,
+          "reference_bounds": [
+            23,
+            4,
+            85,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 6,
+          "reference_bounds": [
+            23,
+            4,
+            82,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            4,
+            83,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 8,
+          "reference_bounds": [
+            23,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 10,
+          "column": 9,
+          "reference_bounds": [
+            24,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 5,
+          "reference_bounds": [
+            20,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 11,
+          "column": 9,
+          "reference_bounds": [
+            19,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 5,
+          "reference_bounds": [
+            17,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 6,
+          "reference_bounds": [
+            17,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 7,
+          "reference_bounds": [
+            10,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 8,
+          "reference_bounds": [
+            17,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 12,
+          "column": 9,
+          "reference_bounds": [
+            14,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 5,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 8,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 13,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            75,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            4,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 7,
+          "reference_bounds": [
+            13,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 8,
+          "reference_bounds": [
+            15,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 14,
+          "column": 9,
+          "reference_bounds": [
+            14,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            4,
+            84,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 6,
+          "reference_bounds": [
+            21,
+            4,
+            87,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            4,
+            86,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 8,
+          "reference_bounds": [
+            20,
+            4,
+            86,
+            98
+          ]
+        },
+        {
+          "row": 15,
+          "column": 9,
+          "reference_bounds": [
+            21,
+            4,
+            84,
+            98
+          ]
+        }
+      ],
+      "sha256": "2ea38225164f172ef77e15263e8be285aca45e9ca26d39e0dda2fd56c337634f",
+      "size": [
+        960,
+        1920
+      ]
+    },
+    "hwa.png": {
+      "base": "Assets/ArtV10/hwa.png",
+      "columns": 9,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 8,
+          "reference_bounds": [
+            30,
+            50,
+            66,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 8,
+          "reference_bounds": [
+            16,
+            50,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 8,
+          "reference_bounds": [
+            19,
+            50,
+            77,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 8,
+          "reference_bounds": [
+            33,
+            50,
+            63,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 8,
+          "reference_bounds": [
+            25,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 8,
+          "reference_bounds": [
+            24,
+            50,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 5,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 6,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 7,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 8,
+          "reference_bounds": [
+            27,
+            50,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 5,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 6,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 7,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 8,
+          "reference_bounds": [
+            26,
+            50,
+            70,
+            98
+          ]
+        }
+      ],
+      "sha256": "c46ae1118f635ccc275c08c982d507000d226b16878b100d2f78807757c49f28",
+      "size": [
+        864,
+        960
+      ]
+    },
+    "tree.png": {
+      "base": "Assets/ArtV13/tree.png",
+      "reference_bounds": [
+        0,
+        0,
+        384,
+        269
+      ],
+      "sha256": "aa258cd346fb75cc3ceab0d82250aa528148b67b11f1fd5fbfc927b1a9310cf8",
+      "size": [
+        384,
+        269
+      ]
+    },
+    "cave.png": {
+      "base": "Assets/ArtV13/cave.png",
+      "reference_bounds": [
+        0,
+        0,
+        384,
+        237
+      ],
+      "sha256": "aced2a87a3bab920c34d8c568c386e2be859aa7ec826381c828da6abee6d94a3",
+      "size": [
+        384,
+        237
+      ]
+    },
+    "grass.png": {
+      "opaque": true,
+      "sha256": "b331b355e47ebc6f0056ba62d3fd4a57b7d1943e75d00a0da5bc9a459190eddb",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "paving.png": {
+      "opaque": true,
+      "sha256": "61b8001328c0c8977ebf03d9e5e82135c4e459523c18aa2f32a5a905c38043fa",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "path.png": {
+      "opaque": true,
+      "sha256": "2066279a5ffa14d3f534be54fe02959aa7515ca893e8231562cc085d44884cb6",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "snow.png": {
+      "opaque": true,
+      "sha256": "65cdd638f6e44ba6b0e5119ec6b38ab560422e540f45b53eacd321b9f817ddb8",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "sandstone.png": {
+      "opaque": true,
+      "sha256": "ca671fd460e6c97f259a1036b248ddc91c1a719cc1e5426b2f23a615be04ef27",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "wood.png": {
+      "opaque": true,
+      "sha256": "db3085c86cdc91591f7d08324077e340b12689bfd16494be687057865096687a",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "water.png": {
+      "opaque": true,
+      "sha256": "d61eaae4f8f6191f313a2f383b48ea41acaffd8ea8339e265e54d79489becada",
+      "size": [
+        256,
+        256
+      ]
+    }
+  },
+  "sources": {
+    "attack.png": "6670c077ab4373732558aef4312a3b4fd33487af54740b6b3804467fb707996a",
+    "buildings.png": "c7530de4f8e5f646e1c9f54b1dba6d5d25b9ab8852a60c8c5fb5372a5cfec7f8",
+    "cave.png": "59bf1b0715e56d4d53be58f700bb7a884a10299d151fba58eb3b5fbcc158b111",
+    "hwa.png": "01cb3e9f4cf41e3d21234275b0cf4d25bf04750ee3c6b10c7f174017b024d9de",
+    "monsters.png": "436200180e690894a9f0c6c5fa862220752eb09188dc7a00bb358bedf0338c7d",
+    "npca-0.png": "c57d4b6e95ae5ea109ce33675177b6a72f8f675a63e219d87d30cf895fff9d31",
+    "npca-1.png": "ac8c226097620316bedfb61f4229bd1d5c04de2ec671950dbed8d3ee452bff80",
+    "npca-2.png": "79771498fb0bcc006a089b4f498d8ef7718eef312230090a2f004a319c3cd675",
+    "npca-3.png": "99e62b0f62da50a58e7a238a8ed09115f9a2b7c3b0179f2797e1e6004a225ec9",
+    "npcb-0.png": "3c8f83a8d400b30e52e4fe49fa101d7895338990502d68a31b80b2264e53e74e",
+    "npcb-1.png": "1ea248e8597a0d23cdee03abaf5002b4a0064c6ee95dfe95c3dbc1733a62a338",
+    "npcb-2.png": "51bdf484a534b54d25b3d80f3d3603101e335fe37c6c7ec49c430e12a99207a4",
+    "npcb-3.png": "dbc5f3352535d7c8d0241ac83fbff96db7fb1d7164bbf6f7e5bb832360edc180",
+    "props.png": "3a067628575f92ed05afc998569fddb611345b49b9f6a80b966bcdc1756aa643",
+    "run.png": "d760554afd81de3ac45d4bcacd6890ab16c9a4acf03aff5a098d9f4270bfff99",
+    "terrain.png": "2ea8ece2399d824f16299851f1a20c909d37e2e883e13e07b5903788ef20e7cc",
+    "tree.png": "f16928d421650167a91f412d38aff87d2458c85546f9b67d780da65f4cd5d3be",
+    "walk.png": "6ad13f844071eef90c1285fda1b1ce31fe3018dd5a0815307d855e9ea36b8229",
+    "water.png": "3b8d74a275ea2baf5570dbe179a1b735c7b953ff64aec3e8ca23affdb15445e4",
+    "wildlife.png": "54b8409db4ee36e5c1b821481359fd160d1fad985e9ea59b2c554d820c1e03c5"
+  }
+}

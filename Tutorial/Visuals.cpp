@@ -422,13 +422,10 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
     sheet.textures[1] = upload(int(width), int(height), pixels);
-    Profiler::Event(
-        "quarterview_sprite_loaded",
-        "resource=" + std::to_string(resource) + ";camera_elevation_deg=30;fixed_root=1;registration=" +
-            std::string(resource == 4901 || resource == 4902 || resource == 4903 || resource == 4905
-                            ? "stable_v11"
-                            : "native_v10") +
-            ";upload_bytes=" + std::to_string(pixels.size() * 2));
+    Profiler::Event("quarterview_sprite_loaded",
+                    "resource=" + std::to_string(resource) +
+                        ";camera_elevation_deg=30;fixed_root=1;registration=" + std::string("painterly_v15") +
+                        ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
@@ -499,7 +496,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "reference-ground-v13-" + std::to_string(type), side * side * 4, [type, side] {
+            "painterly-ground-v15-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -743,22 +740,21 @@ void loadPost()
                      "main(){gl_Position=gl_ModelViewProjectionMatrix*gl_Vertex;uv=gl_MultiTexCoord0.xy;}";
     const char *fs = R"GLSL(#version 120
 uniform sampler2D scene;uniform sampler2D bloomImage;uniform int pass;uniform int bloomReady;uniform vec2 pixel;varying vec2 uv;
-vec3 bright(vec2 p){vec3 s=texture2D(scene,p).rgb;return s*smoothstep(0.54,0.91,max(max(s.r,s.g),s.b));}
+vec3 bright(vec2 p){vec3 s=texture2D(scene,p).rgb;return s*smoothstep(0.62,0.94,max(max(s.r,s.g),s.b));}
 void main(){vec3 c=texture2D(scene,uv).rgb;
  vec3 bloom=vec3(0);if(pass==1||bloomReady==0)bloom=(bright(uv+vec2(pixel.x*6.0,0.0))+bright(uv-vec2(pixel.x*6.0,0.0))+bright(uv+vec2(0.0,pixel.y*6.0))+bright(uv-vec2(0.0,pixel.y*6.0)))*0.25;
  if(pass==1){gl_FragColor=vec4(bloom,1);return;}
  if(bloomReady==1)bloom=texture2D(bloomImage,uv).rgb;
  float light=dot(c,vec3(0.299,0.587,0.114));
- c=mix(vec3(light),c,1.025);
+ c=mix(vec3(light),c,0.96);
  float chroma=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
  c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.012,0.004,0.031);
- c=(c+bloom*0.24)*(1.15-c*0.15);
- vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.62*dot(d,d);
- // Very restrained, stable two-pixel pigment clusters. World only: HUD is drawn after this pass.
- vec2 pigment=floor(gl_FragCoord.xy/2.0);
+ c=(c+bloom*0.18)*(1.10-c*0.10);
+ vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.50*dot(d,d);
+ // Fine stable pigment: no cel-like quantization or enlarged pixel clusters; HUD is separate.
+ vec2 pigment=floor(gl_FragCoord.xy);
  float grain=fract(dot(pigment,vec2(0.06711056,0.00583715)))-0.5;
- vec3 pigmentColor=floor(clamp(c+grain*0.007,0.0,1.0)*63.0+0.5)/63.0;
- c=mix(c,pigmentColor,0.22);
+ c+=grain*0.003;
  gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);})GLSL";
     GLuint a = shader(0x8B31, vs), b = shader(0x8B30, fs);
     if (!a || !b)
@@ -794,8 +790,9 @@ void main(){gl_Position=gl_ModelViewProjectionMatrix*gl_Vertex;uv=gl_MultiTexCoo
 uniform sampler2D image;uniform float clock;uniform int mode;uniform vec2 lakeCenter;uniform vec2 lakeRadii;varying vec2 uv;varying vec2 world;varying vec4 tint;
 void main(){
  if(mode==0){
-  vec2 p=floor(world*0.5)*2.0;
+  vec2 p=world;
   vec2 flow=uv+vec2(clock*0.004,-clock*0.003);
+  flow+=sin(vec2(p.y*0.035,p.x*0.021)+vec2(clock*0.6,-clock*0.45))*0.004;
   vec3 base=texture2D(image,flow).rgb;
   vec2 position=vec2(p.x/62.0+p.y/31.0,-p.x/62.0+p.y/31.0);
   float rim=0.0;
@@ -803,17 +800,12 @@ void main(){
    float radius=length((position-lakeCenter)/lakeRadii);
    rim=smoothstep(0.48,0.98,radius);
   }
-  vec3 c=base*1.25+vec3(0.015,0.04,0.05);
-  c=mix(c,base*0.55+vec3(0.045,0.24,0.25),smoothstep(0.5,0.98,rim)*0.55);
-  vec2 cell=floor(p/vec2(27.0,12.0));
-  float random=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
-  float phase=fract(clock*0.15+random);
-  float stripe=step(0.78,fract((p.y+floor(clock*2.0))/12.0));
-  float fragment=step(0.86,random)*step(0.14,fract(p.x/27.0+phase*0.15));
-  float reflection=stripe*fragment*(0.3+rim*0.35);
-  c+=vec3(0.18,0.43,0.36)*reflection;
-  float glint=step(0.995,random)*step(0.91,sin(clock*1.6+random*20.0));
-  c+=vec3(0.34,0.62,0.49)*glint*stripe;
+  vec3 c=base*1.12+vec3(0.012,0.03,0.04);
+  c=mix(c,base*0.65+vec3(0.035,0.17,0.19),smoothstep(0.5,0.98,rim)*0.45);
+  float wave=sin(p.y*0.085+sin(p.x*0.025+clock*0.55)*1.8-clock*0.9);
+  float ribbon=smoothstep(0.82,0.99,wave);
+  float variation=0.55+0.45*sin(p.x*0.022+clock*0.3);
+  c+=vec3(0.20,0.40,0.40)*ribbon*variation*(0.05+rim*0.08);
   gl_FragColor=vec4(c*tint.rgb,1.0);
  }else{
   float y=1.0-uv.y;float bend=sin(y*10.0-clock*6.0)*0.08*y+sin(clock*9.0+y*17.0)*0.025;
@@ -889,6 +881,7 @@ bool Initialize()
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
+    Profiler::Event("painterly_art_loaded", "version=15;layout=original;full_body=1;runtime_paint=0");
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -1116,6 +1109,47 @@ bool RunTests(std::string &report)
     report += "PASS: isolated silhouettes, transparent gutters and grounded foot pivots for every walk, "
               "sword and monster frame.\n";
     report += "PASS: embedded Hwi, Hwa and resident animation cells decode with transparent corners.\n";
+    for (const auto &layout : {std::array<int, 3>{4921, 5, 8},
+                               {4922, 4, 8},
+                               {4902, 10, 16},
+                               {4903, 10, 16},
+                               {4904, 9, 8},
+                               {4905, 8, 8},
+                               {4906, 4, 4},
+                               {4916, 4, 3}})
+    {
+        std::vector<unsigned char> pixels;
+        unsigned w = 0, h = 0;
+        const int columns = layout[1], rows = layout[2];
+        if (!EmbeddedImage::Decode(layout[0], pixels, w, h, 2048) || w != unsigned(columns * 96) ||
+            h != unsigned(rows * 120))
+        {
+            report += "FAIL: painterly runtime atlas layout.\n";
+            return false;
+        }
+        for (int row = 0; row < rows; ++row)
+            for (int col = 0; col < columns; ++col)
+            {
+                int solid = 0;
+                for (int y = 0; y < 120; ++y)
+                    for (int x = 0; x < 96; ++x)
+                    {
+                        const auto alpha = pixels[(size_t(row * 120 + y) * w + col * 96 + x) * 4 + 3];
+                        solid += alpha > 160;
+                        if ((x < 2 || x >= 94 || y < 2 || y >= 118) && alpha)
+                        {
+                            report += "FAIL: painterly runtime atlas gutter.\n";
+                            return false;
+                        }
+                    }
+                if (solid < 30)
+                {
+                    report += "FAIL: painterly empty runtime sprite.\n";
+                    return false;
+                }
+            }
+    }
+    report += "PASS: painterly full-body walk/run and all resident/creature/sword cells are isolated.\n";
     for (int resource : {4901, 4902, 4903, 4904, 4905, 4906})
     {
         std::vector<unsigned char> pixels;
@@ -1138,7 +1172,7 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: reference painted v13 building, prop, tree, material, water and wildlife resources "
+    report += "PASS: painterly v15 building, prop, tree, material, water and wildlife resources "
               "decode.\n";
     return CottageModel::RunTests(report);
 }

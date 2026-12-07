@@ -195,3 +195,7 @@ player_puppet_load는 초기 로딩 CPU 구간이며 loaded/load_failed 이벤�
 ## 전신 스프라이트 v14
 
 v13 파츠 지표를 폐기하고 player_fullbody_submit(ms), player_walk_sprites/player_run_sprites/player_idle_sprites(count), player_sprite_frame(0~3, idle4), player_support_foot(0=idle/flight,1=left,2=right)를 기록한다. support와 sprite-motion-trace.csv는 선택된 원화의 의미이며 물리 발 위치 측정값이 아니다.
+
+## 회화풍 아트 v15
+
+painterly_art_loaded 이벤트는 새 자원의 로딩 시도 완료 시 아트 버전·기존 레이아웃·전신 프레임 정책을 기록한다. quarterview_sprite_loaded의 registration=painterly_v15 및 기존 upload_bytes/로딩 CPU 구간을 사용한다. 바닥 캐시 키는 painterly-ground-v15이며 이전 재질 캐시를 재사용하지 않는다. 아틀라스 해상도·컬러/무채색 텍스처 수는 동일하다. 프레임마다 이미지 디코딩·생성 작업을 추가하지 않았다. 월드 후처리/수면은 기존 패스에서 동작한다. 전후 수치는 Docs/PAINTERLY_GRAPHICS_V15.md와 outputs/PainterlyV15의 요약/원본 JSONL을 참고한다.

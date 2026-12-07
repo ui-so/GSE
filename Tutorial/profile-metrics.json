@@ -1082,6 +1082,11 @@
       "name": "player_fullbody_loaded",
       "kind": "event",
       "unit": "detail"
+    },
+    {
+      "name": "painterly_art_loaded",
+      "kind": "event",
+      "unit": "detail"
     }
   ],
   "frame_fields": {
