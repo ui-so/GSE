@@ -203,3 +203,5 @@ painterly_art_loaded 이벤트는 새 자원의 로딩 시도 완료 시 아트 
 ## 카툰 3D 아트 v16
 
 cartoon3d_art_loaded 이벤트의 version=16, full_body=1, prerendered_cartoon3d=1로 아트 표현을 구분한다. quarterview_sprite_loaded의 registration=cartoon3d_v16 및 기존 로딩 CPU/업로드량/프레임 제출 구간을 사용한다. 재질 캐시 키는 cartoon3d-ground-v16이다. 아틀라스 해상도·컬러/무채색 텍스처 수·렌더 패스 수는 동일하며 원화 생성·알파 분리/등록은 오프라인 작업이다. 프레임별 셰이더/캐릭터/지형/render_total GPU와 draw_calls를 동일 장면에서 비교한다. 측정 방법과 결과는 Docs/CARTOON3D_GRAPHICS_V16.md, 원본은 outputs/Cartoon3DV16에 보관한다.
+
+일반 시작의 `monitor_window_launch` 이벤트는 Chrome 모니터를 시작하는 보조 프로세스의 생성 여부를 기록한다. 실제 JSON 전송은 기존 `monitor_sent_total`로 확인한다.

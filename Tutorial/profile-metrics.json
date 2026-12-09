@@ -4,6 +4,11 @@
   "definitions": "See PROFILING.md for inclusive timing, optional samples, scene_mode enum and repeated traversal semantics.",
   "metrics": [
     {
+      "name": "monitor_window_launch",
+      "kind": "event",
+      "unit": "detail"
+    },
+    {
       "name": "cottage_model_load",
       "kind": "cpu_scope",
       "unit": "ms",

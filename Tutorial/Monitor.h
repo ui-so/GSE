@@ -50,6 +50,7 @@ std::string Serialize(const std::vector<Region> &regions, const std::string &act
                       const std::string &session, std::uint64_t sequence,
                       const Progression &progression = {});
 void Initialize(bool enabled);
+void OpenWindow();
 bool Due();
 void Publish(const std::vector<Region> &regions, const std::string &activeWorld, bool paused,
              const Progression &progression = {});

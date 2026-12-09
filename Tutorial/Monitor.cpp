@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <filesystem>
 #include <iomanip>
 #include <locale>
 #include <mutex>
@@ -198,6 +199,50 @@ void Initialize(bool enable)
     next = std::chrono::steady_clock::now();
     enabled = true;
     worker = std::thread(SendLoop);
+}
+void OpenWindow()
+{
+    std::wstring executable(32768, L'\0');
+    const auto length = GetModuleFileNameW(nullptr, executable.data(), DWORD(executable.size()));
+    if (!length || length >= executable.size())
+    {
+        Profiler::Event("monitor_window_launch", "executable_path_unavailable");
+        return;
+    }
+    executable.resize(length);
+    const auto root = std::filesystem::path(executable).parent_path().parent_path().parent_path();
+    const auto script = root / L"Monitor" / L"Start-Monitor.ps1";
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(script, error))
+    {
+        Profiler::Event("monitor_window_launch", "script_unavailable");
+        return;
+    }
+
+    wchar_t system[MAX_PATH];
+    const auto systemLength = GetSystemDirectoryW(system, MAX_PATH);
+    if (!systemLength || systemLength >= MAX_PATH)
+    {
+        Profiler::Event("monitor_window_launch", "system_path_unavailable");
+        return;
+    }
+    const auto powershell = std::filesystem::path(system) / L"WindowsPowerShell/v1.0/powershell.exe";
+    std::wstring command = L"\"" + powershell.native() +
+                           L"\" -NoProfile -NonInteractive "
+                           L"-ExecutionPolicy Bypass -File \"" +
+                           script.native() + L"\" -NoGame";
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION child{};
+    if (!CreateProcessW(powershell.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW,
+                        nullptr, script.parent_path().c_str(), &startup, &child))
+    {
+        Profiler::Event("monitor_window_launch", "process_error=" + std::to_string(GetLastError()));
+        return;
+    }
+    CloseHandle(child.hThread);
+    CloseHandle(child.hProcess);
+    Profiler::Event("monitor_window_launch", "launcher_started");
 }
 bool Due()
 {

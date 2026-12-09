@@ -63,6 +63,6 @@ if (!$NoBrowser) {
 if (!$NoGame) {
     $exe = Join-Path $PSScriptRoot '../Tutorial/build/AshenShore.exe'
     if (!(Test-Path $exe)) { throw 'Build the game with Tutorial/build.cmd first. The monitor is ready.' }
-    Start-Process -FilePath $exe -ArgumentList '--quiet-profile' -WorkingDirectory (Split-Path $exe)
+    Start-Process -FilePath $exe -ArgumentList @('--quiet-profile', '--no-monitor-window') -WorkingDirectory (Split-Path $exe)
 }
 Write-Output "Monitor ready: $url"

@@ -2963,8 +2963,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
     {
         camera = {.5f, .5f};
     }
-    Monitor::Initialize(!wcsstr(command, L"--no-monitor") && !shot &&
-                        (!benchmarkMode || wcsstr(command, L"--monitor")));
+    const bool monitorEnabled =
+        !wcsstr(command, L"--no-monitor") && !shot && (!benchmarkMode || wcsstr(command, L"--monitor"));
+    Monitor::Initialize(monitorEnabled);
+    if (monitorEnabled && !hidden && !wcsstr(command, L"--no-monitor-window"))
+        Monitor::OpenWindow();
     if (!hidden)
     {
         glfwShowWindow(window);
