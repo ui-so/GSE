@@ -101,6 +101,10 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
         return Project(lake.x + std::cos(angle) * lake.radiusX * radius,
                        lake.y + std::sin(angle) * lake.radiusY * radius);
     };
+    const float centerY = Project(lake.x, lake.y)[1];
+    auto bankHeight = [centerY](const Point &point) {
+        return 18.f * std::clamp((centerY - point[1]) / 105.f, 0.f, 1.f);
+    };
     for (int i = 0; i < LakeSegments; ++i)
     {
         surface.push_back(waterVertex(lake.x, lake.y));
@@ -112,22 +116,18 @@ void AddLake(std::vector<RenderBatch::Vertex> &surface, std::vector<RenderBatch:
         unsigned bits = unsigned(i) * 0x9e3779b9u;
         float facet = float((bits >> 25) & 15) / 15;
         Point a = bank(i), b = bank(i + 1);
-        Point c = edge(i + 1, .966f), d = edge(i, .966f);
-        // Adjacent facets share submerged vertices; per-facet heights left dark radial cracks.
-        const float depthA = 4.5f + std::sin(Turn * i / LakeSegments * 5) * 1.2f;
-        const float depthB = 4.5f + std::sin(Turn * (i + 1) / LakeSegments * 5) * 1.2f;
-        Point footA{d[0], d[1] + depthA}, footB{c[0], c[1] + depthB};
-        const float light = .92f + facet * .08f;
-        // Slate wall and dark contact edge, with a mossy cap shared with the paving.
-        AddQuad(shore, {a, b, footB, footA}, {.12f * light, .20f * light, .29f * light, 1});
-        AddQuad(shore, {a, b, c, d}, {.30f * light, .405f * light, .43f * light, 1});
-        if (facet > .50f)
+        const Point c = edge(i + 1, .982f), d = edge(i, .982f);
+        const float heightA = bankHeight(d), heightB = bankHeight(c);
+        const Point lipA{d[0], d[1] - heightA}, lipB{c[0], c[1] - heightB};
+        const float light = .86f + facet * .14f;
+        // The distant bank exposes a stone face down to the water plane.
+        AddQuad(shore, {a, b, lipB, lipA}, {.31f * light, .37f * light, .36f * light, 1});
+        if (heightA + heightB > .1f)
         {
-            Point lipA{a[0] + (d[0] - a[0]) * .30f, a[1] + (d[1] - a[1]) * .30f};
-            Point lipB{b[0] + (c[0] - b[0]) * .30f, b[1] + (c[1] - b[1]) * .30f};
-            AddQuad(shore, {a, b, lipB, lipA}, {.28f, .43f, .39f, 1});
+            const Point seamA{d[0], d[1] - heightA * .3f}, seamB{c[0], c[1] - heightB * .3f};
+            AddQuad(shore, {lipA, lipB, seamB, seamA}, {.14f * light, .21f * light, .26f * light, 1});
+            AddQuad(shore, {seamA, seamB, c, d}, {.07f * light, .13f * light, .17f * light, 1});
         }
-        // Let the painted stone texture supply fine joints; radial ink wedges read as spokes.
         if (i % 3 != 0)
         {
             Point foam = edge(i, .925f);
@@ -193,13 +193,16 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
         {
             float x = float(tile.x + TileCornerX[i]), y = float(tile.y + TileCornerY[i]);
             auto p = Project(x, y);
+            // Shared vertex coordinates keep the soft terrain lighting continuous between chunks.
+            const float exposure =
+                .90f + .10f * std::sin(x * .19f + y * .11f) * std::cos(y * .23f - x * .09f);
             quad[i] = {p[0],
                        p[1],
                        x * textureScale,
                        y * textureScale,
-                       tile.variation * tile.red,
-                       tile.variation * tile.green,
-                       tile.variation * tile.blue,
+                       tile.variation * exposure * tile.red,
+                       tile.variation * exposure * tile.green,
+                       tile.variation * exposure * tile.blue,
                        1};
         }
         for (int i : {0, 1, 2, 0, 2, 3})

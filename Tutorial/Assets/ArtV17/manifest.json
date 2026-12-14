@@ -1,0 +1,1984 @@
+{
+  "version": 17,
+  "assets": {
+    "walk.png": {
+      "base": "Assets/ArtV16/walk.png",
+      "columns": 5,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            21,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            25,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            27,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            21,
+            4,
+            82,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            19,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            25,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            27,
+            4,
+            84,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            69,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            25,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            79,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            4,
+            80,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            4,
+            81,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            4,
+            82,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            24,
+            4,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            4,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            4,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            23,
+            4,
+            72,
+            98
+          ]
+        }
+      ],
+      "sha256": "4ce554723503f59b7ab9d269160c142388ce304a3db049a0afa5038a15de4a7a",
+      "size": [
+        480,
+        960
+      ]
+    },
+    "run.png": {
+      "base": "Assets/ArtV16/run.png",
+      "columns": 4,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            15,
+            8,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            12,
+            7,
+            80,
+            92
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            8,
+            78,
+            98
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            15,
+            7,
+            83,
+            92
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            16,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            3,
+            8,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            77,
+            92
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            8,
+            8,
+            74,
+            98
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            5,
+            7,
+            74,
+            92
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            27,
+            8,
+            92,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            25,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            8,
+            8,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            7,
+            7,
+            72,
+            92
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            8,
+            89,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            17,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            8,
+            94,
+            98
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            12,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            3,
+            8,
+            73,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            82,
+            92
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            8,
+            72,
+            98
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            7,
+            75,
+            92
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            23,
+            8,
+            88,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            19,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            21,
+            8,
+            90,
+            98
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            7,
+            94,
+            92
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            7,
+            8,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            7,
+            75,
+            92
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            10,
+            8,
+            71,
+            98
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            3,
+            7,
+            72,
+            92
+          ]
+        }
+      ],
+      "sha256": "107fdc3673980e5e44fb57728b4e453aa9d6f565086d7836cd6c947d4e6f7cef",
+      "size": [
+        384,
+        960
+      ]
+    },
+    "attack.png": {
+      "base": "Assets/ArtV16/attack.png",
+      "columns": 8,
+      "rows": 8,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            22,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            18,
+            2,
+            76,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            2,
+            74,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            16,
+            2,
+            76,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "reference_bounds": [
+            15,
+            2,
+            75,
+            105
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "reference_bounds": [
+            14,
+            2,
+            74,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            17,
+            3,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            8,
+            3,
+            79,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            3,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "reference_bounds": [
+            4,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "reference_bounds": [
+            7,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            3,
+            80,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            3,
+            87,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            21,
+            3,
+            92,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            21,
+            3,
+            91,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "reference_bounds": [
+            22,
+            3,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            3,
+            82,
+            104
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            3,
+            72,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            3,
+            71,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            24,
+            3,
+            73,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            22,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            3,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "reference_bounds": [
+            23,
+            3,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "reference_bounds": [
+            23,
+            3,
+            79,
+            102
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "reference_bounds": [
+            24,
+            3,
+            79,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            2,
+            78,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "reference_bounds": [
+            8,
+            2,
+            77,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "reference_bounds": [
+            4,
+            2,
+            74,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            73,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "reference_bounds": [
+            3,
+            2,
+            76,
+            103
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "reference_bounds": [
+            6,
+            2,
+            77,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "reference_bounds": [
+            6,
+            2,
+            81,
+            102
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "reference_bounds": [
+            6,
+            2,
+            79,
+            103
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            105
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "reference_bounds": [
+            19,
+            2,
+            78,
+            105
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "reference_bounds": [
+            17,
+            2,
+            80,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "reference_bounds": [
+            18,
+            2,
+            79,
+            106
+          ]
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "reference_bounds": [
+            18,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            3,
+            76,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "reference_bounds": [
+            17,
+            3,
+            78,
+            103
+          ]
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "reference_bounds": [
+            18,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 4,
+          "reference_bounds": [
+            18,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 5,
+          "reference_bounds": [
+            16,
+            3,
+            78,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 6,
+          "reference_bounds": [
+            16,
+            3,
+            80,
+            104
+          ]
+        },
+        {
+          "row": 6,
+          "column": 7,
+          "reference_bounds": [
+            18,
+            3,
+            77,
+            104
+          ]
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "reference_bounds": [
+            20,
+            2,
+            75,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "reference_bounds": [
+            18,
+            2,
+            87,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "reference_bounds": [
+            20,
+            2,
+            94,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "reference_bounds": [
+            21,
+            2,
+            94,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 4,
+          "reference_bounds": [
+            22,
+            2,
+            91,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 5,
+          "reference_bounds": [
+            22,
+            2,
+            85,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 6,
+          "reference_bounds": [
+            20,
+            2,
+            86,
+            100
+          ]
+        },
+        {
+          "row": 7,
+          "column": 7,
+          "reference_bounds": [
+            22,
+            2,
+            85,
+            100
+          ]
+        }
+      ],
+      "sha256": "224aeda3f4b79813b82934ac07a37ce767eaa260831d56f9927814c1dcc3c5f9",
+      "size": [
+        768,
+        960
+      ]
+    },
+    "buildings.png": {
+      "base": "Assets/ArtV16/buildings.png",
+      "columns": 5,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "151e09df378ae3bae0c815efe7896ddab823545718710f08e815f02997879830",
+      "size": [
+        1280,
+        768
+      ]
+    },
+    "props.png": {
+      "base": "Assets/ArtV16/props.png",
+      "columns": 6,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            3,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "73ea07d8ec55cbe639b94b5e314de48d7c251863ee1154d97aa8e44df27907db",
+      "size": [
+        1536,
+        768
+      ]
+    },
+    "monsters.png": {
+      "base": "Assets/ArtV16/monsters.png",
+      "columns": 4,
+      "rows": 4,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            24,
+            55,
+            86,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            24,
+            55,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            25,
+            55,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            55,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            28,
+            32,
+            68,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            25,
+            32,
+            71,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            23,
+            32,
+            73,
+            104
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            26,
+            32,
+            70,
+            104
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            25,
+            53,
+            84,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            23,
+            53,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            22,
+            53,
+            87,
+            103
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            24,
+            53,
+            85,
+            103
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "reference_bounds": [
+            16,
+            32,
+            81,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "reference_bounds": [
+            16,
+            32,
+            79,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "reference_bounds": [
+            16,
+            32,
+            80,
+            100
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "reference_bounds": [
+            16,
+            32,
+            79,
+            100
+          ]
+        }
+      ],
+      "sha256": "07d21a5f022f49ed9ab6aef43c8e91f060d83f16ede16661fb0742cb4e94ec14",
+      "size": [
+        384,
+        480
+      ]
+    },
+    "grass.png": {
+      "opaque": true,
+      "sha256": "fe4a5c520be52a8abd61b036403401a3ec199ce37ce241d2edef94005c55f957",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "paving.png": {
+      "opaque": true,
+      "sha256": "d8eed573b50f956a667706da169328f83488cbabac2c05b745657e6fb455c47b",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "path.png": {
+      "opaque": true,
+      "sha256": "2e90108f4b9c55761dcf9ac8ba2a2bab726a0d680166052ae50e4f3f0250570d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "snow.png": {
+      "opaque": true,
+      "sha256": "767b462fbc6ee8dfcc2b9f085129651176d0553f22ad3ada45b307260d04c67f",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "sandstone.png": {
+      "opaque": true,
+      "sha256": "c00a271863091a6efb0dd074b93cdfef49390e4e3bca37f95eff8a86f78fc475",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "wood.png": {
+      "opaque": true,
+      "sha256": "f5320f307066a2b8ee365b95af4e06588367d2e0e056df0acd1ffb0beaa56af3",
+      "size": [
+        256,
+        256
+      ]
+    }
+  },
+  "sources": {
+    "attack.png": "05a3bc889ece8108f2e46ac5b33ff723346296bf328c38a07c7f05c4bf76b235",
+    "buildings.png": "dc0927ab47a65b65fa0d71f15c116fe2e9125bb5d00bc5390953dd5b650d773b",
+    "monsters.png": "5e9104477099b038cd79f650a315153458b57180fbbb9faab77318d6cea75c7c",
+    "props.png": "f206f57953d9012df6ec3426346dddc7f4e63a100cd6519a7cc53ee141c55c58",
+    "run.png": "8edb0c2bbdccb156ac53f90f72c396a2cff7f00ea1f7865c78c0b462623d5fba",
+    "terrain.png": "aea08c1ba721b2986428c794cab151d41f9ad6acd78c2f6e3b86447c907c4493",
+    "walk.png": "943f9498858eaaf50bcd37486791d8c802bf20149d4c752ed39ee5a13f805bd1"
+  }
+}

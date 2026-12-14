@@ -422,10 +422,13 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
     sheet.textures[1] = upload(int(width), int(height), pixels);
-    Profiler::Event("quarterview_sprite_loaded",
-                    "resource=" + std::to_string(resource) +
-                        ";camera_elevation_deg=30;fixed_root=1;registration=" + std::string("cartoon3d_v16") +
-                        ";upload_bytes=" + std::to_string(pixels.size() * 2));
+    Profiler::Event(
+        "quarterview_sprite_loaded",
+        "resource=" + std::to_string(resource) + ";camera_elevation_deg=30;fixed_root=1;registration=" +
+            std::string(resource == 4921 || resource == 4922 || resource == 4905 || resource == 4906
+                            ? "depth_v17"
+                            : "cartoon3d_v16") +
+            ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
@@ -496,7 +499,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "cartoon3d-ground-v16-" + std::to_string(type), side * side * 4, [type, side] {
+            "depth-ground-v17-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -538,7 +541,7 @@ void LoadPaintedMaterials()
             materials[type + 4] = upload(side, side, pixels, true);
         }
     }
-    Profiler::Event("painted_materials_loaded", "style=v13_reference_painted;cached=1;side=256");
+    Profiler::Event("painted_materials_loaded", "style=v17_faceted_ground;cached=1;side=256");
 }
 void DrawResident(float x, float y, int palette, int facing, int action, float distance, bool frozen)
 {
@@ -797,7 +800,7 @@ void main(){
    float radius=length((position-lakeCenter)/lakeRadii);
    rim=smoothstep(0.48,0.98,radius);
   }
-  vec3 c=base*1.12+vec3(0.012,0.03,0.04);
+  vec3 c=base*0.85+vec3(0.009,0.026,0.035);
   c=mix(c,base*0.65+vec3(0.035,0.17,0.19),smoothstep(0.5,0.98,rim)*0.45);
   float wave=sin(p.y*0.085+sin(p.x*0.025+clock*0.55)*1.8-clock*0.9);
   float ribbon=smoothstep(0.82,0.99,wave);
@@ -878,7 +881,7 @@ bool Initialize()
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
-    Profiler::Event("cartoon3d_art_loaded", "version=16;layout=original;full_body=1;prerendered_cartoon3d=1");
+    Profiler::Event("depth_art_loaded", "version=17;layout=original;full_body=1;projected_bank_height=1");
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -1169,7 +1172,7 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: cartoon3d v16 building, prop, tree, material, water and wildlife resources "
+    report += "PASS: quarter-view building, prop, tree, material, water and wildlife resources "
               "decode.\n";
     return CottageModel::RunTests(report);
 }
@@ -1283,7 +1286,8 @@ void GroundContacts(float x, float y, int palette, int facing, int action, float
     float stride = palette == 0 ? 1.6f : palette == 7 ? .648f : .9f;
     int frames = palette == 0 ? 8 : 4;
     float phase = float(CharacterMotion::WalkFrame(distance, stride, frames)) / frames;
-    SoftShadow(x, y + 1, 17 * scale, .24f, .45f);
+    SoftShadow(x + 8 * scale, y + 4 * scale, 21 * scale, .28f, .42f);
+    SoftShadow(x, y + 1, 11 * scale, .36f, .76f);
     if (palette == 0 && heroWalkSheet.textures[0])
         return;
     for (int side : {-1, 1})

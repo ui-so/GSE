@@ -124,8 +124,9 @@ void DrawScene(const FirstLevel::World &world)
             if (actor->GetKind() == Scene::Kind::Flame || actor->GetKind() == Scene::Kind::Attack)
                 continue;
             SceneRender::Push(*actor, p.x, p.y);
-            Visuals::SoftShadow(p.x, p.y + 1, actor->GetKind() == Scene::Kind::Tree ? 32.f : 17.f, .24f,
-                                .86f);
+            const float radius = actor->GetKind() == Scene::Kind::Tree ? 42.f : 17.f;
+            Visuals::SoftShadow(p.x + radius * .44f, p.y + radius * .21f, radius, .30f, .60f);
+            Visuals::SoftShadow(p.x, p.y + 1, radius * .66f, .36f, .83f);
             SceneRender::Pop();
         }
         RenderBatch::Flush();

@@ -1089,7 +1089,7 @@
       "unit": "detail"
     },
     {
-      "name": "cartoon3d_art_loaded",
+      "name": "depth_art_loaded",
       "kind": "event",
       "unit": "detail"
     }

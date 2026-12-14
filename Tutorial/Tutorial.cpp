@@ -1203,7 +1203,13 @@ void drawWorld()
                                             : WorldLayout::InCavern(p) ? 5
                                                                        : 0,
                                             .98f + hash(x / 6, y / 6) * .015f};
-                    if (!sea && !WorldLayout::InCavern(p))
+                    if (WorldLayout::InCavern(p))
+                    {
+                        tile.red = .43f;
+                        tile.green = .66f;
+                        tile.blue = .76f;
+                    }
+                    else if (!sea)
                     {
                         auto sample = SurfaceTransitions::At(p);
                         tile.red = 1 - sample.forest * .08f;
@@ -1274,6 +1280,12 @@ void drawWorld()
             float pulse = .66f + .10f * sinf(worldTime * 5 + actor->GetWorldPosition().x);
             Visuals::LightPool(p.x, p.y, 67, .53f, .92f, .60f, .25f, pulse * .65f);
         }
+        if (actor->GetKind() == Scene::Kind::Crystal)
+        {
+            const V p = project(ActorPosition(actor->GetId()));
+            const bool core = actor->GetDataIndex() == 3;
+            Visuals::LightPool(p.x, p.y, core ? 205.f : 92.f, .51f, .10f, .77f, .69f, core ? .44f : .34f);
+        }
         if (actor->GetKind() != Scene::Kind::Tree && actor->GetKind() != Scene::Kind::House)
             continue;
         const auto &o = objects.at(actor->GetDataIndex());
@@ -1285,13 +1297,13 @@ void drawWorld()
         // Ground-projected caster silhouettes with layered penumbra, all before geometry.
         for (int layer = 3; layer >= 0; layer--)
         {
-            float e = float(layer) * 2;
+            float e = float(layer) * 3;
             float spread = o.type == 1 ? 48.f : 13.f * o.scale;
-            poly({p + V{-spread - e, -2}, p + V{spread + e, 2}, p + V{40 + spread * .4f + e, 24 + e},
-                  p + V{40 - spread * .4f - e, 24 + e}},
-                 {.025f, .04f, .045f, .045f});
+            poly({p + V{-spread - e, -2}, p + V{spread + e, 2}, p + V{65 + spread * .4f + e, 34 + e},
+                  p + V{65 - spread * .4f - e, 34 + e}},
+                 {.019f, .028f, .06f, .062f});
         }
-        Visuals::SoftShadow(p.x + 25, p.y + 14, r, .48f, .7f);
+        Visuals::SoftShadow(p.x + 34, p.y + 19, r, .44f, .74f);
         Visuals::SoftShadow(p.x, p.y, r * .6f, .35f, .8f);
         SceneRender::Pop();
     }
@@ -1303,7 +1315,6 @@ void drawWorld()
             const int index = actor->GetDataIndex();
             V p = project(ActorPosition(actor->GetId()));
             SceneRender::Push(*actor, p.x, p.y);
-            Visuals::LightPool(p.x, p.y, index == 3 ? 105.f : 44.f, .45f, .25f, .70f, .85f, .4f);
             const float opacity =
                 length(PlayerPosition() - ActorPosition(actor->GetId())) < 2.5f ? .52f : 1.f;
             SettlementArt::Decoration(SettlementArt::Prop::CrystalRing, 4, p.x, p.y, index == 3 ? 1.2f : .5f,
