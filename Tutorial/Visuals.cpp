@@ -1,4 +1,4 @@
-﻿#define WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <gl/GL.h>
@@ -189,14 +189,13 @@ std::array<float, 3> MaterialColor(int type, int x, int y)
         return {.265f, .35f, .385f};
     return stone > .72f ? std::array<float, 3>{.32f, .415f, .43f} : std::array<float, 3>{.285f, .39f, .43f};
 }
-GLuint upload(int w, int h, const std::vector<unsigned char> &pixels, bool repeat = false,
-              GLint filter = GL_LINEAR)
+GLuint upload(int w, int h, const std::vector<unsigned char> &pixels, bool repeat = false)
 {
     GLuint id;
     glGenTextures(1, &id);
     glBindTexture(GL_TEXTURE_2D, id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, repeat ? GL_REPEAT : 0x812F);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, repeat ? GL_REPEAT : 0x812F);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
@@ -401,6 +400,31 @@ bool PrepareCharacterSheet(CharacterSheet &sheet, std::vector<unsigned char> &pi
                     "resource=" + std::to_string(resource) +
                         ";isolated_foot_pivots=1;upload_bytes=" + std::to_string(pixels.size() * 2));
 }
+// Blend fine shading into 2x2 color clusters without touching the original silhouette.
+void SoftenSpriteDetail(std::vector<unsigned char> &pixels, unsigned width, unsigned height)
+{
+    for (unsigned y = 0; y + 1 < height; y += 2)
+        for (unsigned x = 0; x + 1 < width; x += 2)
+        {
+            auto first = pixels.data() + 4 * (size_t(y) * width + x);
+            auto next = first + 4 * width;
+            unsigned char *const block[]{first, first + 4, next, next + 4};
+            const int coverage = first[3] + first[7] + next[3] + next[7];
+            if (!coverage)
+                continue;
+            for (int channel = 0; channel < 3; ++channel)
+            {
+                int sum = 0;
+                for (const auto *pixel : block)
+                    sum += pixel[channel] * pixel[3];
+                const int mean = (sum + coverage / 2) / coverage;
+                for (auto *pixel : block)
+                    pixel[channel] = static_cast<unsigned char>(
+                        pixel[3] ? (13 * pixel[channel] + 7 * mean + 10) / 20 : mean);
+            }
+        }
+}
+
 void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int rows = 8)
 {
     Profiler::Scope scope("quarterview_sprite_load");
@@ -415,18 +439,19 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
         for (int col = 0; col < columns; ++col)
             sheet.cells[size_t(row * columns + col)] = {
                 float(col) / columns, float(row) / rows, 1.f / columns, 1.f / rows, .8f, 1, .5f, .82005f};
-    sheet.textures[0] = upload(int(width), int(height), pixels, false, GL_NEAREST);
+    SoftenSpriteDetail(pixels, width, height);
+    sheet.textures[0] = upload(int(width), int(height), pixels);
     for (size_t i = 0; i < pixels.size(); i += 4)
     {
         auto gray =
             static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
-    sheet.textures[1] = upload(int(width), int(height), pixels, false, GL_NEAREST);
+    sheet.textures[1] = upload(int(width), int(height), pixels);
 
     Profiler::Event("quarterview_sprite_loaded",
                     "resource=" + std::to_string(resource) +
-                        ";camera_elevation_deg=30;fixed_root=1;registration=forest_pixel_v18;upload_bytes=" +
+                        ";camera_elevation_deg=30;fixed_root=1;registration=soft_pixel_v19;upload_bytes=" +
                         std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
@@ -880,7 +905,8 @@ bool Initialize()
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
-    Profiler::Event("forest_art_loaded", "version=18;pixel_cell=48x60;full_body=1;painted_scenery=1");
+    Profiler::Event("forest_art_loaded",
+                    "scenery_version=18;character_version=19;full_body=1;painted_scenery=1");
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -1107,6 +1133,14 @@ bool RunTests(std::string &report)
     report += "PASS: isolated silhouettes, transparent gutters and grounded foot pivots for every walk, "
               "sword and monster frame.\n";
     report += "PASS: embedded Hwi, Hwa and resident animation cells decode with transparent corners.\n";
+    // A fully transparent texel must not drag its hidden color into a visible outline.
+    std::vector<unsigned char> sample{40, 50, 160, 255, 90, 80, 60, 255, 255, 0, 0, 0, 10, 20, 30, 0};
+    SoftenSpriteDetail(sample, 2, 2);
+    if (sample[0] != 49 || sample[4] != 81 || sample[8] != 65 || sample[3] != 255 || sample[11] != 0)
+    {
+        report += "FAIL: sprite color clustering or alpha preservation.\n";
+        return false;
+    }
     for (const auto &layout : {std::array<int, 3>{4921, 5, 8},
                                {4922, 4, 8},
                                {4902, 10, 16},
@@ -1125,6 +1159,8 @@ bool RunTests(std::string &report)
             report += "FAIL: pixel runtime atlas layout.\n";
             return false;
         }
+        const auto source = pixels;
+        SoftenSpriteDetail(pixels, w, h);
         for (int row = 0; row < rows; ++row)
             for (int col = 0; col < columns; ++col)
             {
@@ -1132,7 +1168,13 @@ bool RunTests(std::string &report)
                 for (int y = 0; y < 120; ++y)
                     for (int x = 0; x < 96; ++x)
                     {
-                        const auto alpha = pixels[(size_t(row * 120 + y) * w + col * 96 + x) * 4 + 3];
+                        const size_t index = (size_t(row * 120 + y) * w + col * 96 + x) * 4 + 3;
+                        const auto alpha = pixels[index];
+                        if (alpha != source[index])
+                        {
+                            report += "FAIL: sprite filter changed a source silhouette.\n";
+                            return false;
+                        }
                         solid += alpha > 160;
                         if ((x < 2 || x >= 94 || y < 2 || y >= 118) && alpha)
                         {
@@ -1142,12 +1184,13 @@ bool RunTests(std::string &report)
                     }
                 if (solid < 30)
                 {
-                    report += "FAIL: cartoon3d empty runtime sprite.\n";
+                    report += "FAIL: empty runtime sprite.\n";
                     return false;
                 }
             }
     }
-    report += "PASS: pixel full-body walk/run and all resident/creature/sword cells are isolated.\n";
+    report += "PASS: filtered full-body walk/run and all resident/creature/sword cells preserve alpha and "
+              "gutters.\n";
     for (int resource : {4901, 4902, 4903, 4904, 4905, 4906})
     {
         std::vector<unsigned char> pixels;

@@ -214,3 +214,5 @@ depth_art_loaded는 아트 버전을 표시한다. 지형은 depth-ground-v17 �
 ## 현장 조사와 숲 미술 v18
 
 `journey_site_inspected`는 조사 직전 단계 키를 저장한다. `forest_art_loaded`는 아트 정책과 캐릭터 셀의 논리 해상도를 기록한다. 스프라이트의 픽셀 변환과 풀밭 경계 혼합은 오프라인에서 수행하며 월드 UV 조정은 지형 청크 생성 때 적용한다. 지면은 `forest-ground-v18-seamless` 캐시를 사용한다. 비교 결과는 Docs/FOREST_CHRONICLE_V18.md에 기록한다.
+
+v19 캐릭터의 색 정리는 시작 시 `quarterview_sprite_load` 안에서 수행하며, `quarterview_sprite_loaded`의 `registration=soft_pixel_v19`로 구분한다. 기존 아틀라스 크기와 렌더 패스 수를 유지하며 색상/무채색 텍스처에 동일한 윤곽을 사용한다.

@@ -26,11 +26,11 @@
 4806 RCDATA "Assets/Characters/V8/monsters-v8.png"
 
 4901 RCDATA "Assets/ArtV12/hero.png"
-4902 RCDATA "Assets/ArtV18/npca.png"
-4903 RCDATA "Assets/ArtV18/npcb.png"
-4904 RCDATA "Assets/ArtV18/hwa.png"
-4905 RCDATA "Assets/ArtV18/attack.png"
-4906 RCDATA "Assets/ArtV18/monsters.png"
+4902 RCDATA "Assets/ArtV16/npca.png"
+4903 RCDATA "Assets/ArtV16/npcb.png"
+4904 RCDATA "Assets/ArtV16/hwa.png"
+4905 RCDATA "Assets/ArtV17/attack.png"
+4906 RCDATA "Assets/ArtV17/monsters.png"
 4907 RCDATA "Assets/ArtV18/buildings.png"
 4908 RCDATA "Assets/ArtV18/props.png"
 4909 RCDATA "Assets/ArtV18/tree.png"
@@ -41,12 +41,12 @@
 4914 RCDATA "Assets/ArtV18/sandstone.png"
 4915 RCDATA "Assets/ArtV18/wood.png"
 
-4916 RCDATA "Assets/ArtV18/wildlife.png"
+4916 RCDATA "Assets/ArtV16/wildlife.png"
 
 4917 RCDATA "Assets/ArtV16/water.png"
 
 4918 RCDATA "Assets/ArtV16/cave.png"
 
-4921 RCDATA "Assets/ArtV18/walk.png"
-4922 RCDATA "Assets/ArtV18/run.png"
+4921 RCDATA "Assets/ArtV17/walk.png"
+4922 RCDATA "Assets/ArtV17/run.png"
 4923 RCDATA "Assets/ArtV18/waystone.png"
