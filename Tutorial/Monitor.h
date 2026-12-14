@@ -49,7 +49,7 @@ struct Progression
 std::string Serialize(const std::vector<Region> &regions, const std::string &activeWorld, bool paused,
                       const std::string &session, std::uint64_t sequence,
                       const Progression &progression = {});
-void Initialize(bool enabled);
+void Initialize(bool enabled, unsigned short port = 8765);
 void OpenWindow();
 bool Due();
 void Publish(const std::vector<Region> &regions, const std::string &activeWorld, bool paused,

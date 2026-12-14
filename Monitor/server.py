@@ -39,7 +39,7 @@ def validate(data):
         require(isinstance(story,dict) and story.get('version') in (2,3), 'invalid story version')
         for key in ('step','steps','contracts_completed','contract_kills','reward_coins','family_rescued'):
             require(integer(story.get(key)), f'invalid story {key}')
-        require(story['steps'] in ((35,51) if story['version']==3 else (17,)) and story['step']<=story['steps'], 'invalid story step')
+        require(story['steps'] in ((35,51,56) if story['version']==3 else (17,)) and story['step']<=story['steps'], 'invalid story step')
         require(story['contract_kills']<=2 and story['family_rescued']<=2, 'invalid story counters')
         require(text(story.get('stage')) and text(story.get('objective'),512), 'invalid story text')
         for key in ('carrying_supplies','repeatable_contract'):

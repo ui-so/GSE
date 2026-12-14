@@ -12,6 +12,93 @@ float Distance(Scene::Position a, Scene::Position b)
 {
     return std::hypot(a.x - b.x, a.y - b.y);
 }
+struct InspectionSite
+{
+    Stage stage;
+    int village;
+    Scene::Position offset;
+    const wchar_t *title;
+    const wchar_t *note;
+};
+
+constexpr InspectionSite InspectionSites[] = {
+    {Stage::InspectDock,
+     0,
+     {10, -1},
+     L"선착장 식량 상자",
+     L"휘: 밧줄 손질반 몫에 빵 네 개. 화 몫은 없대. 자, 사람들 돌아올 길부터 치우자."},
+    {Stage::InspectCargo,
+     1,
+     {14, -8},
+     L"부두 화물 표식",
+     L"휘: 상자마다 아르덴의 인장이 찍혀 있고, 출발지는 베르겐이다. 작은 돌도 밀가루나 천과 같은 배로 "
+     L"들어오는군."},
+    {Stage::InspectWaterwheel,
+     2,
+     {8, 2},
+     L"물레방아 약초 선반",
+     L"휘: 마른 자루는 위쪽으로 옮겼다. 아래 자루엔 ‘미엘 감기약, 저녁에 챙길 것’이라고 쓰여 있다."},
+    {Stage::CheckGuild,
+     3,
+     {0, 13},
+     L"상인 조합 운송 장부",
+     L"휘: 베르겐에서 아르덴으로, 항구와 녹엽까지. 전부 평범한 거래라 누가 몇 개를 찼는지는 장부에 없다."},
+    {Stage::InspectOreYard,
+     4,
+     {12, -7},
+     L"광석 야적장 물자판",
+     L"휘: 기름 두 통, 붕대 세 묶음. 작은 돌을 나눈 뒤 작업반 주문에서 등불만 두 배가 됐다. 다들 더 늦게까지 "
+     L"일했나 봐."},
+    {Stage::ReadShoreGauge,
+     0,
+     {10, -3},
+     L"선착장 수위표",
+     L"휘: 물이 닿는 곳엔 금을 긋고, 색이 옅어진 곳엔 못을 박았네. 어제 날짜 옆에는 붉은 끈이 아직 묶여 "
+     L"있다. / "
+     L"휘: ‘못을 넘으면 종을 두 번. 그다음 아이부터 광장으로.’ 물이 불어날 때 쓰는 표시는 아니군. / "
+     L"휘: 화, 저 글씨도 그림 옆에 남겨 두자. 호수에선 물만 지켜보는 줄 알았는데."},
+    {Stage::CheckGiftDisplay,
+     1,
+     {3, 9},
+     L"장신구 시장 진열대",
+     L"휘: ‘새벽 그물질 끝나고 아버지 드릴 것.’ ‘엄마 손목이 덜 뻐근했으면.’ 가격표 뒷면에 다들 사연을 "
+     L"적었네. / "
+     L"휘: 맨 아래에 리네 글씨가 있다. ‘피로가 덜해도 다친 몸이 나은 건 아닙니다.’ / "
+     L"휘: 테오 이름표는 비어 있어. 선물을 고르는 일보다 먼저 부탁할 게 있는 모양이군."},
+    {Stage::ReadShelterBoard,
+     2,
+     {-4, 11},
+     L"녹엽 대피 게시판",
+     L"휘: 흰 끈은 확인이 끝난 집, 파란 끈은 대피할 때 누군가 데리러 가야 하는 집. 촛불을 켠 이끼 이정석을 "
+     L"지나 수호목까지 가면 집결지다. / "
+     L"휘: 미엘은 제 이름 옆에 에르나 대신 꽃을 그려 놨네. 자기 집은 물레방아 쪽이 아니라 꽃길 안쪽이라고. / "
+     L"휘: 종이 울리기 전에 기억해 두자. 지금은 약속한 그림부터."},
+    {Stage::ExamineCrystalSetting,
+     3,
+     {-8, -5},
+     L"기록관의 옛 회복 장치",
+     L"휘: 장부의 최신 장신구는 돌이 그대로 드러나 있다. 이 옛 장치는 돌을 두 겹으로 감싸고, 닫는 시각까지 "
+     L"적어 뒀네. / "
+     L"휘: 화야, 여기 남은 색은 받침을 따라 한쪽으로만 번졌어. 돌마다 따로 사라진 게 아닐 수도 있겠군. / "
+     L"휘: 엘리안에게 이 모양을 보여 주자. 네가 왜 이 앞에 멈췄는지도 같이."},
+    {Stage::ReadShiftBoard,
+     4,
+     {-10, -14},
+     L"갱도 교대 기록",
+     L"휘: 처음엔 ‘돌을 차고 더 오래 일했다.’ 그다음부터 이름이 하나씩 줄어든다. 마지막 줄은 돌아온 시각 "
+     L"없이 비어 있어. / "
+     L"휘: 오래된 갱도는 바로 아래로 이어진다. 빛은 그 안쪽에서 올라오는데, 돌 주변의 나무엔 색이 남아 있지 "
+     L"않군. / "
+     L"휘: 화, 네가 앞에서 길을 비춰 줘. 안에서 만나거든 내 검이 닿을 곳만 보여 주면 돼."},
+};
+
+const InspectionSite *FindInspection(Stage stage)
+{
+    for (const auto &site : InspectionSites)
+        if (site.stage == stage)
+            return &site;
+    return nullptr;
+}
 } // namespace
 bool Quest::Unlocked(int page) const
 {
@@ -51,12 +138,14 @@ const char *Quest::StageKey() const
                                  "rubel_hunt",
                                  "rubel_pay",
                                  "fisher_lakeside_life",
+                                 "shore_watch_marks",
                                  "rubel_sketch",
                                  "prepare_westbound_contract",
                                  "travel_seiren",
                                  "jewelry_trend",
                                  "inspect_harbor_cargo",
                                  "hear_harbor_life",
+                                 "harbor_gift_tags",
                                  "teo_gift_job",
                                  "seiren_hunt",
                                  "gift_delivered",
@@ -66,6 +155,7 @@ const char *Quest::StageKey() const
                                  "miel_meeting",
                                  "herbalist_local_job",
                                  "inspect_forest_herbs",
+                                 "forest_shelter_board",
                                  "unfinished_picture",
                                  "familiar_warning",
                                  "rescue_miel",
@@ -79,6 +169,7 @@ const char *Quest::StageKey() const
                                  "archive_witness_records",
                                  "trade_route",
                                  "inspect_caravan_ledger",
+                                 "archive_crystal_setting",
                                  "summon_origin",
                                  "archive_sketch",
                                  "caravan_route_report",
@@ -89,6 +180,7 @@ const char *Quest::StageKey() const
                                  "sword_repair",
                                  "mine_sketch",
                                  "mine_lamp_delivery",
+                                 "mine_shift_board",
                                  "enter_cavern",
                                  "find_core",
                                  "break_clusters",
@@ -108,12 +200,14 @@ std::wstring Quest::Objective() const
                                      L"숲길 마물 두 마리 토벌",
                                      L"마렌에게 보수 받기",
                                      L"리운드 · 오르벤에게 호숫가의 일상과 선물 이야기 듣기",
+                                     L"리운드 · 선착장의 수위표와 감시 표식 살피기",
                                      L"호수 옆에서 P로 휘와 화의 하루 기록",
                                      L"리운드 · 로제에게 물자 운송 보수를 받고 서쪽 길 준비",
                                      L"청파도 광장으로 이동",
                                      L"장신구 제작자 리네와 대화",
                                      L"청파도 · 부두 창고 앞에서 E로 화물 표식 확인",
                                      L"청파도 · 바다 사제 루메에게 항구의 생활 듣기",
+                                     L"청파도 · 시장 진열대에서 작은 돌의 선물표 읽기",
                                      L"테오에게 아버지의 선물 이야기 듣기",
                                      L"항구로 이어지는 길의 마물 두 마리 토벌",
                                      L"테오에게 보고하고 선물 전달 돕기",
@@ -123,6 +217,7 @@ std::wstring Quest::Objective() const
                                      L"미엘과 에르나 만나기",
                                      L"녹엽 · 에르나에게 물레방아 약초 운송 일감 받기",
                                      L"녹엽 · 물레방아 곁에서 E로 약초 상자 확인",
+                                     L"녹엽 · 약초집 앞 대피 게시판에서 집결지 확인",
                                      L"미엘 곁에서 P로 큰 나무 아래 그림 시작",
                                      L"파수꾼에게 탈색 징후 확인",
                                      L"미엘에게 E로 대피 안내",
@@ -136,6 +231,7 @@ std::wstring Quest::Objective() const
                                      L"아르덴 · 사서 아델라에게 수정 거래 기록 듣기",
                                      L"바르크에게 작은 돌의 유통 경로 확인",
                                      L"아르덴 · 상인 조합 앞에서 E로 운송 장부 대조",
+                                     L"아르덴 · 기록관 앞 옛 회복 장치에서 봉인 흔적 조사",
                                      L"엘리안과 문헌을 대조해 화의 기원 알아내기",
                                      L"아르덴 기록 지점에서 P로 단서 정리",
                                      L"아르덴 · 자히르에게 운송 경로를 보고하고 다음 산길 준비",
@@ -146,6 +242,7 @@ std::wstring Quest::Objective() const
                                      L"노아에게 검 정비받기",
                                      L"베르겐 기록 지점에서 P로 돌아올 풍경 그리기",
                                      L"베르겐 · 보급상 마르타에게 등불을 받아 광산행 준비",
+                                     L"베르겐 · 갱도 초소에서 마지막 교대 기록 읽기",
                                      L"베르겐 외곽 광산 입구로 이동",
                                      L"화가 이끄는 수정 공동으로 진입",
                                      L"Space 검으로 수정 군집 세 개 파괴",
@@ -245,21 +342,8 @@ int Quest::CrystalHealth(int i) const
 }
 Scene::Position Quest::TargetPoint() const
 {
-    switch (stage_)
-    {
-    case Stage::InspectDock:
-        return WorldLayout::Place(0, {10, -1});
-    case Stage::InspectCargo:
-        return WorldLayout::Place(1, {14, -8});
-    case Stage::InspectWaterwheel:
-        return WorldLayout::Place(2, {8, 2});
-    case Stage::CheckGuild:
-        return WorldLayout::Place(3, {0, 13});
-    case Stage::InspectOreYard:
-        return WorldLayout::Place(4, {12, -7});
-    default:
-        break;
-    }
+    if (const auto *site = FindInspection(stage_))
+        return WorldLayout::Place(site->village, site->offset);
     switch (stage_)
     {
     case Stage::HuntRoad:
@@ -392,7 +476,8 @@ std::wstring Quest::Dialogue(int npc, Village::Phase phase) const
     case Stage::CompareRecords:
         return L"미엘: 저번 그림엔 꽃이 파랬는데. 엄마도 그 길 좋아했어. / 휘: 엄마가 어떤 표정으로 "
                L"걸으셨는지 기억나? / 미엘: 내가 앞서 뛰면 웃었어. 엄마도 그려 줄 수 있어? / 휘: 그래. 네가 "
-               L"이야기해 줘. 듣고 그릴게.";
+               L"이야기해 줘. 듣고 그릴게. / 미엘: 엄마가 좋아한 건 꽃보다, 사실 꽃을 줄 사람을 고르는 "
+               L"거였어.";
     case Stage::HearForestKeeper:
         return L"하엘: 미엘은 수련정에서 지내기로 했어요. 오늘은 따뜻한 차부터 먹이려고요. / 휘: 약초 상자는 "
                L"무사했어요. 에르나가 부탁한 일이었습니다. / 하엘: 제가 기억할게요. 돌의 내력을 찾는다면 "
@@ -483,50 +568,22 @@ void Quest::Talk(int npc, bool frozen, Village::Phase phase, int kills)
 }
 bool Quest::IsInspection() const
 {
-    switch (stage_)
-    {
-    case Stage::InspectDock:
-    case Stage::InspectCargo:
-    case Stage::InspectWaterwheel:
-    case Stage::CheckGuild:
-    case Stage::InspectOreYard:
-        return true;
-    default:
-        return false;
-    }
+    return FindInspection(stage_) != nullptr;
+}
+const wchar_t *Quest::InspectionTitle() const
+{
+    if (const auto *site = FindInspection(stage_))
+        return site->title;
+    return L"휘의 현장 기록";
 }
 std::wstring Quest::Inspect(Scene::Position player)
 {
-    if (!IsInspection() || Distance(player, TargetPoint()) > 2.3f)
+    const auto *site = FindInspection(stage_);
+    if (!site || Distance(player, TargetPoint()) > InspectionRange)
         return {};
-    std::wstring note;
-    switch (stage_)
-    {
-    case Stage::InspectDock:
-        note = L"부두 관리인의 인수 표식과 식량 상자가 맞는다. 빵은 아직 따뜻하다. 서쪽 길에 오를 수 있겠다.";
-        break;
-    case Stage::InspectCargo:
-        note = L"화물에는 아르덴 상인 조합과 베르겐 광산의 표식이 함께 찍혀 있다. 장신구에 쓰이는 작은 돌도 "
-               L"같은 배로 온다.";
-        break;
-    case Stage::InspectWaterwheel:
-        note =
-            L"약초 상자는 마른 선반 위에 있다. 에르나에게 전할 말이 생겼다. 미엘과 그림을 그린 뒤 알려주자.";
-        break;
-    case Stage::CheckGuild:
-        note = L"광산에서 나온 작은 돌이 항구와 숲 마을로 옮겨졌다. 누군가의 고의가 아니라 평범한 거래가 "
-               L"이어진 길이다.";
-        break;
-    case Stage::InspectOreYard:
-        note = L"등불과 붕대가 부족한 작업장의 명세다. 광부들은 돌의 도움으로 더 오래 일했다. 살아 있는 "
-               L"사람들의 이야기를 먼저 들어두자.";
-        break;
-    default:
-        return {};
-    }
-    Advance();
     Profiler::Event("journey_site_inspected", StageKey());
-    return note;
+    Advance();
+    return site->note;
 }
 int Quest::Record(Site site, Village::Phase phase)
 {
@@ -633,15 +690,15 @@ const wchar_t *Quest::PageNote(int page) const
 {
     static const wchar_t *notes[] = {
         L"물고기는 한 마리도 못 잡았다. 화는 물에 비친 자기 얼굴을 잡으려 했다. 오르벤의 목걸이는 그저 작은 "
-        L"선물로 보였다.",
+        L"선물로 보였다. 수위표에는 종이 두 번 울리면 광장으로 가라고 적혀 있다.",
         L"배를 타고 세상을 돌고 싶다는 꼬맹이를 만났다. 아버지 목걸이를 살 돈을 모았다. 돌은 피로를 "
-        L"덜어줬고, 그 마음은 진짜였다.",
+        L"덜어줬고, 그 마음은 진짜였다. 진열대엔 다른 가족이 남긴 사연도 가득했다.",
         L"도토리 세 개를 받고 미엘과 화를 그렸다. 미엘은 엄마 같은 약초사가 되고 싶다고 했다. 아직 그림은 "
-        L"끝나지 않았다.",
+        L"끝나지 않았다. 대피 게시판에 미엘이 자기 집 대신 꽃을 그려 두었다.",
         L"에르나는 약초를 건네던 자세로 멈췄다. 미엘은 살아 있다. 사람들의 이야기를 그림 곁에 적는다. 수첩이 "
         L"되돌릴 수 있는 것은 없다.",
         L"작은 돌은 색을 본체로 보냈다. 옛 제약은 잊혔고 누구도 재앙을 바라지 않았다. 화도 그 수정에서 "
-        L"태어났다. 어디서 왔든 내 옆의 친구다. 이 기록은 아직 나만의 것이다.",
+        L"태어났다. 이 기록은 아직 나만의 것이다.",
         L"로한은 마을이 살기 좋아졌다고 웃었다. 노아는 돌아오면 검을 다시 봐준다고 했다. 돌아오면 따뜻한 "
         L"음식부터 먹어야겠다."};
     return notes[std::clamp(page, 0, PageTotal - 1)];
@@ -663,7 +720,7 @@ bool Quest::RunTests(std::string &report)
     q.Talk(0, true, Village::Phase::Daily);
     if (!check(q.Step() == 0, "frozen interaction"))
         return false;
-    int kills = 10;
+    int kills = 10, sitesInspected = 0;
     for (int budget = 0; budget < 100 && !q.Complete(); ++budget)
     {
         auto stage = q.Current();
@@ -677,7 +734,11 @@ bool Quest::RunTests(std::string &report)
             auto before = q.Current();
             if (!check(q.Inspect({999, 999}).empty() && q.Current() == before, "inspection range gate"))
                 return false;
-            q.Inspect(q.TargetPoint());
+            const auto location = q.TargetPoint();
+            if (!check(!q.Inspect(location).empty() && q.Current() != before && q.Inspect(location).empty(),
+                       "inspection advances once"))
+                return false;
+            ++sitesInspected;
         }
         else if (q.TargetNpc() >= 0)
         {
@@ -721,6 +782,8 @@ bool Quest::RunTests(std::string &report)
         else
             q.Update(.1f, q.TargetPoint(), q.RequiredPhase(), kills, true);
     }
+    if (!check(sitesInspected == 10, "all five regions have two physical investigations"))
+        return false;
     auto reward = q.TakeReward();
     if (!check(q.Complete() && q.PageCount() == 6 && q.CoreHealth() == 0 && q.Fade() == 1 &&
                    q.ContractsCompleted() == 7 && reward.coins == 45 && q.TakeReward().coins == 0,

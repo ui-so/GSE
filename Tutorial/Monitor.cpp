@@ -52,12 +52,12 @@ std::string Quote(const std::string &s)
     return out.str();
 }
 // Only the worker owns WinHTTP handles. No Actor or profiler access from this thread.
-void SendLoop()
+void SendLoop(unsigned short port)
 {
     HINTERNET http = WinHttpOpen(L"GSE-Monitor/1", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, 0);
     if (http)
         WinHttpSetTimeouts(http, 300, 300, 300, 300);
-    HINTERNET connection = http ? WinHttpConnect(http, L"127.0.0.1", 8765, 0) : nullptr;
+    HINTERNET connection = http ? WinHttpConnect(http, L"127.0.0.1", port, 0) : nullptr;
     for (;;)
     {
         std::string body;
@@ -185,7 +185,7 @@ std::string Serialize(const std::vector<Region> &regions, const std::string &act
     out << "]}";
     return out.str();
 }
-void Initialize(bool enable)
+void Initialize(bool enable, unsigned short port)
 {
     if (enabled || !enable)
         return;
@@ -198,7 +198,7 @@ void Initialize(bool enable)
     pending.clear();
     next = std::chrono::steady_clock::now();
     enabled = true;
-    worker = std::thread(SendLoop);
+    worker = std::thread(SendLoop, port);
 }
 void OpenWindow()
 {

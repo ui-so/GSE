@@ -1089,7 +1089,7 @@
       "unit": "detail"
     },
     {
-      "name": "depth_art_loaded",
+      "name": "forest_art_loaded",
       "kind": "event",
       "unit": "detail"
     }

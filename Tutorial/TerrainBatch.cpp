@@ -29,6 +29,15 @@ Point Project(float x, float y)
     return {point.x, point.y};
 }
 
+Point GroundUv(float x, float y, int material)
+{
+    if (material == 0 || material == 4)
+        return {x * .145f + .19f * std::sin(y * .27f + x * .13f),
+                y * .145f + .17f * std::sin(x * .24f - y * .11f)};
+    const float scale = material % 4 == 0 ? .22f : .25f;
+    return {x * scale, y * scale};
+}
+
 void AddQuad(std::vector<RenderBatch::Vertex> &mesh, const Point (&corners)[4], Tint tint)
 {
     for (int corner : {0, 1, 2, 0, 2, 3})
@@ -188,18 +197,18 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
             }
         auto &vertices = grouped[{chunkX, chunkY, 0, baseMaterial}];
         RenderBatch::Vertex quad[4];
-        const float textureScale = baseMaterial % 4 == 0 ? .22f : .25f;
         for (int i = 0; i < 4; ++i)
         {
             float x = float(tile.x + TileCornerX[i]), y = float(tile.y + TileCornerY[i]);
             auto p = Project(x, y);
+            const auto uv = GroundUv(x, y, baseMaterial);
             // Shared vertex coordinates keep the soft terrain lighting continuous between chunks.
             const float exposure =
                 .90f + .10f * std::sin(x * .19f + y * .11f) * std::cos(y * .23f - x * .09f);
             quad[i] = {p[0],
                        p[1],
-                       x * textureScale,
-                       y * textureScale,
+                       uv[0],
+                       uv[1],
                        tile.variation * exposure * tile.red,
                        tile.variation * exposure * tile.green,
                        tile.variation * exposure * tile.blue,
@@ -214,12 +223,13 @@ void Map::Build(const std::vector<Tile> &tiles, const Lake *lake)
                 *std::max_element(blend.weights.begin(), blend.weights.end()) < .001f)
                 continue;
             auto &overlay = grouped[{chunkX, chunkY, int(layer) + 1, blend.material}];
-            const float scale = blend.material % 4 == 0 ? .22f : .25f;
             for (int i : {0, 1, 2, 0, 2, 3})
             {
                 auto vertex = quad[i];
-                vertex.u = (tile.x + TileCornerX[i]) * scale;
-                vertex.v = (tile.y + TileCornerY[i]) * scale;
+                const auto uv =
+                    GroundUv(float(tile.x + TileCornerX[i]), float(tile.y + TileCornerY[i]), blend.material);
+                vertex.u = uv[0];
+                vertex.v = uv[1];
                 vertex.a = std::clamp(blend.weights[size_t(i)], 0.f, 1.f);
                 overlay.push_back(vertex);
             }

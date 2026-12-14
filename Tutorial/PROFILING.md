@@ -209,3 +209,8 @@ cartoon3d_art_loaded 이벤트의 version=16, full_body=1, prerendered_cartoon3d
 ## 쿼터뷰 깊이 v17
 
 depth_art_loaded는 아트 버전을 표시한다. 지형은 depth-ground-v17 캐시를 사용한다. 석벽 단면과 정점 명암은 terrain_chunk_build에서 생성한다. 기존 terrain 및 render_total GPU 구간과 draw_calls를 사용해 비용을 비교한다. 측정은 Docs/DEPTH_GRAPHICS_V17.md에 기록한다.
+
+
+## 현장 조사와 숲 미술 v18
+
+`journey_site_inspected`는 조사 직전 단계 키를 저장한다. `forest_art_loaded`는 아트 정책과 캐릭터 셀의 논리 해상도를 기록한다. 스프라이트의 픽셀 변환과 풀밭 경계 혼합은 오프라인에서 수행하며 월드 UV 조정은 지형 청크 생성 때 적용한다. 지면은 `forest-ground-v18-seamless` 캐시를 사용한다. 비교 결과는 Docs/FOREST_CHRONICLE_V18.md에 기록한다.

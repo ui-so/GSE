@@ -10,6 +10,7 @@ namespace Visuals
 enum class Scenery
 {
     Oldwood,
+    Waystone,
     Cottage
 };
 bool DrawScenery(Scenery kind, float x, float y, float scale, float opacity, bool frozen);

@@ -30,9 +30,9 @@ namespace
 GLuint materials[12]{}, sprites[4]{}, shadow = 0, scene = 0, program = 0, effectsProgram = 0;
 constexpr unsigned ScenerySide = 384;
 constexpr unsigned SceneryCell = ScenerySide + 2;
-constexpr unsigned SceneryAtlasWidth = SceneryCell;
+constexpr int SceneryResourceIds[] = {4909, 4923};
+constexpr unsigned SceneryAtlasWidth = SceneryCell * std::size(SceneryResourceIds);
 constexpr unsigned SceneryAtlasHeight = 2 * SceneryCell;
-constexpr int SceneryResourceIds[] = {4909};
 std::vector<RenderBatch::ModelVertex> cottageVertices;
 unsigned cottageGeometryIds[2]{};
 GLuint sceneryAtlas = 0, buildingDetail = 0;
@@ -52,7 +52,7 @@ struct SceneryCellSize
 {
     unsigned width = 0, height = 0;
 };
-SceneryCellSize scenerySizes[1];
+SceneryCellSize scenerySizes[std::size(SceneryResourceIds)];
 int sceneW = 0, sceneH = 0;
 using GenFramebuffersT = void(APIENTRY *)(GLsizei, GLuint *);
 using BindFramebufferT = void(APIENTRY *)(GLenum, GLuint);
@@ -189,13 +189,14 @@ std::array<float, 3> MaterialColor(int type, int x, int y)
         return {.265f, .35f, .385f};
     return stone > .72f ? std::array<float, 3>{.32f, .415f, .43f} : std::array<float, 3>{.285f, .39f, .43f};
 }
-GLuint upload(int w, int h, const std::vector<unsigned char> &pixels, bool repeat = false)
+GLuint upload(int w, int h, const std::vector<unsigned char> &pixels, bool repeat = false,
+              GLint filter = GL_LINEAR)
 {
     GLuint id;
     glGenTextures(1, &id);
     glBindTexture(GL_TEXTURE_2D, id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, repeat ? GL_REPEAT : 0x812F);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, repeat ? GL_REPEAT : 0x812F);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
@@ -414,21 +415,19 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
         for (int col = 0; col < columns; ++col)
             sheet.cells[size_t(row * columns + col)] = {
                 float(col) / columns, float(row) / rows, 1.f / columns, 1.f / rows, .8f, 1, .5f, .82005f};
-    sheet.textures[0] = upload(int(width), int(height), pixels);
+    sheet.textures[0] = upload(int(width), int(height), pixels, false, GL_NEAREST);
     for (size_t i = 0; i < pixels.size(); i += 4)
     {
         auto gray =
             static_cast<unsigned char>(pixels[i] * .299f + pixels[i + 1] * .587f + pixels[i + 2] * .114f);
         pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
     }
-    sheet.textures[1] = upload(int(width), int(height), pixels);
-    Profiler::Event(
-        "quarterview_sprite_loaded",
-        "resource=" + std::to_string(resource) + ";camera_elevation_deg=30;fixed_root=1;registration=" +
-            std::string(resource == 4921 || resource == 4922 || resource == 4905 || resource == 4906
-                            ? "depth_v17"
-                            : "cartoon3d_v16") +
-            ";upload_bytes=" + std::to_string(pixels.size() * 2));
+    sheet.textures[1] = upload(int(width), int(height), pixels, false, GL_NEAREST);
+
+    Profiler::Event("quarterview_sprite_loaded",
+                    "resource=" + std::to_string(resource) +
+                        ";camera_elevation_deg=30;fixed_root=1;registration=forest_pixel_v18;upload_bytes=" +
+                        std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
@@ -499,7 +498,7 @@ void LoadPaintedMaterials()
     for (int type : {0, 1, 2, 3, 8, 9})
     {
         auto pixels = AssetCache::LoadOrCreate(
-            "depth-ground-v17-" + std::to_string(type), side * side * 4, [type, side] {
+            "forest-ground-v18-seamless-" + std::to_string(type), side * side * 4, [type, side] {
                 AssetCache::Bytes data;
                 unsigned imageWidth = 0, imageHeight = 0;
                 const int resource = type == 0   ? 4910
@@ -541,7 +540,7 @@ void LoadPaintedMaterials()
             materials[type + 4] = upload(side, side, pixels, true);
         }
     }
-    Profiler::Event("painted_materials_loaded", "style=v17_faceted_ground;cached=1;side=256");
+    Profiler::Event("painted_materials_loaded", "style=v18_moss_and_limestone;cached=1;side=256");
 }
 void DrawResident(float x, float y, int palette, int facing, int action, float distance, bool frozen)
 {
@@ -751,9 +750,9 @@ void main(){vec3 c=texture2D(scene,uv).rgb;
  float light=dot(c,vec3(0.299,0.587,0.114));
  c=mix(vec3(light),c,1.02);
  float chroma=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
- c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.006,0.003,0.018);
- c=(c+bloom*0.18)*(1.10-c*0.10);
- vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.42*dot(d,d);
+ c+=(1.0-smoothstep(0.05,0.56,light))*smoothstep(0.02,0.1,chroma)*vec3(-0.010,0.005,0.029);
+ c=(c+bloom*0.12)*(1.13-c*0.13);
+ vec2 d=(uv-0.5)*vec2(1.0,0.84);c*=1.0-0.28*dot(d,d);
  // Clean toon materials retain their broad color areas; no pigment grain over the world.
  gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);})GLSL";
     GLuint a = shader(0x8B31, vs), b = shader(0x8B30, fs);
@@ -881,7 +880,7 @@ bool Initialize()
     LoadBakedSheet(attackSheet, 4905);
     LoadBakedSheet(monsterSheet, 4906, 4, 4);
     LoadBakedSheet(wildlifeSheet, 4916, 4, 3);
-    Profiler::Event("depth_art_loaded", "version=17;layout=original;full_body=1;projected_bank_height=1");
+    Profiler::Event("forest_art_loaded", "version=18;pixel_cell=48x60;full_body=1;painted_scenery=1");
     if (!residentSheet.textures[0])
     {
         std::vector<unsigned char> spriteAtlas(size_t(AW * 4) * AH * 2 * 4);
@@ -1009,19 +1008,18 @@ bool DrawScenery(Scenery kind, float x, float y, float scale, float opacity, boo
         }
         return !cottageVertices.empty();
     }
-    constexpr unsigned slot = 0;
+    const auto slot = static_cast<unsigned>(kind);
     const auto &size = scenerySizes[slot];
     if (!size.width)
         return false;
-    const float h = 126.f * scale;
+    const float h = (kind == Scenery::Waystone ? 96.f : 126.f) * scale;
     const float w = h * size.width / size.height;
-    const float foot = 0;
     const float u = (slot * SceneryCell + 1.5f) / SceneryAtlasWidth;
     const float v = ((frozen ? SceneryCell : 0) + 1.5f) / SceneryAtlasHeight;
     RenderBatch::Enable(GL_TEXTURE_2D);
     RenderBatch::BindTexture(GL_TEXTURE_2D, sceneryAtlas);
     RenderBatch::Color4f(1, 1, 1, opacity);
-    quad(x - w * .5f, y + foot - h, w, h, u, v, (size.width - 1.f) / SceneryAtlasWidth,
+    quad(x - w * .5f, y - h, w, h, u, v, (size.width - 1.f) / SceneryAtlasWidth,
          (size.height - 1.f) / SceneryAtlasHeight);
     RenderBatch::Disable(GL_TEXTURE_2D);
     return true;
@@ -1050,7 +1048,7 @@ bool RunTests(std::string &report)
             return false;
         }
     }
-    report += "PASS: embedded tree decodes with alpha into the scenery atlas.\n";
+    report += "PASS: embedded tree and waystone decode with alpha into the scenery atlas.\n";
     for (int resource : {4501, 4502, 4503})
     {
         std::vector<unsigned char> pixels;
@@ -1124,7 +1122,7 @@ bool RunTests(std::string &report)
         if (!EmbeddedImage::Decode(layout[0], pixels, w, h, 2048) || w != unsigned(columns * 96) ||
             h != unsigned(rows * 120))
         {
-            report += "FAIL: cartoon3d runtime atlas layout.\n";
+            report += "FAIL: pixel runtime atlas layout.\n";
             return false;
         }
         for (int row = 0; row < rows; ++row)
@@ -1138,7 +1136,7 @@ bool RunTests(std::string &report)
                         solid += alpha > 160;
                         if ((x < 2 || x >= 94 || y < 2 || y >= 118) && alpha)
                         {
-                            report += "FAIL: cartoon3d runtime atlas gutter.\n";
+                            report += "FAIL: pixel runtime atlas gutter.\n";
                             return false;
                         }
                     }
@@ -1149,7 +1147,7 @@ bool RunTests(std::string &report)
                 }
             }
     }
-    report += "PASS: cartoon3d full-body walk/run and all resident/creature/sword cells are isolated.\n";
+    report += "PASS: pixel full-body walk/run and all resident/creature/sword cells are isolated.\n";
     for (int resource : {4901, 4902, 4903, 4904, 4905, 4906})
     {
         std::vector<unsigned char> pixels;

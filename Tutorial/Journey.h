@@ -12,12 +12,14 @@ enum class Stage
     HuntRoad,
     ClaimHunt,
     MeetFisher,
+    ReadShoreGauge,
     RecordLake,
     PackForRoad,
     NextVillage,
     MeetJeweler,
     InspectCargo,
     HearPortPriest,
+    CheckGiftDisplay,
     FindNextWork,
     HuntPort,
     ClaimGift,
@@ -27,6 +29,7 @@ enum class Stage
     MeetChild,
     HelpHerbalist,
     InspectWaterwheel,
+    ReadShelterBoard,
     RecordFlowers,
     CheckWarning,
     FindFamily,
@@ -40,6 +43,7 @@ enum class Stage
     InspectArchive,
     TraceTrade,
     CheckGuild,
+    ExamineCrystalSetting,
     LearnOrigin,
     RecordArchive,
     PrepareCaravan,
@@ -50,6 +54,7 @@ enum class Stage
     RepairSword,
     RecordMine,
     CollectLamp,
+    ReadShiftBoard,
     EnterCavern,
     FindCore,
     DestroyClusters,
@@ -76,6 +81,7 @@ class Quest
 {
   public:
     static constexpr int ChapterSteps = int(Stage::Complete), PageTotal = 6;
+    static constexpr float InspectionRange = 2.3f;
     Stage Current() const
     {
         return stage_;
@@ -151,6 +157,7 @@ class Quest
     std::wstring Dialogue(int npc, Village::Phase phase) const;
     void Talk(int npc, bool frozen, Village::Phase phase, int totalKills = 0);
     bool IsInspection() const;
+    const wchar_t *InspectionTitle() const;
     std::wstring Inspect(Scene::Position player);
     int Record(Site site, Village::Phase phase);
     void Update(float dt, Scene::Position player, Village::Phase phase, int totalKills = 0,

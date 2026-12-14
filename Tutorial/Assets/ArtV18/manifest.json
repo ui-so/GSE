@@ -1,0 +1,549 @@
+{
+  "version": 18,
+  "assets": {
+    "walk.png": {
+      "source": "Source/walk.png",
+      "columns": 5,
+      "rows": 8,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "e40bf7ac7a230de29dd946b6eac50aa12005e3f61b88bcd6e1ea2d928b0982a8",
+      "size": [
+        480,
+        960
+      ]
+    },
+    "run.png": {
+      "source": "ArtV17/run.png",
+      "columns": 4,
+      "rows": 8,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "fe51cb646127e83ddd492a52774494e0649a827f66d1328e7f150a6cea90356e",
+      "size": [
+        384,
+        960
+      ]
+    },
+    "attack.png": {
+      "source": "ArtV17/attack.png",
+      "columns": 8,
+      "rows": 8,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "900905858375478e1ca64b410f6ee807cdc994294538205e59ad7ea5434d9c18",
+      "size": [
+        768,
+        960
+      ]
+    },
+    "npca.png": {
+      "source": "ArtV16/npca.png",
+      "columns": 10,
+      "rows": 16,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "978774edc28300eae6677bff923ce547c221ecd3aedccec52dfe483f9b618d49",
+      "size": [
+        960,
+        1920
+      ]
+    },
+    "npcb.png": {
+      "source": "ArtV16/npcb.png",
+      "columns": 10,
+      "rows": 16,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "06b801778b715d7001220fa46e3f06654d31f68ea060548045ebb99da3dad14f",
+      "size": [
+        960,
+        1920
+      ]
+    },
+    "hwa.png": {
+      "source": "ArtV16/hwa.png",
+      "columns": 9,
+      "rows": 8,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "0dc8e5ba1acdadfdb47feb8726fce0de94b59648e5dd462f64ef1a1f14c88a52",
+      "size": [
+        864,
+        960
+      ]
+    },
+    "monsters.png": {
+      "source": "ArtV17/monsters.png",
+      "columns": 4,
+      "rows": 4,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "452218788701e62d59c4277d5c654e9ef52972357bd7cbae896196cc5043a480",
+      "size": [
+        384,
+        480
+      ]
+    },
+    "wildlife.png": {
+      "source": "ArtV16/wildlife.png",
+      "columns": 4,
+      "rows": 3,
+      "logical_cell": [
+        48,
+        60
+      ],
+      "sha256": "968ca8e7969bed5c102c1c92ad414959060a2e786204bb976e7aec26738b4b65",
+      "size": [
+        384,
+        360
+      ]
+    },
+    "buildings.png": {
+      "base": "Assets/ArtV17/buildings.png",
+      "columns": 5,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "90852d699f9d4bc52e55c05c2502bed10e250515c47ccbd6341fd50547f1ab44",
+      "size": [
+        1280,
+        768
+      ]
+    },
+    "props.png": {
+      "base": "Assets/ArtV17/props.png",
+      "columns": 6,
+      "rows": 3,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "reference_bounds": [
+            2,
+            3,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "reference_bounds": [
+            2,
+            2,
+            254,
+            254
+          ]
+        }
+      ],
+      "sha256": "f185e9bee94ffe8397700abce9b95101f8bf1b10095b03241f28f68b14da327c",
+      "size": [
+        1536,
+        768
+      ]
+    },
+    "tree.png": {
+      "source": "Source/tree.png",
+      "sha256": "ad7fd3081110a3e4afe333d581f4e7dac2a495a22bfda7dc8d880e77ff65aeda",
+      "size": [
+        384,
+        269
+      ]
+    },
+    "grass.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "a13bbf4f2f84d360d53531a1ccfbbaa67b017e44a08a3138b1c5ae51bf101c6c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "paving.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "5ecee0d666c5d41ee8345ebee219802488e1d31cba330c3de9db102aedb8f66c",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "path.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "504ac2188939751902857611cce1434f6697fab92f8861992caa3de536b8d2af",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "snow.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "d70198e7c73270fe4165b4751654479a20506b2984b1c009aaaccb3c01b3fc23",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "sandstone.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "bfd1ca9d242c8ad608e48ff10cc066f747c61f80a8a91ced7dc624a0c47358a6",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "wood.png": {
+      "source": "Source/terrain.png",
+      "opaque": true,
+      "sha256": "43933f5cf47c861102f50bd9d0a68bf34eb589b4f2a6f099fb0cb5efcf07f449",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "waystone.png": {
+      "source": "Source/waystone.png",
+      "sha256": "b84a6d56235350195f7824137d8c49c7f884ec5af59a0e42e4b23247acb313df",
+      "size": [
+        335,
+        384
+      ]
+    }
+  },
+  "sources": {
+    "buildings.png": "be83b87d5422eac725ba10de6c9e42030d6fc72dafcdc9eed2729a6da12ca802",
+    "props.png": "cda6714bf1a8d37fb9c442ef17795bd789359079bdb17132bb031bad89156e6e",
+    "terrain.png": "d9766f4e88ec3d1bd2e8624767e75f8854eb118c78fb0e348f0638fbe68b5984",
+    "tree.png": "2e435f1bac062e6beefd5dfa18d824da9afadf608fdff33b9f81484471e46a43",
+    "walk.png": "0e799f37fae29321e89984c8ac903546b713490f25ebb0d0eaac62a8ba1b1ce3",
+    "waystone.png": "e9b0998c85806fc67da372e55e454c088c03bf2fa3ba83dc2ba357af57597867"
+  }
+}

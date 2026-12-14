@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cwchar>
 #include <fstream>
 #include <windows.h>
 #include <gl/GL.h>
@@ -143,6 +144,7 @@ void SyncStoryObjects()
         }
 }
 void PublishMonitoring();
+constexpr int ForestWaystoneType = 10;
 struct Object
 {
     Scene::ActorId actor;
@@ -164,12 +166,12 @@ std::map<std::pair<int, int>, Scene::ActorId> tutorialChunks;
 Object::Object(V position, int objectType, float objectScale, int dataIndex)
     : type(objectType), scale(objectScale), id(dataIndex)
 {
-    const Scene::Kind kinds[] = {Scene::Kind::Tree,      Scene::Kind::House,   Scene::Kind::Npc,
-                                 Scene::Kind::Well,      Scene::Kind::Shrine,  Scene::Kind::Seed,
-                                 Scene::Kind::Player,    Scene::Kind::Brazier, Scene::Kind::Wildlife,
-                                 Scene::Kind::Decoration};
+    const Scene::Kind kinds[] = {Scene::Kind::Tree,       Scene::Kind::House,     Scene::Kind::Npc,
+                                 Scene::Kind::Well,       Scene::Kind::Shrine,    Scene::Kind::Seed,
+                                 Scene::Kind::Player,     Scene::Kind::Brazier,   Scene::Kind::Wildlife,
+                                 Scene::Kind::Decoration, Scene::Kind::Decoration};
     auto parent = type == 2 || type == 6 || type == 8 ? characterGroup : sceneryGroup;
-    if (type == 0 || type == 1 || type == 9)
+    if (type == 0 || type == 1 || type == 9 || type == ForestWaystoneType)
     {
         auto key = std::make_pair(int(std::floor(position.x / 16)), int(std::floor(position.y / 16)));
         auto &chunk = tutorialChunks[key];
@@ -475,7 +477,7 @@ void RebuildCollisionGrid()
                 continue;
             shapeType = 100 + int(kind);
         }
-        else if (object.type != 0 && object.type != 1)
+        else if (object.type != 0 && object.type != 1 && object.type != ForestWaystoneType)
             continue;
         V p = ActorPosition(object.actor);
         collisionGrid[{int(std::floor(p.x / 4)), int(std::floor(p.y / 4))}].push_back(
@@ -540,6 +542,8 @@ bool blocked(V p)
                     fabsf(p.y - shape.position.y) < 1.45f)
                     return true;
                 if (shape.type == 0 && length(p - shape.position) < .45f)
+                    return true;
+                if (shape.type == ForestWaystoneType && length(p - shape.position) < .85f * shape.scale)
                     return true;
             }
         }
@@ -747,6 +751,12 @@ void initWorld()
     prop(1, SettlementArt::Prop::Dock, 20, -7);
     prop(1, SettlementArt::Prop::Crates, 17, -9);
     prop(1, SettlementArt::Prop::Crates, 15, -7);
+    const auto forestWaystone = WorldLayout::Place(2, {-6.5f, 11});
+    objects.emplace_back(V{forestWaystone.x, forestWaystone.y}, ForestWaystoneType, 1.15f, 0);
+    const auto lakeWaystone = WorldLayout::Place(0, {-3, 10});
+    objects.emplace_back(V{lakeWaystone.x, lakeWaystone.y}, ForestWaystoneType, .85f, 0);
+    for (int rock = 0; rock < 3; ++rock)
+        prop(2, SettlementArt::Prop::Cliff, -17, -13 + rock * 4.f, 1.15f + rock * .15f);
     prop(2, SettlementArt::Prop::Bridge, 11, 0);
     prop(2, SettlementArt::Prop::Bridge, 11, 18);
     prop(2, SettlementArt::Prop::Windmill, 15, -6, .72f);
@@ -945,11 +955,15 @@ std::vector<std::wstring> PaginateDialogue(const std::wstring &message)
     return pages;
 }
 
-void openDialog(const wchar_t *name, const wchar_t *msg)
+void openDialog(const wchar_t *name, const wchar_t *msg, bool fieldRecord = false)
 {
     actionTime = 1.2f;
     speaker = name;
     dialogPages = PaginateDialogue(msg);
+    if (fieldRecord)
+        for (auto &page : dialogPages)
+            if (page.rfind(L"휘: ", 0) == 0)
+                page.erase(0, 3); // The location is shown as the header; the record is always Hwi's.
     dialogPage = 0;
     dialog = dialogPages.front();
     moving = false;
@@ -1071,10 +1085,11 @@ void interact()
         AdvanceDialogue();
         return;
     }
+    const auto *inspectionTitle = journey.InspectionTitle();
     const auto inspection = journey.Inspect({PlayerPosition().x, PlayerPosition().y});
     if (!inspection.empty())
     {
-        openDialog(L"휘의 현장 기록", inspection.c_str());
+        openDialog(inspectionTitle, inspection.c_str(), true);
         return;
     }
     int npc = nearest();
@@ -1411,6 +1426,14 @@ void drawWorld()
             SettlementArt::Building(region, roles[o.id % 8], p.x, p.y, desaturatedGeometry);
             break;
         }
+        case ForestWaystoneType: {
+            const V offset = p - playerScreen;
+            const bool occluding =
+                std::abs(offset.x) < 43 * o.scale && offset.y > 0 && offset.y < 76 * o.scale;
+            Visuals::DrawScenery(Visuals::Scenery::Waystone, p.x, p.y, o.scale, occluding ? .46f : 1.f,
+                                 desaturatedGeometry);
+            break;
+        }
         case 9: {
             int region = o.id / int(SettlementArt::Prop::Count);
             int propKind = o.id % int(SettlementArt::Prop::Count);
@@ -1485,8 +1508,11 @@ void drawWorld()
         }
         V p = project(ActorPosition(markerActor), 55 + tutorialScene.Find(markerActor)->GetWorldElevation());
         SceneRender::Push(*tutorialScene.Find(markerActor), p.x, p.y);
-        float b = sinf(worldTime * 3) * 3;
-        poly({{p.x - 6, p.y + b}, {p.x + 6, p.y + b}, {p.x, p.y + 8 + b}}, gold);
+        const float b = sinf(worldTime * 3) * 3;
+        if (journey.IsInspection())
+            poly({{p.x, p.y - 5 + b}, {p.x + 6, p.y + b}, {p.x, p.y + 6 + b}, {p.x - 6, p.y + b}}, gold);
+        else
+            poly({{p.x - 6, p.y + b}, {p.x + 6, p.y + b}, {p.x, p.y + 8 + b}}, gold);
         SceneRender::Pop();
     }
     RenderBatch::Flush();
@@ -1732,7 +1758,10 @@ void draw()
         rect(cardX, 186, 3, 222, gold);
         text(cardX + 18, 215, L"지금 할 일", gold);
         wrapped(cardX + 18, 246, objective(), 18);
-        wrapped(cardX + 18, 330, journey.Hint(), 18);
+        if (journey.IsInspection() && length(target() - PlayerPosition()) <= Journey::Quest::InspectionRange)
+            wrapped(cardX + 18, 330, std::wstring(L"E · ") + journey.InspectionTitle(), 18);
+        else
+            wrapped(cardX + 18, 330, journey.Hint(), 18);
         if (journey.HasObjective())
             text(cardX + 18, 388,
                  L"목적지까지 " + std::to_wstring(int(length(target() - PlayerPosition()))) + L" m", muted);
@@ -1971,9 +2000,13 @@ bool RunStoryScenario(bool captureFrames)
         else if (journey.IsInspection())
         {
             auto site = journey.TargetPoint();
+            const std::string name = std::string("story-site-") + journey.StageKey() + ".bmp";
             SetPlayerPosition({site.x, site.y});
             camera = PlayerPosition();
             interact();
+            if (!check(!dialog.empty() && journey.Current() != before, "site opens its field record"))
+                return false;
+            shot(name.c_str());
             while (!dialog.empty())
                 AdvanceDialogue();
         }
@@ -2805,10 +2838,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR command, int)
         file << report;
         return legacy == 0 && okay ? 0 : 3;
     }
-    if (wcsstr(command, L"--story-monitor-test"))
+    constexpr wchar_t storyMonitorFlag[] = L"--story-monitor-test";
+    if (const auto *testFlag = wcsstr(command, storyMonitorFlag))
     {
+        const auto *suffix = testFlag + std::size(storyMonitorFlag) - 1;
+        const long port = *suffix == L'=' ? std::wcstol(suffix + 1, nullptr, 10) : 8765;
+        if (port < 1 || port > 65535)
+            return 5;
         firstWorld.Generate(42);
-        Monitor::Initialize(true);
+        Monitor::Initialize(true, static_cast<unsigned short>(port));
         scenarioMonitoring = true;
         bool okay = RunStoryScenario(false);
         Monitor::Shutdown();

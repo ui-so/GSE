@@ -79,6 +79,8 @@ class Tests(unittest.TestCase):
         validate(value)
         expanded=copy.deepcopy(value);expanded['story'].update(step=51,steps=51)
         validate(expanded)
+        forest=copy.deepcopy(value);forest['story'].update(step=56,steps=56)
+        validate(forest)
         expanded['story']['step']=52
         with self.assertRaises(ValueError):validate(expanded)
         for key,bad in [('steps',50),('step',36),('hwi_fade',float('nan')),('hwi_fade',1.1),('core_health',97),
@@ -146,7 +148,7 @@ def integration(exe, output):
         assert all(not m['worlds'][0]['simulated'] for m in messages.values() if m['active_world_id']=='first_level')
         for m in messages.values():
             validate(m);v=m['worlds'][0]
-            assert m['story']['version']==3 and m['story']['steps']==51
+            assert m['story']['version']==3 and m['story']['steps']==56
             villages=[w for w in m['worlds'] if w['kind']=='village']
             assert len(villages)==5
             assert all(w['counts']['npc_total']==13 and len(w['npcs'])==13 for w in villages)
@@ -167,11 +169,11 @@ def integration(exe, output):
 
 def story_integration(exe,output):
     output.mkdir(parents=True,exist_ok=True)
-    server=Server(8765)
+    server=Server(0)
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     try:
         with tempfile.TemporaryDirectory() as cwd:
-            process=subprocess.Popen([str(exe),'--story-monitor-test'],cwd=cwd)
+            process=subprocess.Popen([str(exe),f'--story-monitor-test={server.server_port}'],cwd=cwd)
             deadline=time.monotonic()+120;messages={}
             try:
                 while time.monotonic()<deadline:
@@ -198,8 +200,10 @@ def story_integration(exe,output):
                         if name in npc['name']:positions.add((npc['position']['x'],npc['position']['y']))
             assert len(positions)==1,(name,positions)
 
-        assert stories[0]['step']==0 and stories[-1]['step']==51
-        assert all(s['version']==3 and s['steps']==51 for s in stories)
+        assert stories[0]['step']==0 and stories[-1]['step']==56
+        assert all(s['version']==3 and s['steps']==56 for s in stories)
+        assert {'shore_watch_marks','harbor_gift_tags','forest_shelter_board',
+                'archive_crystal_setting','mine_shift_board'} <= {s['stage'] for s in stories}
         assert any(s['disaster_kind']=='ordinary_signs' for s in stories)
         assert any(s['disaster_kind']=='crystal_network_rapid' for s in stories)
         assert any(s['stage']=='escort_miel' and s['family_rescued']==0 for s in stories)

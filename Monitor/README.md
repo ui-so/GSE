@@ -113,3 +113,6 @@ NPC의 occupation, biography, routine(0~8), schedule_visit, walking_speed_mps, f
 ### v8 확장 여정
 
 v3 서사를 유지하면서 `story.steps=51`로 확장했다. 서버는 기존35단계와 신규51단계 v3 스냅샷을 함께 수신하고 범위를 벗어난 step을 거부한다. NPC facing은0~7의8방향을 허용한다. 정상 최종 상태는 의뢰7건, 보상45닢, 기록6개, 구조1명이다. UI 진행률은 수신한 step/steps를 사용한다. 배치 변경과 탐색 내용은 ../Docs/FORWARD_JOURNEY_V8.md를 참고한다.
+
+
+v18부터 게임은 `story.steps=56`을 보낸다. 서버는 v3의 35·51·56단계 스냅샷을 모두 받는다. 기본 모니터는 기존과 같이 8765 포트를 사용하며, 스토리 통합 검사는 실행 중인 모니터와 충돌하지 않도록 별도의 로컬 포트에서 진행한다.
