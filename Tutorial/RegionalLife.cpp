@@ -212,8 +212,10 @@ const Resident &Get(int village, int local)
                     r.appearance = 8;
                     break;
                 }
-                if (i == 3)
+                if (i == 3 || (v == 4 && (i == 0 || i == 2)))
                     r.appearance = 4;
+                if (v == 3 && (i == 0 || i == 13 || i == 18))
+                    r.appearance = 8;
                 r.biography = std::wstring(temperaments[(v + i) % 5]) + L" " + r.role + L" · " +
                               WorldLayout::Settlements()[v].name;
                 r.lines = {specifics[v][i], std::wstring(contexts[v]) + L" / " + followups[int(r.routine)][0],
@@ -278,7 +280,10 @@ bool RunTests(std::string &report)
             if (r.name.empty() || r.role.empty() || r.lines[2].empty())
                 return false;
         }
-    bool okay = unique.size() == 100 && kinds.size() == 9 && fast - slow > .8f;
+    const bool storyOutfits = Get(0, 0).appearance == 1 && Get(1, 5).appearance == 3 &&
+                              Get(2, 18).appearance == 7 && Get(3, 0).appearance == 8 &&
+                              Get(4, 0).appearance == 4;
+    bool okay = unique.size() == 100 && kinds.size() == 9 && fast - slow > .8f && storyOutfits;
     report +=
         okay
             ? "PASS: 100 regional biographies and unique first lines, nine routines, varied walking speeds.\n"

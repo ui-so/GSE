@@ -425,7 +425,8 @@ void SoftenSpriteDetail(std::vector<unsigned char> &pixels, unsigned width, unsi
         }
 }
 
-void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int rows = 8)
+void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int rows = 8,
+                    const char *registration = "soft_pixel_v19")
 {
     Profiler::Scope scope("quarterview_sprite_load");
     std::vector<unsigned char> pixels;
@@ -451,8 +452,8 @@ void LoadBakedSheet(CharacterSheet &sheet, int resource, int columns = 8, int ro
 
     Profiler::Event("quarterview_sprite_loaded",
                     "resource=" + std::to_string(resource) +
-                        ";camera_elevation_deg=30;fixed_root=1;registration=soft_pixel_v19;upload_bytes=" +
-                        std::to_string(pixels.size() * 2));
+                        ";camera_elevation_deg=30;fixed_root=1;registration=" + registration +
+                        ";upload_bytes=" + std::to_string(pixels.size() * 2));
 }
 constexpr float BakedHeight = 100.84f;
 void DrawCell(const CharacterSheet &sheet, int index, float x, float y, float height, float fade,
@@ -896,8 +897,8 @@ bool Initialize()
         materials[type + 4] = upload(128, 128, data, true);
     }
     LoadPaintedMaterials();
-    LoadBakedSheet(residentSheet, 4902, 10, 16);
-    LoadBakedSheet(residentSheetB, 4903, 10, 16);
+    LoadBakedSheet(residentSheet, 4902, 10, 16, "resident_art_v20");
+    LoadBakedSheet(residentSheetB, 4903, 10, 16, "resident_art_v20");
     LoadBakedSheet(hwiSheet, 4904, 9, 8);
     LoadBakedSheet(heroWalkSheet, 4921, 5, 8);
     LoadBakedSheet(sprintSheet, 4922, 4, 8);
